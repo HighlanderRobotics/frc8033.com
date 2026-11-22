@@ -14,6 +14,8 @@ Current requirements:
 - Search uses the built Pagefind index and returns usable prefixed links.
 - The robot model loads on demand, reports failures, retains zoom updates
   already consumed by OrbitControls, and avoids idle/offscreen drawing.
+- Selkie’s render progresses and rewinds with scrolling. Reduced motion keeps a
+  still image and the full subsystem descriptions.
 - Tests never submit external forms, write to Google Drive, or depend on
   third-party embed availability.
 - Screenshot updates require design review and are excluded from AI proposals.

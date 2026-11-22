@@ -35,6 +35,8 @@ The subsequent [rendering review](rendering-review/README.md) fixes inherited bo
 - Webflow animation/interaction identifiers are removed from rendered content. Original scripts and markup remain in the archive.
 - Historical copy, older robot gallery, closed registration link, and both donation routes are retained for fidelity. Proposed corrections are documented in the audience review.
 
+Selkie’s detail page pairs its CMS subsystem descriptions with the scroll-driven CAD sequence from HighlanderRobotics/robots-page at `66d664a`. The 160 WebP frames live in `public/assets/robots/selkie/animation/`. Visitors who prefer reduced motion get a still render and the same text.
+
 ## Verification
 
 `npm run build` generates pages and search. `npm run verify` checks all original routes, shared footers, searchable bodies, removal of Webflow runtime, local internal links and referenced assets, CSS fonts/background images, all sixteen FAQ disclosures, sitemap, and CMS entry point. Results are in `docs/verification.json`.

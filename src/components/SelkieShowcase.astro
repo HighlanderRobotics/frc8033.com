@@ -1,0 +1,159 @@
+---
+import { load } from 'cheerio';
+import { withBase } from '../lib/urls';
+
+const { html } = Astro.props;
+const $ = load(html, null, false);
+const hero = $('.div-block-20').first();
+const sections = hero.find('.div-block-19').children('section').slice(1);
+sections.find('h2.subsystem').each((_, heading) => { heading.tagName = 'h3'; });
+const steps = sections.toArray().map(section => $(section).html());
+const closing = steps.length ? hero.nextAll() : null;
+const closingHtml = closing ? $.html(closing) : '';
+sections.remove();
+closing?.remove();
+
+// Renders from HighlanderRobotics/robots-page at 66d664a, resized for the web.
+const frames = withBase('/assets/robots/selkie/animation/');
+---
+<Fragment set:html={$.html()} />
+{steps.length > 0 && (
+  <section class="selkie-tour" id="selkie-tour" aria-labelledby="selkie-tour-title">
+    <h2 id="selkie-tour-title">Explore Selkie’s subsystems</h2>
+    <div class="journey" data-selkie-journey data-frames={frames} data-frame-count="160">
+      <figure class="stage">
+        <img src={`${frames}0001.webp`} alt="CAD rendering of Selkie, the 2022 Highlander Robotics robot" width="720" height="720" loading="lazy" />
+      </figure>
+      <div class="steps">
+        {steps.map(step => <section class="step" set:html={step} />)}
+      </div>
+    </div>
+  </section>
+)}
+<Fragment set:html={closingHtml} />
+
+<script>
+  function animateJourney(journey: HTMLElement, stage: HTMLElement, image: HTMLImageElement) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const framePath = journey.dataset.frames;
+    const firstFrame = `${framePath}0001.webp`;
+    const frameCount = Number(journey.dataset.frameCount);
+    let requestedFrame = 1;
+    let updatePending = false;
+    let requestVersion = 0;
+
+    function updateFrame() {
+      updatePending = false;
+      if (motion.matches) return;
+
+      const bounds = journey.getBoundingClientRect();
+      const stickyTop = Number.parseFloat(getComputedStyle(stage).top);
+      const travel = Math.max(1, bounds.height - stage.offsetHeight);
+      const progress = Math.max(0, Math.min(1, (stickyTop - bounds.top) / travel));
+      const frame = 1 + Math.round(progress * (frameCount - 1));
+      if (frame === requestedFrame) return;
+
+      requestedFrame = frame;
+      const version = ++requestVersion;
+      const next = new Image();
+      const src = `${framePath}${String(frame).padStart(4, '0')}.webp`;
+      next.src = src;
+      // Keep the previous frame visible while the next one loads or if it fails.
+      next.decode().then(() => {
+        if (version === requestVersion) image.src = src;
+      }, () => {});
+    }
+
+    function scheduleFrame() {
+      if (updatePending || motion.matches) return;
+      updatePending = true;
+      requestAnimationFrame(updateFrame);
+    }
+
+    function updateMotion() {
+      journey.toggleAttribute('data-animated', !motion.matches);
+      if (motion.matches) {
+        requestVersion++;
+        requestedFrame = 1;
+        image.src = firstFrame;
+      } else {
+        scheduleFrame();
+      }
+    }
+
+    window.addEventListener('scroll', scheduleFrame, { passive: true });
+    window.addEventListener('resize', scheduleFrame);
+    motion.addEventListener('change', updateMotion);
+    updateMotion();
+  }
+
+  const journey = document.querySelector<HTMLElement>('[data-selkie-journey]');
+  const stage = journey?.querySelector('figure');
+  const image = stage?.querySelector('img');
+  if (journey && stage && image) animateJourney(journey, stage, image);
+</script>
+
+<style>
+  .selkie-tour {
+    width: min(1120px, calc(100% - 40px));
+    margin: 12px auto 48px;
+  }
+
+  h2 {
+    color: var(--ink);
+    margin: 0 0 24px;
+    font-size: clamp(1.65rem, 4vw, 2.5rem);
+  }
+
+  .journey {
+    --stage-top: 104px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(16px, 4vw, 48px);
+  }
+
+  .stage {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: radial-gradient(ellipse at center, white, var(--brand-soft));
+  }
+
+  .stage img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: min(560px, 65svh);
+    object-fit: contain;
+  }
+
+  [data-animated] .stage {
+    position: sticky;
+    top: var(--stage-top);
+    z-index: 1;
+  }
+
+  .steps { display: grid; gap: 20px; }
+
+  .step {
+    display: grid;
+    align-items: center;
+    padding: clamp(20px, 4vw, 36px);
+    background: #faf8fc;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  [data-animated] .step { min-height: min(360px, 55svh); }
+  .step :global(.subsystem) { margin: 0 0 12px; font-size: 1.6rem; text-align: left; }
+  .step :global(.paragraph) { margin: 0; text-align: left; }
+
+  @media (max-width: 767px) {
+    .journey { --stage-top: 90px; grid-template-columns: minmax(0, 1fr); }
+    .stage img { max-height: min(320px, 34svh); }
+    [data-animated] .step { min-height: 0; }
+  }
+</style>
