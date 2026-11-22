@@ -366,6 +366,10 @@ main[data-page^="/robots/"] .features-metrics-2 { padding:40px 24px; }
 main[data-page^="/robots/"] .features-metrics-2 .container-4 { width:100%;max-width:1040px; }
 main[data-page^="/robots/"] .features-wrapper-2 { display:flex;flex-wrap:wrap;justify-content:center;gap:32px; }
 main[data-page^="/robots/"] .features-block-2 { min-width:180px;flex:1; }
+main[data-page="/robots/selkie"] .features-metrics-2 { padding:24px 16px;background:#ebe3ef; }
+main[data-page="/robots/selkie"] .features-wrapper-2 { gap:16px;margin-bottom:0;align-items:center; }
+main[data-page="/robots/selkie"] .features-block-2 { width:auto;min-width:min(100%,108px);margin-bottom:0; }
+main[data-page="/robots/selkie"] .features-block-2 * { color:#41324c; }
 @media(max-width:767px) {
   .paddo-feature { padding:36px 20px!important; }
   .paddo-feature .columns { grid-template-columns:minmax(0,1fr);gap:28px; }
