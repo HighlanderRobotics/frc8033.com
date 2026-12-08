@@ -16,4 +16,7 @@ Current requirements:
   already consumed by OrbitControls, and avoids idle/offscreen drawing.
 - Tests never submit external forms, write to Google Drive, or depend on
   third-party embed availability.
+- Flagged contact messages with legitimate or uncertain AI verdicts are emailed
+  to the team inbox. A spam verdict or failed AI review keeps the message held.
+  Worker tests mock both AI and email delivery.
 - Screenshot updates require design review and are excluded from AI proposals.

@@ -15,8 +15,8 @@ beforeEach(() => {
   env = {
     CONTACT_ORIGINS: origin,
     TURNSTILE_SECRET: 'test-secret',
-    RESEND_API_KEY: 'test-key',
-    RESEND_FROM: 'contact@forms.frc8033.com',
+    CONTACT_FROM_EMAIL: 'contact@forms.frc8033.com',
+    EMAIL: { send: vi.fn(async () => ({ messageId: 'example-delivery' })) },
     CONTACT_RATE_LIMIT: { limit: vi.fn(async () => ({ success: true })) },
     AI: { run: vi.fn(async () => ({ response: 'spam' })) },
     DB: {
@@ -34,10 +34,7 @@ beforeEach(() => {
       },
     },
   };
-  provider = vi.fn(async (url) => {
-    if (url.includes('siteverify')) return Response.json({ success: true, hostname: 'www.frc8033.com', action: 'contact' });
-    return Response.json({ id: 'example-delivery' });
-  });
+  provider = vi.fn(async () => Response.json({ success: true, hostname: 'www.frc8033.com', action: 'contact' }));
   vi.stubGlobal('fetch', provider);
 });
 
@@ -55,7 +52,7 @@ async function submit(message, { headers = {}, fields = {} } = {}) {
 }
 
 function deliveryCalls() {
-  return provider.mock.calls.filter(([url]) => url === 'https://api.resend.com/emails');
+  return env.EMAIL.send.mock.calls;
 }
 
 test('rejects disallowed origins, bursts and mismatched Turnstile challenges before sending', async () => {
@@ -78,38 +75,90 @@ test('delivers ordinary inquiries once with a fixed recipient and visitor Reply-
 
   expect(env.AI.run).not.toHaveBeenCalled();
   expect(deliveryCalls()).toHaveLength(1);
-  const [, delivery] = deliveryCalls()[0];
-  expect(JSON.parse(delivery.body)).toMatchObject({
-    to: ['frc8033@piedmontmakers.org'], reply_to: 'tester@example.org',
+  const [delivery] = deliveryCalls()[0];
+  expect(delivery).toMatchObject({
+    from: { email: 'contact@forms.frc8033.com', name: 'Highlander Robotics' },
+    to: 'frc8033@piedmontmakers.org',
+    replyTo: 'tester@example.org',
   });
+  expect(delivery.text).toContain(message);
   expect(database.prepare('SELECT status, message FROM contact_messages').get()).toMatchObject({ status: 'sent', message: '' });
 });
 
-test('holds strong spam signals and keeps flagged messages when AI is unavailable', async () => {
-  env.AI.run.mockResolvedValueOnce({ response: 'legitimate' }).mockRejectedValueOnce(new Error('quota'));
-  await submit('Test Visitor at tester@example.org sells backlinks.');
-  await Promise.all(work);
-  await submit('https://one.example https://two.example https://three.example');
-  await Promise.all(work);
+test('emails flagged messages with legitimate or uncertain verdicts and holds other outcomes', async () => {
+  env.AI.run
+    .mockResolvedValueOnce({ response: 'uncertain' })
+    .mockResolvedValueOnce({ response: 'legitimate' })
+    .mockResolvedValueOnce({ response: 'spam' })
+    .mockRejectedValueOnce(new Error('quota'))
+    .mockResolvedValueOnce({ response: 'unexpected output' });
 
-  const [, ai] = env.AI.run.mock.calls[0];
+  const messages = [
+    'Do you organize lead generation workshops? Test Visitor at tester@example.org.',
+    'Photos of our team: https://one.example https://two.example https://three.example',
+    'We sell backlinks.',
+    'Here are several things: https://one.example https://two.example https://three.example',
+    'Buy followers today.',
+  ];
+  for (const message of messages) {
+    await submit(message);
+    await work.at(-1);
+  }
+
+  const [, ai] = env.AI.run.mock.calls.find(([, input]) => input.messages[1].content.includes('workshops'));
   expect(ai.messages[1].content).not.toMatch(/Test Visitor|tester@example.org/);
-  expect(deliveryCalls()).toHaveLength(0);
+  expect(deliveryCalls()).toHaveLength(2);
+  for (const message of messages.slice(0, 2)) {
+    expect(deliveryCalls()).toContainEqual([expect.objectContaining({
+      to: 'frc8033@piedmontmakers.org',
+      text: expect.stringContaining(message),
+    })]);
+  }
   expect(database.prepare('SELECT status, reason FROM contact_messages ORDER BY rowid').all()).toMatchObject([
-    { status: 'held', reason: 'spam-pattern:legitimate' },
+    { status: 'sent', reason: 'spam-pattern:uncertain' },
+    { status: 'sent', reason: 'multiple-links:legitimate' },
+    { status: 'held', reason: 'spam-pattern:spam' },
     { status: 'held', reason: 'multiple-links:ai-unavailable' },
+    { status: 'held', reason: 'spam-pattern:ai-invalid-response' },
   ]);
 });
 
-test('retries transient delivery with the same idempotency key', async () => {
-  provider.mockResolvedValueOnce(Response.json({ success: true, hostname: 'www.frc8033.com', action: 'contact' }));
-  provider.mockResolvedValueOnce(new Response(null, { status: 429 }));
+test('retries a Cloudflare rate-limit rejection on the next scheduled run', async () => {
+  env.EMAIL.send.mockRejectedValueOnce(Object.assign(new Error('rate limit'), { code: 'E_RATE_LIMIT_EXCEEDED' }));
   await submit('What is the date of your next outreach event?');
   await Promise.all(work);
   database.prepare('UPDATE contact_messages SET next_attempt_at = 0').run();
   await worker.scheduled(null, env);
   const calls = deliveryCalls();
   expect(calls).toHaveLength(2);
-  expect(calls[0][1].headers['Idempotency-Key']).toBe(calls[1][1].headers['Idempotency-Key']);
+  expect(calls[0][0]).toEqual(calls[1][0]);
   expect(database.prepare('SELECT status FROM contact_messages').get().status).toBe('sent');
+});
+
+test.each([
+  ['E_RECIPIENT_PLAN_RESTRICTED', 'delivery-rejected'],
+  ['E_INTERNAL_SERVER_ERROR', 'delivery-unconfirmed'],
+])('holds %s without automatically resending', async (code, reason) => {
+  env.EMAIL.send.mockRejectedValueOnce(Object.assign(new Error('delivery failed'), { code }));
+  const message = 'What is the date of your next outreach event?';
+  await submit(message);
+  await Promise.all(work);
+
+  database.prepare('UPDATE contact_messages SET next_attempt_at = 0').run();
+  await worker.scheduled(null, env);
+  expect(deliveryCalls()).toHaveLength(1);
+  expect(database.prepare('SELECT status, reason, message FROM contact_messages').get())
+    .toMatchObject({ status: 'held', reason, message });
+});
+
+test('holds an interrupted attempt already recorded in the database', async () => {
+  const message = 'How can I join the team?';
+  await submit(message);
+  await Promise.all(work);
+
+  database.prepare("UPDATE contact_messages SET status = 'pending', message = ?, next_attempt_at = 0").run(message);
+  await worker.scheduled(null, env);
+  expect(deliveryCalls()).toHaveLength(1);
+  expect(database.prepare('SELECT status, reason, message FROM contact_messages').get())
+    .toMatchObject({ status: 'held', reason: 'delivery-unconfirmed', message });
 });

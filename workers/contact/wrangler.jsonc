@@ -6,13 +6,17 @@
   "preview_urls": false,
   "vars": {
     "CONTACT_ORIGINS": "https://highlanderrobotics.github.io,https://www.frc8033.com,https://frc8033.com",
-    "RESEND_FROM": "Highlander Robotics <contact@forms.frc8033.com>"
+    "CONTACT_FROM_EMAIL": "contact@forms.frc8033.com"
   },
   "ai": { "binding": "AI" },
+  "send_email": [{
+    "name": "EMAIL",
+    "destination_address": "frc8033@piedmontmakers.org"
+  }],
   "d1_databases": [{
     "binding": "DB",
     "database_name": "highlander-contact",
-    "database_id": "00000000-0000-0000-0000-000000000000"
+    "database_id": "4ae5871a-9f67-4e48-b743-590b341dd7c6"
   }],
   "ratelimits": [{
     "name": "CONTACT_RATE_LIMIT",

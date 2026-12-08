@@ -3,6 +3,22 @@ const MODEL = '@cf/ibm-granite/granite-4.0-h-micro';
 const MAX_BODY_BYTES = 32_768;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
+const RETRYABLE_EMAIL_ERRORS = new Set([
+  'E_EMAIL_SENDING_NOT_READY',
+  'E_RATE_LIMIT_EXCEEDED',
+  'E_DAILY_LIMIT_EXCEEDED',
+]);
+const REJECTED_EMAIL_ERRORS = new Set([
+  'E_VALIDATION_ERROR',
+  'E_SENDER_NOT_VERIFIED',
+  'E_SENDER_DOMAIN_NOT_AVAILABLE',
+  'E_SENDER_DOMAIN_NOT_CONFIGURED',
+  'E_RECIPIENT_NOT_ALLOWED',
+  'E_RECIPIENT_PLAN_RESTRICTED',
+  'E_RECIPIENT_SUPPRESSED',
+  'E_ACCOUNT_SUSPENDED',
+  'E_DELIVERY_FAILED',
+]);
 
 export default {
   async fetch(request, env, ctx) {
@@ -34,7 +50,7 @@ async function accept(request, env, ctx, origin) {
   if (new URL(request.url).pathname !== '/contact') return response(404, origin);
   if (!origin) return response(403, null);
   if (request.method !== 'POST') return response(405, origin);
-  if (!env.TURNSTILE_SECRET || !env.RESEND_API_KEY || !env.RESEND_FROM) return response(503, origin);
+  if (!env.TURNSTILE_SECRET || !env.EMAIL || !env.CONTACT_FROM_EMAIL) return response(503, origin);
 
   const ip = request.headers.get('cf-connecting-ip');
   if (!ip) return response(403, origin);
@@ -143,7 +159,7 @@ async function processMessage(env, id) {
 
   if (row.status === 'screening') {
     const verdict = await classify(env, row);
-    const release = row.reason === 'multiple-links' && verdict === 'legitimate';
+    const release = verdict === 'legitimate' || verdict === 'uncertain';
     await env.DB.prepare(
       'UPDATE contact_messages SET status = ?, reason = ?, next_attempt_at = ? WHERE id = ?',
     ).bind(release ? 'pending' : 'held', row.reason + ':' + verdict, Date.now(), id).run();
@@ -151,37 +167,31 @@ async function processMessage(env, id) {
     return;
   }
 
-  // Resend remembers idempotency keys for 24 hours. Stop automatic retries before that expires.
-  if (row.first_attempt_at !== null && now - row.first_attempt_at >= 23 * HOUR) {
-    await env.DB.prepare("UPDATE contact_messages SET status = 'held', reason = 'delivery-unconfirmed' WHERE id = ?")
-      .bind(id).run();
+  // A recorded attempt with no outcome may have reached the inbox, including before a Worker upgrade.
+  if (row.first_attempt_at !== null) {
+    await holdDelivery(env, id, 'delivery-unconfirmed');
     return;
   }
-  await env.DB.prepare('UPDATE contact_messages SET first_attempt_at = COALESCE(first_attempt_at, ?) WHERE id = ?')
+  await env.DB.prepare('UPDATE contact_messages SET first_attempt_at = ? WHERE id = ?')
     .bind(now, id).run();
 
-  const sent = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: 'Bearer ' + env.RESEND_API_KEY,
-      'Content-Type': 'application/json',
-      'Idempotency-Key': 'contact/' + id,
-    },
-    body: JSON.stringify({
-      from: env.RESEND_FROM,
-      to: [RECIPIENT],
-      reply_to: row.email,
+  try {
+    await env.EMAIL.send({
+      from: { email: env.CONTACT_FROM_EMAIL, name: 'Highlander Robotics' },
+      to: RECIPIENT,
+      replyTo: row.email,
       subject: 'Highlander Robotics website inquiry',
-      text: 'Name: ' + row.name + '\nEmail: ' + row.email + '\n\n' + row.message,
-    }),
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!sent.ok) {
-    console.error('Resend rejected contact delivery', id, sent.status);
-    // Rate limits and temporary errors retry on the next scheduled run.
-    if (sent.status >= 400 && sent.status < 500 && ![408, 409, 429].includes(sent.status)) {
-      await env.DB.prepare("UPDATE contact_messages SET status = 'held', reason = 'delivery-rejected' WHERE id = ?")
-        .bind(id).run();
+      text: 'Name: ' + row.name + '\nEmail: ' + row.email + '\n\n' + row.message + '\n\nReference: ' + id,
+    });
+  } catch (error) {
+    const code = error?.code;
+    console.error('Contact email failed', id, code ?? 'unknown');
+    if (RETRYABLE_EMAIL_ERRORS.has(code) && now - row.created_at < 23 * HOUR) {
+      // Cloudflare declined the send before delivery. The scheduled run can safely retry.
+      await env.DB.prepare('UPDATE contact_messages SET first_attempt_at = NULL WHERE id = ?').bind(id).run();
+    } else {
+      const rejected = RETRYABLE_EMAIL_ERRORS.has(code) || REJECTED_EMAIL_ERRORS.has(code) || error instanceof TypeError;
+      await holdDelivery(env, id, rejected ? 'delivery-rejected' : 'delivery-unconfirmed');
     }
     return;
   }
@@ -189,6 +199,11 @@ async function processMessage(env, id) {
   // Keep the fingerprint for duplicate detection without retaining delivered content in D1.
   await env.DB.prepare("UPDATE contact_messages SET status = 'sent', name = '', email = '', message = '' WHERE id = ?")
     .bind(id).run();
+}
+
+async function holdDelivery(env, id, reason) {
+  await env.DB.prepare("UPDATE contact_messages SET status = 'held', reason = ? WHERE id = ?")
+    .bind(reason, id).run();
 }
 
 async function classify(env, row) {
@@ -204,7 +219,7 @@ async function classify(env, row) {
   try {
     const result = await env.AI.run(MODEL, { messages, max_tokens: 12, temperature: 0 });
     const verdict = result.response?.trim().toLowerCase();
-    return ['legitimate', 'spam', 'uncertain'].includes(verdict) ? verdict : 'uncertain';
+    return ['legitimate', 'spam', 'uncertain'].includes(verdict) ? verdict : 'ai-invalid-response';
   } catch {
     return 'ai-unavailable';
   }
