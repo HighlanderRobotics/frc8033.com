@@ -47,7 +47,9 @@ for (const page of pages) {
     for (const robot of robotRoutes) if (!$(`.robot-summary a[href="${withBase(robot.route+'/')}"]`).length) errors.push('Robot overview missing '+robot.route);
   }
   if (page.route === '/outreach/overview' && $('.outreach-card').length !== pages.filter(p=>p.route.startsWith('/outreach/') && p.route !== page.route).length) errors.push('Outreach overview missing a season');
-  if (page.route === '/' && (!$('.paddo-feature iframe[referrerpolicy="strict-origin-when-cross-origin"]').length || !$('.video-fallback').length)) errors.push('Homepage video missing embed configuration or fallback');
+  if (page.route === '/' && (!$('.paddo-feature iframe[referrerpolicy="strict-origin-when-cross-origin"]').length || $('.paddo-feature a[href*="youtube.com/watch"]').length)) {
+    errors.push('Homepage Paddo feature must include the configured video embed without a separate YouTube button');
+  }
   if ($('main').attr('data-page') !== page.route) errors.push(`${page.route}: deployment base leaked into styling route`);
   if ($('main h1').length !== 1) errors.push(`${page.route}: expected one main heading`);
   if ($('header details.nav-dropdown').length !== 3) errors.push(`${page.route}: expected three native navigation dropdowns`);

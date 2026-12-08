@@ -1,5 +1,8 @@
 import { test, expect } from './fixtures';
 
+// Software rendering can saturate a runner. Run these viewer tests in order within each project.
+test.describe.configure({ mode: 'default' });
+
 test('3D model is loaded only after the visitor requests it', async ({ page }) => {
   test.setTimeout(90_000);
   const requests: string[] = [];

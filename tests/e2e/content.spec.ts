@@ -39,6 +39,7 @@ test('contact page offers a native form and a direct email alternative', async (
   await expect(form.getByLabel('Message', { exact: true })).toBeEditable();
   await expect(form.getByRole('button', { name: 'Send message' })).toBeVisible();
   await expect(page.locator('main iframe[src*="docs.google.com/forms"]')).toHaveCount(0);
+  await expect(form.getByRole('status')).not.toContainText('Online submission is temporarily unavailable.');
   await expect(page.locator('main').getByRole('link', { name: 'frc8033@piedmontmakers.org' }))
     .toHaveAttribute('href', 'mailto:frc8033@piedmontmakers.org');
 });

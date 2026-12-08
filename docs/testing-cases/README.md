@@ -19,4 +19,6 @@ Current requirements:
 - Flagged contact messages with legitimate or uncertain AI verdicts are emailed
   to the team inbox. A spam verdict or failed AI review keeps the message held.
   Worker tests mock both AI and email delivery.
+- The FAQ visual check waits for bundled Heebo fonts before comparing screenshots.
+  The Linux Firefox job uses Xvfb and Mesa so the real WebGL viewer is exercised.
 - Screenshot updates require design review and are excluded from AI proposals.

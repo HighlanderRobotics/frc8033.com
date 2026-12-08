@@ -20,7 +20,7 @@ const configured = Boolean(endpoint && siteKey);
     </div>
     <div data-contact-challenge></div>
     <button class="w-button" type="submit" disabled>Send message</button>
-    <p data-contact-status role="status">{configured ? 'Loading spam protection…' : 'Online submission is temporarily unavailable.'}</p>
+    <p data-contact-status role="status">{configured && 'Loading spam protection…'}</p>
     <noscript><p>Enable JavaScript to use this form, or email us directly.</p></noscript>
   </form>
   <div class="contact-form-alternative">

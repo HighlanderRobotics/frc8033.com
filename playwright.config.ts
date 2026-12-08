@@ -34,7 +34,15 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--enable-unsafe-swiftshader'] } } },
     { name: 'mobile-chromium', use: { ...devices['Pixel 7'], launchOptions: { args: ['--enable-unsafe-swiftshader'] } } },
     ...(process.env.PW_ALL_BROWSERS === '1' ? [
-      { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+      {
+        name: 'firefox',
+        use: {
+          ...devices['Desktop Firefox'],
+          // Firefox needs a display and an explicit WebGL override on GitHub's Linux runners.
+          headless: process.env.PW_FIREFOX_SOFTWARE_GL !== '1',
+          launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } },
+        },
+      },
       { name: 'webkit', use: { ...devices['Desktop Safari'] } },
     ] : []),
   ],

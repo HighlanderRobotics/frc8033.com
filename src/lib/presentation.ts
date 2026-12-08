@@ -47,7 +47,6 @@ export function presentContent(html: string, route: string) {
     $('.section-6 .heading-3').text('Meet Paddo the Frog');
     $('.section-6 .text-block-2').replaceWith('<p class="paddo-description">Built from the ground up for the 2023 season, Paddo took Team 8033 to the FIRST® World Championship in Houston.</p>');
     $('.section-6 .w-button').text('Meet Paddo');
-    $('.section-6 .column-2').append('<a class="video-fallback" href="https://www.youtube.com/watch?v=hk5MFO64Qcs" target="_blank" rel="noopener noreferrer">Watch Paddo’s reveal on YouTube <span aria-hidden="true">↗</span></a>');
   }
   const sponsors = $('.sponsors.largest').attr('id', 'sponsors');
   if (route === '/') {

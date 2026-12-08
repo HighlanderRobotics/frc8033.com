@@ -138,32 +138,6 @@ main[data-page="/robots/overview"] .section-39 > img { width:40%;max-width:440px
 main[data-page="/robots/overview"] .section-39 > .w-container { min-width:0;width:auto;max-width:100%;margin:0;padding:0;flex:1; }
 main[data-page="/robots/overview"] .heading-47 { margin:0 0 16px;font-size:36px;line-height:1.2; }
 main[data-page="/robots/overview"] .section-39 p { margin:0 0 24px;font-size:16px;width:auto; }
-/* GitHub Pages can serve the archived, extensionless font stylesheet as binary. */
-@font-face {
-  font-family: 'Sponsor Heebo';
-  font-weight: 400;
-  font-display: swap;
-  src: url('/assets/c04120c56aaec520-NGSpv5_NC0k9P_v6ZUCbLRAHxK1EiSyccg.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Sponsor Heebo';
-  font-weight: 500;
-  font-display: swap;
-  src: url('/assets/83d1ed45929cd756-NGSpv5_NC0k9P_v6ZUCbLRAHxK1Euyyccg.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Sponsor Heebo';
-  font-weight: 600;
-  font-display: swap;
-  src: url('/assets/3f2858f1df406c35-NGSpv5_NC0k9P_v6ZUCbLRAHxK1EVyuccg.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Sponsor Heebo';
-  font-weight: 700;
-  font-display: swap;
-  src: url('/assets/4fc8fbc73e3cd0ef-NGSpv5_NC0k9P_v6ZUCbLRAHxK1Ebiuccg.ttf') format('truetype');
-}
-.homepage-sponsors :is(.heading-35,.heading-59,.heading-60,.text-block-33) { font-family:Heebo,'Sponsor Heebo',sans-serif; }
 /* Match the live homepage heading metrics while keeping the imported H2 hierarchy. */
 .homepage-sponsors :is(.heading-35,.heading-59,.heading-60) { line-height:44px;text-wrap:wrap; }
 @media (768px <= width < 992px) {
@@ -330,7 +304,6 @@ main[data-page="/sponsors"] .sponsors.largest > .sponsors { padding:0; }
 .paddo-feature :is(.column,.column-2) { float:none;width:auto;min-width:0;margin:0;padding:0; }
 .paddo-feature .heading-3 { font-size:clamp(30px,3.5vw,44px);line-height:1.15;margin:0 0 20px;padding:0;color:var(--ink);text-align:left; }
 .paddo-feature .paddo-description { font-size:18px;line-height:1.7;margin:0 0 24px;color:#51435e; }
-.paddo-feature .video-fallback { display:inline-block;margin-top:12px;padding:4px 0;color:var(--brand);font-size:15px;font-weight:600;line-height:1.5; }
 .collection-heading { max-width:900px;margin:0 auto;padding:64px 24px 48px;text-align:center; }
 .collection-heading h1 { margin:10px 0 20px;font-size:clamp(38px,5vw,60px);letter-spacing:-.025em; }
 .collection-heading > p:not(.eyebrow) { max-width:720px;margin:0 auto 24px;color:#51435e;font-size:19px; }
