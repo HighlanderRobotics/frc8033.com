@@ -20,24 +20,23 @@ the public crawl; export any such redirects before retiring that service.
 ## Connecting the domain
 
 1. In the repository's **Settings → Pages**, keep **GitHub Actions** as the source
-   and set the custom domain to `www.frc8033.com`. Verify ownership and configure
+   and set the custom domain to `frc8033.com`. Verify ownership and configure
    DNS using GitHub's [custom-domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
    Configure both apex and www DNS if both should work; GitHub can redirect the
-   apex to the selected www domain. Enable HTTPS when the certificate is ready.
+   www address to the selected apex domain. Enable HTTPS when the certificate is ready.
 2. Run **Build and deploy GitHub Pages** on `main` after saving the Pages domain.
-   The build reads `origin` and `base_path` from `actions/configure-pages` before
-   building and testing. Project hosting produces `/frc8033.com/`; the custom
-   domain produces `/`. No committed `CNAME` file is needed for Actions publishing.
+   The workflow builds production with `SITE_URL=https://frc8033.com` and
+   `BASE_PATH=/`. No committed `CNAME` file is needed for Actions publishing.
    Do not add a `frc8033.com` folder to the artifact.
 3. Check the homepage, an old robot bookmark, `/contact/`, `/search/`,
    `/sitemap.xml`, and `/admin/config.yml` at the domain. Canonicals, search
    results, assets, model URLs, and CMS uploads must use the custom domain/root.
-4. Confirm the CMS authentication service allows `www.frc8033.com` and the contact
+4. Confirm the CMS authentication service allows `frc8033.com` and the contact
    service/Turnstile allow the production hostname; see [contact setup](../contact-form.md).
    These external services are configured separately from static hosting.
 
 The workflow retains project-path defaults for pull requests and other branches.
-Local custom-domain verification uses `SITE_URL=https://www.frc8033.com` and
+Local custom-domain verification uses `SITE_URL=https://frc8033.com` and
 `BASE_PATH=/` (PowerShell examples are in the main README). Run `npm run test:ci`
 with those variables to test the root build. Clear them before testing the
 default project build. The Astro preview checks route content; GitHub's own

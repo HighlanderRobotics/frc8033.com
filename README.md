@@ -10,8 +10,6 @@ Requires Node 22.23.4+; developed with Node 24. Run `npm ci`, `npm run check`, t
 
 Search is at `/frc8033.com/search/`; CMS is at `/frc8033.com/admin/`. `npm run dev` uses the same project path, but Pagefind requires a production build/preview.
 
-### The current live website remains on Webflow.
-
 ## Test, commit, and push
 
 Install test browsers after `npm ci` with `npx playwright install chromium`.
@@ -42,12 +40,12 @@ and repairs for missing Playwright browsers or failed pushes.
 
 ## GitHub Pages URLs
 
-The default local/PR URL uses `/frc8033.com/`, matching `https://highlanderrobotics.github.io/frc8033.com/`. Production builds read the actual origin and base path from GitHub Pages before validation and building. Once Pages is configured for `www.frc8033.com`, the workflow automatically builds for `https://www.frc8033.com/` with no repository prefix. `config/site.mjs` is the shared deployment configuration. Astro routes, imported HTML, navigation, images, CSS, Pagefind, canonical URLs, sitemap, and CMS media URLs honor this base path.
+The default local/PR URL uses `/frc8033.com/`, matching the GitHub Pages project path. The deployment workflow builds `main` for `https://frc8033.com/` at the domain root. `config/site.mjs` reads the build settings. Astro routes, imported HTML, navigation, images, CSS, Pagefind, canonical URLs, sitemap, and CMS media URLs honor this base path.
 
 To build for a custom domain at the domain root in PowerShell:
 
 ```powershell
-$env:SITE_URL = 'https://www.frc8033.com'
+$env:SITE_URL = 'https://frc8033.com'
 $env:BASE_PATH = '/'
 npm run check
 ```
