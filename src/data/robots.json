@@ -97,77 +97,68 @@
     "year": 2024,
     "game": "Crescendo",
     "route": "/robots/2024",
-    "summary": "A swerve-driven robot with an elevator, shooter, and climber. Banshee carried the team to the Milstein Division finals at the World Championship in Houston.",
+    "summary": "A swerve-drive robot built for Crescendo with an under-bumper intake, a dual-speed shooter, and an elevator-mounted amp mechanism. Banshee reached the Milstein Division finals at the World Championship in Houston.",
     "image": "/assets/abc645e50eaf071f-6735527a667e1e064f22707a_DSC_9440_Original.jpeg",
     "legacyRoute": "/robots/banshee---2024",
     "showcase": {
       "endingImage": "/assets/abc645e50eaf071f-6735527a667e1e064f22707a_DSC_9440_Original.jpeg",
-      "seasonNote": "Our 2024 robot, Banshee, was the most complex and challenging robot we’ve built so far. With Banshee, we reached the finals at the San Francisco Regional and the Milstein Division finals at the World Championship in Houston.",
+      "seasonNote": "Banshee was also a finalist at the San Francisco Regional.",
       "subsystems": [
         {
-          "title": "Drivetrain & Superstructure",
+          "title": "Drivetrain & Intake",
           "position": "right",
-          "image": "/assets/2e6bcaf13b200f50-6735493b85a5e169a26df5de_drivertrainimage.png",
+          "image": "/assets/robots/2024/drivetrain.webp",
+          "imageAlt": "Public CAD render of the drivetrain and under-bumper intake",
           "blocks": [
             {
-              "heading": "Drivetrain"
-            },
-            {
-              "items": [
-                "27.5” by 32” to accommodate under-the-bumper intake",
-                "27x27 MK4i swerve modules with Kraken motors and L2.5 gearing"
-              ]
-            },
-            {
-              "heading": "Superstructure"
-            },
-            {
-              "items": [
-                "Riveted gusset and tubing construction"
-              ]
-            }
-          ]
-        },
-        {
-          "title": "Elevator + Carriage",
-          "position": "left",
-          "image": "/assets/033aa515d16a7cb4-67354a59d69719a35a1a9778_elavator2024.png",
-          "blocks": [
-            {
-              "items": [
-                "Large central compliant wheel roller surrounded by smaller silicone-covered dead-axle rollers, all actively driven",
-                "These rollers guide the ring smoothly along a downward curved path into the amp.",
-                "Mounted on a two-stage cascading elevator to reach the amp"
-              ]
-            }
-          ]
-        },
-        {
-          "title": "Climber",
-          "position": "right",
-          "image": "/assets/4e8cce22b6844955-67354d1a6ef6409ea7b32f53_Screenshot_2024-11-13_at_5.05.53_PM.png",
-          "blocks": [
-            {
-              "items": [
-                "Two polycarbonate arms with a CF bar attached to a MAXSpline",
-                "Deployed via torsion springs, winched in via strap on a powered spool"
-              ]
+              "text": "Banshee used MK4i swerve modules with Kraken X60 motors. The team switched from L3.5 to L2.5 gearing for better performance under defense. The under-bumper intake uses two dead-axle rollers to pull in notes and powered compliant wheels to center them."
             }
           ]
         },
         {
           "title": "Shooter",
           "position": "left",
-          "image": "/assets/b8fe4f239a65c411-67354b213bb13465d4795102_shooter2024.png",
+          "image": "/assets/robots/2024/shooter.webp",
+          "imageAlt": "Public CAD render of Banshee’s pivoting shooter",
           "blocks": [
             {
-              "items": [
-                "Chain-driven pivoting with rollers for routing",
-                "Coaxial roller-MAXSpline allows for high torsional stiffness despite being driven from one side",
-                "Independently powered left and right flywheels to create spin"
-              ]
+              "text": "The two sides of the shooter run independently to spin the note. The MAXSpline cross shaft carries the load from a chain drive on one side and doubles as the shooter pivot."
             }
           ]
+        },
+        {
+          "title": "Elevator & Amp",
+          "position": "right",
+          "image": "/assets/robots/2024/elevator.webp",
+          "imageAlt": "Public CAD render of the elevator and amp carriage",
+          "blocks": [
+            {
+              "text": "The cascade elevator lifts a roller carriage that holds the note sideways and guides it into the amp."
+            }
+          ]
+        },
+        {
+          "title": "Climb & Trap",
+          "position": "left",
+          "image": "/assets/robots/2024/climb-and-trap.webp",
+          "imageAlt": "Public CAD render of the amp carriage and its climb and trap hardware",
+          "blocks": [
+            {
+              "text": "The public release describes a servo-actuated climb latch and backup climb hooks on the amp mechanism. The original trap arms were designed to score in the trap, but the team found them unreliable in competition."
+            }
+          ]
+        }
+      ],
+      "hero": "/assets/robots/2024/banshee.webp",
+      "heroAlt": "Banshee, the 2024 Highlander Robotics robot, in the team’s public CAD render",
+      "sources": [
+        {
+          "label": "Open Banshee CAD in Onshape",
+          "url": "https://cad.onshape.com/documents/ac6631eaf174fe4fc1dd9e51/w/2bcbe441260ba9103a2a31ee/e/22faf49d86ee19d24271b00e"
+        },
+        {
+          "label": "Read the 8033 public CAD release",
+          "url": "https://www.chiefdelphi.com/t/8033-public-cad-release-2024/469484"
         }
       ]
     }

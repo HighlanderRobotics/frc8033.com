@@ -32,6 +32,7 @@ The catalog's `showcase` object controls the template:
   `{ "items": ["...", "..."] }`. Use asterisks around short phrases to emphasize
   them. Omit empty optional fields instead of adding placeholders.
 - `metrics`: optional objects with `value`, `label`, and optional `prefix`.
+- `sources`: optional links to the public CAD and original release post.
 - `endingImage`, `videoUrl`, `videoLabel`, `animation`: optional closing or motion assets.
 
 Use paths starting at `/assets/` for local media. When the draft is ready, remove
@@ -48,3 +49,5 @@ existing site write-ups accompany those renders. The upstream repository stops
 at 2022; 2023–25 use the shared layout with their existing write-ups and images.
 The old page data is retained as an archive. Wisp (2026) remains hidden, with
 its previous viewer preserved.
+
+Banshee’s hero and subsystem images are resized copies of the renders in [8033’s public 2024 CAD release](https://www.chiefdelphi.com/t/8033-public-cad-release-2024/469484). The showcase links to the public assembly, rather than embedding a copy of a private workspace or raw CAD.

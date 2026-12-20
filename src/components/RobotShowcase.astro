@@ -16,6 +16,9 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
       <h2>{robot.year} {robot.game} Robot</h2>
       <p class="summary">{robot.summary}</p>
       {showcase.seasonNote && <p class="season-note">{showcase.seasonNote}</p>}
+      {!!showcase.sources?.length && <ul class="source-links" aria-label="Robot sources">
+        {showcase.sources.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}
+      </ul>}
     </section>
     {showcase.animation && <div class="motion" aria-hidden="true">
       <video muted playsinline preload="none" poster={hero} data-video-src={withBase(showcase.animation)}></video>
@@ -91,6 +94,8 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
   .portrait { width:min(100%,50rem); height:auto; max-height:70svh; object-fit:contain; margin-block:1rem; }
   .summary,.season-note { max-width:65ch; margin:.4rem auto; line-height:1.65; }
   .summary { font-size:clamp(1.06rem,2vw,1.34rem); }
+  .source-links { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem 1.25rem; padding:0; margin:1rem 0 0; list-style:none; }
+  .source-links a { color:var(--robot-purple); text-decoration:underline; text-underline-offset:.2em; }
   .motion { display:none; }
   .subsystem { display:grid; gap:clamp(1.5rem,4vw,4rem); align-items:center; max-width:78rem; margin:auto; padding:clamp(2rem,6vw,6rem) clamp(1.25rem,4vw,3rem); }
   .subsystem + .subsystem { border-top:1px solid #e9e2f0; }

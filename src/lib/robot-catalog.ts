@@ -7,6 +7,7 @@ export type Robot = {
   showcase?: {
     hero?: string; heroAlt?: string; seasonNote?: string; animation?: string;
     subsystems?: Subsystem[]; metrics?: { value: string; label: string; prefix?: string }[];
+    sources?: { label: string; url: string }[];
     endingImage?: string; videoUrl?: string; videoLabel?: string;
   };
 };
