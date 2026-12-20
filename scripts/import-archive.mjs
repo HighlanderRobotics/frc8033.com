@@ -2,7 +2,8 @@ import { load } from 'cheerio';
 import { readFile, writeFile } from 'node:fs/promises';
 const root = 'archive/2026-11-05';
 const robots = JSON.parse(await readFile('src/data/robots.json', 'utf8'));
-const robotRoutes = new Map(robots.map(robot => [robot.legacyRoute, robot.route]));
+const legacyRoutes = JSON.parse(await readFile('src/data/legacy-routes.json', 'utf8'));
+const canonicalRoutes = new Map([...Object.entries(legacyRoutes), ...robots.map(robot => [robot.legacyRoute, robot.route])]);
 const manifest = JSON.parse(await readFile(`${root}/manifest.json`, 'utf8'));
 const mapping = new Map(manifest.assets.filter(a => a.status === 200).map(a => [a.url, a.local]));
 function rewrite(value) {
@@ -10,19 +11,19 @@ function rewrite(value) {
   return value;
 }
 for (const page of manifest.pages) {
-  const route = robotRoutes.get(page.route) ?? page.route;
+  const route = canonicalRoutes.get(page.route) ?? page.route;
   const $ = load(rewrite(await readFile(`${root}/pages/${page.filename}`, 'utf8')));
   $('script').remove();
   $('[data-w-id]').removeAttr('data-w-id');
   $('a[href]').each((_, el) => {
     let href = $(el).attr('href') ?? '';
-    if (/^https?:\/\/(www\.)?frc8033\.com(?=[:/?#]|$)/.test(href)) {
+    if (/^https?:\/\/(www\.)?frc8033\.com(?=[:/?#]|$)/i.test(href)) {
       const url = new URL(href);
       href = url.pathname + url.search + url.hash;
       $(el).attr('href', href).removeAttr('target');
     }
     const [pathname, suffix = ''] = href.match(/^([^?#]*)([?#].*)?$/)?.slice(1) ?? [];
-    const next = robotRoutes.get(pathname?.replace(/\/$/, ''));
+    const next = canonicalRoutes.get(pathname?.replace(/\/$/, ''));
     if (next) $(el).attr('href', next + suffix);
     if ($(el).attr('target') === '_blank') $(el).attr('rel', 'noopener noreferrer');
   });
@@ -48,10 +49,10 @@ for (const page of manifest.pages) {
   $('body > header, body > .footer-dark').remove();
   // Retain the actual headline as an accessible first-level heading.
   $('.heading.h1').each((_, el) => $(el).replaceWith(`<h1 class="${$(el).attr('class')}">${$(el).html()}</h1>`));
-  const filename = route === page.route ? page.filename.replace('.html', '.json')
+  const filename = !robots.some(robot => robot.route === route) || route === page.route ? page.filename.replace('.html', '.json')
     : route.slice(1).replaceAll('/', '__') + '.json';
   let body = $('body').html();
-  if (route === '/robots/2024') body = body.replace(/Banshee lead us to a finalist at SFR[^.]*\./, 'With Banshee, we reached the finals at the San Francisco Regional and the Milstein Division finals at the World Championship in Houston.');
+  if (route === '/robots/2024') body = body.replace('2024 &nbsp;Crescendo Robot', '2024 Crescendo Robot').replace(/Banshee lead us to a finalist at SFR[^.]*\./, 'With Banshee, we reached the finals at the San Francisco Regional and the Milstein Division finals at the World Championship in Houston.');
   await writeFile(`src/content/pages/${filename}`, JSON.stringify({ route, title: route === '/competitions-and-awards' ? 'Competitions and Awards' : page.title, description: page.description, bodyClass: page.bodyClass, body }, null, 2));
 }
 console.log(`Imported ${manifest.pages.length} pages from the preserved archive.`);

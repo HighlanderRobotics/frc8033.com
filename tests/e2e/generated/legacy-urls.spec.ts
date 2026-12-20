@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '../fixtures';
 import { site, basePath } from '../../../config/site.mjs';
-import { hiddenRobotRoutes, robotAliases } from '../../../src/lib/robot-publication.mjs';
+import { hiddenRobotRoutes, siteAliases } from '../../../src/lib/robot-publication.mjs';
 
 const robots: { name: string; year: number; route: string; legacyRoute: string; hidden?: boolean }[] =
   JSON.parse(readFileSync('src/data/robots.json', 'utf8'));
 const live = JSON.parse(readFileSync('docs/url-compatibility/live-site.json', 'utf8'));
 const archive = JSON.parse(readFileSync('archive/2026-11-05/manifest.json', 'utf8'));
-const aliases = robotAliases(robots);
+const legacy = JSON.parse(readFileSync('src/data/legacy-routes.json', 'utf8'));
+const aliases = siteAliases(robots, legacy);
 const hidden = hiddenRobotRoutes(robots);
 const routes = [...new Set<string>([...live.pages, ...archive.pages].map(page => page.route).concat([...aliases.keys()]))];
 
@@ -28,13 +29,13 @@ test('every original public page accepts old and directory URLs', async ({ reque
 });
 
 test('legacy bookmark retains its query and fragment', async ({ page, baseURL }) => {
-  const url = new URL('robots/wispp---2026?from=bookmark#main', baseURL!);
-  await page.goto(url.href);
-  const target = aliases.get('/robots/wispp---2026');
-  await expect(page.locator('main')).toHaveAttribute('data-page', target!);
-  expect(new URL(page.url()).pathname).toBe(basePath + target!.slice(1) + '/');
-  expect(new URL(page.url()).search).toBe('?from=bookmark');
-  expect(new URL(page.url()).hash).toBe('#main');
+  for (const [from, target] of aliases) {
+    await page.goto(new URL(from.slice(1) + '?from=bookmark#main', baseURL!).href);
+    await expect(page.locator('main')).toHaveAttribute('data-page', target);
+    expect(new URL(page.url()).pathname).toBe(basePath + target.slice(1) + '/');
+    expect(new URL(page.url()).search).toBe('?from=bookmark');
+    expect(new URL(page.url()).hash).toBe('#main');
+  }
 });
 
 test('robot catalog links each season year and Banshee keeps the revised competition summary', async ({ page, baseURL }) => {

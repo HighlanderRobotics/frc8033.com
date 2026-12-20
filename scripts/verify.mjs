@@ -4,7 +4,7 @@ import path from 'node:path';
 import { readdir } from 'node:fs/promises';
 import { site, basePath } from '../config/site.mjs';
 import { createPaths } from '../src/lib/paths.mjs';
-import { hiddenRobotRoutes, robotAliases, robotOverview } from '../src/lib/robot-publication.mjs';
+import { hiddenRobotRoutes, siteAliases } from '../src/lib/robot-publication.mjs';
 const { withBase, withoutBase } = createPaths(basePath);
 const m = JSON.parse(await readFile('archive/2026-11-05/manifest.json','utf8'));
 const errors = []; let links = 0; let media = 0;
@@ -13,7 +13,8 @@ const robotData = JSON.parse(await readFile('src/data/robots.json','utf8'));
 const tbaEvents = JSON.parse(await readFile('src/data/competition-tba.json', 'utf8'));
 const hidden = hiddenRobotRoutes(robotData);
 const visibleRobots = robotData.filter(robot => !hidden.has(robot.route));
-const aliases = robotAliases(robotData);
+const legacyRoutes = JSON.parse(await readFile('src/data/legacy-routes.json','utf8'));
+const aliases = siteAliases(robotData, legacyRoutes);
 const visiblePages = pages.filter(page => !hidden.has(page.route));
 const routes = new Set([...visiblePages.map(p => p.route),'/search','/admin','/404']);
 const live = JSON.parse(await readFile('docs/url-compatibility/live-site.json', 'utf8'));
@@ -21,11 +22,11 @@ for (const legacy of [...m.pages, ...live.pages]) {
   if (!routes.has(legacy.route) && !aliases.has(legacy.route)) errors.push(`Missing legacy URL: ${legacy.route}`);
 }
 for (const [legacy, route] of aliases) {
-  if (!routes.has(route) || !(route === robotOverview || /^\/robots\/\d{4}$/.test(route))) errors.push(`Invalid robot year route: ${route}`);
+  if (!routes.has(route) || aliases.has(route) || routes.has(legacy)) errors.push(`Invalid legacy route: ${legacy} → ${route}`);
   const $ = load(await readFile('dist' + legacy + '/index.html', 'utf8'));
   if ($('link[rel=canonical]').attr('href') !== new URL(withBase(route + '/'), site).href ||
       $('meta[name=robots]').attr('content') !== 'noindex' || $('a').attr('href') !== withBase(route + '/') ||
-      $('main[data-pagefind-body]').length) errors.push(`Invalid robot redirect: ${legacy}`);
+      $('main[data-pagefind-body]').length) errors.push(`Invalid page redirect: ${legacy}`);
 }
 for (const page of visiblePages) {
   const file = 'dist' + (page.route === '/' ? '/index.html' : page.route+'/index.html');
@@ -100,7 +101,7 @@ for (const page of visiblePages) {
     if (href.startsWith('/') && !href.startsWith('//')) {
       links++;
       const route = withoutBase(href.split(/[?#]/)[0]);
-      if (aliases.has(route)) errors.push(`${page.route}: legacy robot link ${href}`);
+      if (aliases.has(route)) errors.push(`${page.route}: legacy route link ${href}`);
       if (!routes.has(route)) { try { await access('dist'+route); } catch { errors.push(`${page.route}: broken link ${href}`); } }
     }
   }
@@ -154,7 +155,7 @@ const sitemapPaths = new Set(sitemap('loc').map((_,el)=>{
   return withoutBase(new URL(url).pathname);
 }).get());
 for (const [legacy, route] of aliases) {
-  if (sitemapPaths.has(legacy) || !sitemapPaths.has(route)) errors.push(`Sitemap must use the year URL: ${route}`);
+  if (sitemapPaths.has(legacy) || !sitemapPaths.has(route)) errors.push(`Sitemap must use the canonical URL: ${route}`);
 }
 await access('dist/pagefind/pagefind.js');
 await access('dist/admin/index.html');

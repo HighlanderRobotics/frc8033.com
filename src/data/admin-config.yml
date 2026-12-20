@@ -16,7 +16,7 @@ collections:
     fields:
       - {label: Title, name: title, widget: string}
       - {label: Description, name: description, widget: text}
-      - {label: Legacy URL, name: route, widget: hidden}
+      - {label: Page URL, name: route, widget: hidden}
       - {label: Body class, name: bodyClass, widget: hidden}
       - {label: Page HTML, name: body, widget: text, hint: 'Preserved replica markup. Edit text and local image paths carefully; preview the build before publishing.'}
   - name: shared

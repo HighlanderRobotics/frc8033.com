@@ -10,3 +10,12 @@ export function robotAliases(robots) {
   }
   return aliases;
 }
+
+export function siteAliases(robots, legacyRoutes) {
+  const aliases = robotAliases(robots);
+  for (const [oldRoute, route] of Object.entries(legacyRoutes)) {
+    // Hidden robots resolve directly to the catalog, not through another redirect.
+    aliases.set(oldRoute, aliases.get(route) ?? route);
+  }
+  return aliases;
+}
