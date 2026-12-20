@@ -60,7 +60,8 @@ for (const page of pages) {
     for (const season of outreachPages) if (!$(`a.outreach-card[href="${withBase(season.route+'/')}"]`).length) errors.push('Outreach overview missing '+season.route);
   }
   if (page.route === '/' && ($('main .paddo-feature, main .section-6, main .section-7 a').length ||
-      !$('.section-7').text().includes('Applications have closed.'))) {
+      $('.section-7 .heading-4').text() !== 'Applications have closed' ||
+      $('.section-7 .text-block-3').text() !== 'Applications for the 2027–28 season will open in May.')) {
     errors.push('Homepage must omit the Paddo feature and show that applications have closed');
   }
   if ($('main').attr('data-page') !== page.route) errors.push(`${page.route}: deployment base leaked into styling route`);
