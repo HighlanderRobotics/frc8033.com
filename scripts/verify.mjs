@@ -52,7 +52,7 @@ for (const page of pages) {
     }
     const robotRoutes = pages.filter(p=>p.route.startsWith('/robots/') && p.route !== '/robots/overview');
     if ($('.robot-summary').length !== robotRoutes.length) errors.push('Robot overview does not include every robot');
-    for (const robot of robotRoutes) if (!$(`.robot-summary a[href="${withBase(robot.route+'/')}"]`).length) errors.push('Robot overview missing '+robot.route);
+    for (const robot of robotRoutes) if (!$(`a.robot-summary[href="${withBase(robot.route+'/')}"]`).length) errors.push('Robot overview missing '+robot.route);
   }
   if (page.route === '/outreach/overview' && $('.outreach-card').length !== pages.filter(p=>p.route.startsWith('/outreach/') && p.route !== page.route).length) errors.push('Outreach overview missing a season');
   if (page.route === '/' && (!$('.paddo-feature iframe[referrerpolicy="strict-origin-when-cross-origin"]').length || $('.paddo-feature a[href*="youtube.com/watch"]').length)) {
