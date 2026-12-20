@@ -179,3 +179,32 @@ test('Selkie fills the viewport and scrubs the original sequence without coverin
   await page.getByRole('link',{name:'Watch it in action'}).scrollIntoViewIfNeeded();
   expect(await stage.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
 });
+
+test('Kelpie’s full-width story uses its published photo and official season results', async ({page}) => {
+  await page.goto('./robots/2025/');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(page.locator('video[data-video-src]')).not.toHaveAttribute('src', /.+/);
+  await expect(page.locator('.full-stage')).toHaveCount(1);
+  await expect(page.getByRole('heading',{name:'Kelpie',exact:true})).toBeVisible();
+  const hero=page.getByRole('img',{name:/Kelpie, Team 8033/});
+  await expect.poll(() => hero.evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(1100);
+  await expect(page.getByText('Excellence in Engineering',{exact:true})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Watch the Kelpie pit walkthrough'})).toHaveAttribute('href','https://www.youtube.com/watch?v=fM0odJBHaz4');
+  await expect(page.getByRole('link',{name:'See Team 8033’s official 2025 results'})).toHaveAttribute('href','https://frc-events.firstinspires.org/2025/team/8033');
+});
+
+test('Kelpie scrubs the transparent competition-assembly render', async ({page,isMobile}) => {
+  await page.setViewportSize(isMobile ? {width:390,height:844} : {width:1440,height:900});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('./robots/2025/');
+  const journey=page.locator('[data-full-stage]');
+  const video=journey.locator('video');
+  await expect(journey).toHaveClass(/alpha-ready/);
+  await expect(video).toHaveAttribute('src', /kelpie-scroll-alpha\.mp4$/);
+  await expect(journey.locator('canvas')).toHaveAttribute('width','1080');
+  await expect(journey.locator('.motion')).toHaveCSS('mix-blend-mode','normal');
+  await page.getByRole('heading',{name:'Climber',exact:true}).scrollIntoViewIfNeeded();
+  await expect.poll(() => video.evaluate((v:HTMLVideoElement)=> !v.seeking && v.currentTime>2)).toBe(true);
+  await page.getByRole('link',{name:'Watch the Kelpie pit walkthrough'}).scrollIntoViewIfNeeded();
+  expect(await journey.locator('.motion').evaluate(el=>el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
+});

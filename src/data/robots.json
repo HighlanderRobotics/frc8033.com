@@ -18,7 +18,6 @@
     "image": "/assets/dd2a683af4324821-68a230dab816e33cfbec37a8_robot-website.png",
     "legacyRoute": "/robots/kelpie---2025",
     "showcase": {
-      "seasonNote": "",
       "subsystems": [
         {
           "title": "Drivetrain & Superstructure",
@@ -89,7 +88,35 @@
             }
           ]
         }
-      ]
+      ],
+      "layout": "full-bleed",
+      "heroAlt": "Kelpie, Team 8033’s 2025 Reefscape robot, on the competition field",
+      "videoUrl": "https://www.youtube.com/watch?v=fM0odJBHaz4",
+      "videoLabel": "Watch the Kelpie pit walkthrough",
+      "metrics": [
+        {
+          "value": "Finalist",
+          "label": "San Francisco Regional"
+        },
+        {
+          "value": "Finalist",
+          "label": "East Bay Regional"
+        },
+        {
+          "value": "Excellence in Engineering",
+          "label": "Johnson Division, FIRST Championship"
+        }
+      ],
+      "sources": [
+        {
+          "label": "See Team 8033’s official 2025 results",
+          "url": "https://frc-events.firstinspires.org/2025/team/8033"
+        }
+      ],
+      "hero": "/assets/robots/2025/kelpie-hero.webp",
+      "endingImage": "/assets/dd2a683af4324821-68a230dab816e33cfbec37a8_robot-website.png",
+      "animation": "/assets/robots/2025/kelpie-scroll.mp4",
+      "animationAlpha": "/assets/robots/2025/kelpie-scroll-alpha.mp4"
     }
   },
   {
