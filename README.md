@@ -65,7 +65,7 @@ No personal access token, repository secret, `gh-pages` branch, or manually comm
 
 Publishing the static site does not configure browser-based CMS sign-in. The CMS is available at `/frc8033.com/admin/` on the project URL and `/admin/` on the custom domain; use its local-repository mode or separately configure its GitHub authentication. See [contact form deployment](docs/contact-form.md) to enable and operate online contact submissions. See [URL compatibility and domain cutover](docs/url-compatibility/README.md) before connecting the domain.
 
-Content records keep logical site-root paths such as `/robots/paddo` and `/assets/...`; rendering adds the deployment prefix. New Astro components should use `withBase()` from `src/lib/urls.ts`. Preserve external links and fragment-only anchors. Downloaded CSS uses stylesheet-relative image/font URLs, so it also works under a subdirectory.
+Content records keep logical site-root paths such as `/robots/2023` and `/assets/...`; rendering adds the deployment prefix. New Astro components should use `withBase()` from `src/lib/urls.ts`. Preserve external links and fragment-only anchors. Downloaded CSS uses stylesheet-relative image/font URLs, so it also works under a subdirectory.
 
 The CMS source is `src/data/admin-config.yml`; Astro generates `/frc8033.com/admin/config.yml` with the active deployment's site and upload URLs. Sitemap and robots text are generated too. A project-level `robots.txt` cannot control crawling for the entire shared `github.io` hostname; it includes the appropriate project sitemap URL.
 

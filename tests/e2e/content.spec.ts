@@ -19,13 +19,13 @@ test('built search returns a robot and navigates to its page', async ({ page, ba
   const result = page.locator('.pagefind-ui__result-link').filter({ hasText: /Paddo/i }).first();
   await expect(result).toBeVisible();
   const href = await result.getAttribute('href');
-  expect(new URL(href!, baseURL).pathname).toContain(new URL(baseURL!).pathname + 'robots/paddo');
+  expect(new URL(href!, baseURL).pathname).toBe(new URL(baseURL!).pathname + 'robots/2023/');
   await result.click();
   await expect(page.locator('main h1')).toContainText(/Paddo/i);
 });
 
 test('mobile and desktop pages do not overflow horizontally', async ({ page }) => {
-  for (const route of ['./', './faq/', './robots/overview/', './robots/wispp---2026/']) {
+  for (const route of ['./', './faq/', './robots/overview/', './robots/2026/']) {
     await page.goto(route);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), route).toBeLessThanOrEqual(1);
   }

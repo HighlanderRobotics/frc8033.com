@@ -66,9 +66,9 @@ export function presentContent(html: string, route: string) {
     $('.button-14').each((i, el) => $(el).text(i === 0 ? 'Meet Our Mentors' : 'Meet Student Leaders'));
   }
   // A navigation-looking placeholder should never lead to the top of the page.
-  if (route === '/robots/nessie') $('a.w-button[href="#"]').attr('href', 'https://www.youtube.com/watch?v=crw8_wNS1BM').attr('target','_blank').attr('rel','noopener noreferrer');
-  if (route === '/robots/whirlpool') $('a.w-button[href="#"]').replaceWith('<p class="video-unavailable">Robot video not available.</p>');
-  if (route === '/robots/selkie') {
+  if (route === '/robots/2020') $('a.w-button[href="#"]').attr('href', 'https://www.youtube.com/watch?v=crw8_wNS1BM').attr('target','_blank').attr('rel','noopener noreferrer');
+  if (route === '/robots/2021') $('a.w-button[href="#"]').replaceWith('<p class="video-unavailable">Robot video not available.</p>');
+  if (route === '/robots/2022') {
     $('.div-block-21').remove();
     $('.section-11').first().append('<img class="selkie-photo" src="/assets/175aa4465c4af51c-65c908a04e251835b4cff494_Selkie.jpg" alt="Selkie, the 2022 Highlander Robotics robot" width="1000" loading="eager">');
   }
@@ -78,7 +78,7 @@ export function presentContent(html: string, route: string) {
     if (robot) {
       $.root().prepend('<nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="/robots/overview">← All Robots</a></nav>');
       if (!$('.div-block-39').length) $('h1').first().after(`<div class="robot-season-intro"><p class="eyebrow">${robot.year} · ${robot.game}</p><p>${robot.summary}</p></div>`);
-      if (route === '/robots/paddo') {
+      if (route === '/robots/2023') {
         const introduction = $('.div-block-39 p').first();
         introduction.after(`<details class="robot-game-details"><summary>About the ${robot.year} game</summary><p>${introduction.html()}</p></details>`);
         introduction.text(robot.summary);

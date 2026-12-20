@@ -8,10 +8,19 @@ const { withBase, withoutBase } = createPaths(basePath);
 const m = JSON.parse(await readFile('archive/2026-11-05/manifest.json','utf8'));
 const errors = []; let links = 0; let media = 0;
 const pages = await Promise.all((await readdir('src/content/pages')).filter(f => f.endsWith('.json')).map(async f => JSON.parse(await readFile('src/content/pages/'+f, 'utf8'))));
+const robotData = JSON.parse(await readFile('src/data/robots.json','utf8'));
+const aliases = new Map(robotData.map(robot => [robot.legacyRoute, robot.route]));
 const routes = new Set([...pages.map(p => p.route),'/search','/admin','/404']);
 const live = JSON.parse(await readFile('docs/url-compatibility/live-site.json', 'utf8'));
 for (const legacy of [...m.pages, ...live.pages]) {
-  if (!routes.has(legacy.route)) errors.push(`Missing legacy URL: ${legacy.route}`);
+  if (!routes.has(legacy.route) && !aliases.has(legacy.route)) errors.push(`Missing legacy URL: ${legacy.route}`);
+}
+for (const [legacy, route] of aliases) {
+  if (!routes.has(route) || !/^\/robots\/\d{4}$/.test(route)) errors.push(`Invalid robot year route: ${route}`);
+  const $ = load(await readFile('dist' + legacy + '/index.html', 'utf8'));
+  if ($('link[rel=canonical]').attr('href') !== new URL(withBase(route + '/'), site).href ||
+      $('meta[name=robots]').attr('content') !== 'noindex' || $('a').attr('href') !== withBase(route + '/') ||
+      $('main[data-pagefind-body]').length) errors.push(`Invalid robot redirect: ${legacy}`);
 }
 for (const page of pages) {
   const file = 'dist' + (page.route === '/' ? '/index.html' : page.route+'/index.html');
@@ -31,13 +40,12 @@ for (const page of pages) {
       errors.push('Contact page must include the native form and direct email alternative');
     }
   }
-  if (page.route === '/robots/wispp---2026') {
+  if (page.route === '/robots/2026') {
     const model = $('[data-robot-viewer]').attr('data-model-url');
     if (!model) errors.push('Wisp page missing interactive viewer');
     else await checkUrl(model,page.route+'/','Wisp model');
   }
   if (page.route === '/robots/overview') {
-    const robotData = JSON.parse(await readFile('src/data/robots.json','utf8'));
     for (const robot of robotData) {
       const card = $('.robot-summary').filter((_,el)=>$(el).find('h2').text().trim() === robot.name);
       if (card.find('img').attr('src') !== withBase(robot.image)) errors.push('Mismatched overview photo: '+robot.name);
@@ -63,6 +71,7 @@ for (const page of pages) {
     if (href.startsWith('/') && !href.startsWith('//')) {
       links++;
       const route = withoutBase(href.split(/[?#]/)[0]);
+      if (aliases.has(route)) errors.push(`${page.route}: legacy robot link ${href}`);
       if (!routes.has(route)) { try { await access('dist'+route); } catch { errors.push(`${page.route}: broken link ${href}`); } }
     }
   }
@@ -110,7 +119,14 @@ for (const file of cssFiles) {
 const cms = await readFile('dist/admin/config.yml','utf8');
 for (const expected of [`site_url: ${new URL(basePath,site).href}`,`display_url: ${new URL(basePath,site).href}`,`public_folder: ${withBase('/uploads')}`]) if (!cms.includes(expected)) errors.push('CMS missing '+expected);
 const sitemap = load(await readFile('dist/sitemap.xml','utf8'), {xmlMode:true});
-sitemap('loc').each((_,el)=>{ if (!sitemap(el).text().startsWith(new URL(basePath,site).href)) errors.push('Sitemap URL outside deployment'); });
+const sitemapPaths = new Set(sitemap('loc').map((_,el)=>{
+  const url = sitemap(el).text();
+  if (!url.startsWith(new URL(basePath,site).href)) errors.push('Sitemap URL outside deployment');
+  return withoutBase(new URL(url).pathname);
+}).get());
+for (const [legacy, route] of aliases) {
+  if (sitemapPaths.has(legacy) || !sitemapPaths.has(route)) errors.push(`Sitemap must use the year URL: ${route}`);
+}
 await access('dist/pagefind/pagefind.js');
 await access('dist/admin/index.html');
 await access('dist/sitemap.xml');
