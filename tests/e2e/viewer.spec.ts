@@ -1,4 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from './fixtures';
+
+const robotData = JSON.parse(readFileSync('src/data/robots.json', 'utf8')) as { route: string; hidden?: boolean }[];
+test.skip(robotData.some(robot => robot.route === '/robots/2026' && robot.hidden), 'Wisp is temporarily hidden from the public site.');
 
 // Software rendering can saturate a runner. Run these viewer tests in order within each project.
 test.describe.configure({ mode: 'default' });

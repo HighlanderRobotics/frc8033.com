@@ -5,12 +5,15 @@ import { presentContent } from '../lib/presentation';
 import RobotViewer from '../components/RobotViewer.astro';
 import ContactForm from '../components/ContactForm.astro';
 import RobotRedirect from '../components/RobotRedirect.astro';
+import CompetitionCardNav from '../components/CompetitionCardNav.astro';
 import robots from '../data/robots.json';
+import { hiddenRobotRoutes, robotAliases } from '../lib/robot-publication.mjs';
 export async function getStaticPaths() {
-  const pages = await getCollection('pages');
+  const hidden = hiddenRobotRoutes(robots);
+  const pages = await getCollection('pages', ({data}) => !hidden.has(data.route));
   return [
     ...pages.map(({data: page}) => ({ params: { path: page.route === '/' ? undefined : page.route.slice(1) }, props: { page } })),
-    ...robots.map(({route, legacyRoute}) => ({ params: { path: legacyRoute.slice(1) }, props: { redirect: route } })),
+    ...[...robotAliases(robots)].map(([path, route]) => ({ params: { path: path.slice(1) }, props: { redirect: route } })),
   ];
 }
 const { page, redirect } = Astro.props;
@@ -26,5 +29,6 @@ const viewerPosition = subsystemStart < 0 ? 0 : subsystemStart;
   </> : <>
     <Fragment set:html={html} />
     {page.route === '/contact' && <ContactForm />}
+    {page.route === '/competitions-and-awards' && <CompetitionCardNav />}
   </>}
 </Site>}

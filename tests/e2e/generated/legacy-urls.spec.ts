@@ -1,13 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '../fixtures';
 import { site, basePath } from '../../../config/site.mjs';
+import { hiddenRobotRoutes, robotAliases } from '../../../src/lib/robot-publication.mjs';
 
-const robots: { name: string; year: number; route: string; legacyRoute: string }[] =
+const robots: { name: string; year: number; route: string; legacyRoute: string; hidden?: boolean }[] =
   JSON.parse(readFileSync('src/data/robots.json', 'utf8'));
 const live = JSON.parse(readFileSync('docs/url-compatibility/live-site.json', 'utf8'));
 const archive = JSON.parse(readFileSync('archive/2026-11-05/manifest.json', 'utf8'));
-const aliases = new Map(robots.map(robot => [robot.legacyRoute, robot.route]));
-const routes = [...new Set<string>([...live.pages, ...archive.pages].map(page => page.route))];
+const aliases = robotAliases(robots);
+const hidden = hiddenRobotRoutes(robots);
+const routes = [...new Set<string>([...live.pages, ...archive.pages].map(page => page.route).concat([...aliases.keys()]))];
 
 test('every original public page accepts old and directory URLs', async ({ request, baseURL }) => {
   for (const route of routes) {
@@ -28,16 +30,18 @@ test('every original public page accepts old and directory URLs', async ({ reque
 test('legacy bookmark retains its query and fragment', async ({ page, baseURL }) => {
   const url = new URL('robots/wispp---2026?from=bookmark#main', baseURL!);
   await page.goto(url.href);
-  await expect(page.locator('main')).toHaveAttribute('data-page', '/robots/2026');
-  expect(new URL(page.url()).pathname).toBe(basePath + 'robots/2026/');
+  const target = aliases.get('/robots/wispp---2026');
+  await expect(page.locator('main')).toHaveAttribute('data-page', target!);
+  expect(new URL(page.url()).pathname).toBe(basePath + target!.slice(1) + '/');
   expect(new URL(page.url()).search).toBe('?from=bookmark');
   expect(new URL(page.url()).hash).toBe('#main');
 });
 
 test('robot catalog links each season year and Banshee uses the correct past tense', async ({ page, baseURL }) => {
   await page.goto('./robots/overview/');
-  for (const { year, name } of robots) {
+  for (const { year, name, route } of robots) {
     const card = page.getByRole('link', { name, exact: true });
+    if (hidden.has(route)) { await expect(card).toHaveCount(0); continue; }
     await expect(card).toHaveAttribute('href', basePath + 'robots/' + year + '/');
     await expect(card.locator('img')).toHaveCSS('object-fit', 'cover');
     await expect(card.locator('a, button')).toHaveCount(0);

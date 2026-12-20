@@ -1,0 +1,32 @@
+<script>
+  document.querySelectorAll<HTMLElement>('.competition-season').forEach(season => {
+    const track = season.querySelector<HTMLElement>('.competition-track');
+    const buttons = [...season.querySelectorAll<HTMLButtonElement>('[data-carousel-step]')];
+    const position = season.querySelector<HTMLElement>('[data-carousel-position]');
+    const cards = track ? [...track.querySelectorAll<HTMLElement>('.competition-card')] : [];
+    if (!track || !position || buttons.length !== 2 || cards.length < 2) return;
+
+    function index() {
+      const left = track!.getBoundingClientRect().left;
+      return cards.reduce((closest, card, i) => Math.abs(card.getBoundingClientRect().left - left) <
+        Math.abs(cards[closest].getBoundingClientRect().left - left) ? i : closest, 0);
+    }
+
+    function sync() {
+      const current = index();
+      position!.textContent = (current + 1) + ' / ' + cards.length;
+      buttons[0].disabled = current === 0;
+      buttons[1].disabled = current === cards.length - 1;
+    }
+
+    for (const button of buttons) button.addEventListener('click', () => {
+      const target = cards[index() + Number(button.dataset.carouselStep)];
+      if (!target) return;
+      const left = track.scrollLeft + target.getBoundingClientRect().left - track.getBoundingClientRect().left;
+      track.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    });
+    track.addEventListener('scroll', sync, { passive: true });
+    sync();
+    season.dataset.carouselReady = '';
+  });
+</script>

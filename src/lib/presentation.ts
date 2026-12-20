@@ -3,6 +3,7 @@ import { withBase, pageUrl, srcset } from './urls';
 import { linkTitle } from './page-titles';
 import { organizeCompetitionSeasons } from './competition-seasons';
 import robots from '../data/robots.json';
+import { hiddenRobotRoutes, robotOverview } from './robot-publication.mjs';
 
 function prefixMarkup($: ReturnType<typeof load>) {
   $('a[href]').each((_, el) => {
@@ -25,6 +26,10 @@ function prefixMarkup($: ReturnType<typeof load>) {
 /** Normalize imported presentation markup without changing the archived evidence or CMS source. */
 export function presentContent(html: string, route: string) {
   const $ = load(html, null, false);
+  if (route === robotOverview) {
+    const hidden = hiddenRobotRoutes(robots);
+    $('.robot-summary').filter((_, el) => hidden.has($(el).attr('href') ?? '')).remove();
+  }
   if (route === '/competitions-and-awards') organizeCompetitionSeasons($);
   $('h1,h2,h3,h4').each((_, el) => {
     $(el).html(($(el).html() || '').replace(/-\s*<br\s*\/?\s*>\s*/gi, ''));

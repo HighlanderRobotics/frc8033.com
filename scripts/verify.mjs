@@ -4,25 +4,29 @@ import path from 'node:path';
 import { readdir } from 'node:fs/promises';
 import { site, basePath } from '../config/site.mjs';
 import { createPaths } from '../src/lib/paths.mjs';
+import { hiddenRobotRoutes, robotAliases, robotOverview } from '../src/lib/robot-publication.mjs';
 const { withBase, withoutBase } = createPaths(basePath);
 const m = JSON.parse(await readFile('archive/2026-11-05/manifest.json','utf8'));
 const errors = []; let links = 0; let media = 0;
 const pages = await Promise.all((await readdir('src/content/pages')).filter(f => f.endsWith('.json')).map(async f => JSON.parse(await readFile('src/content/pages/'+f, 'utf8'))));
 const robotData = JSON.parse(await readFile('src/data/robots.json','utf8'));
-const aliases = new Map(robotData.map(robot => [robot.legacyRoute, robot.route]));
-const routes = new Set([...pages.map(p => p.route),'/search','/admin','/404']);
+const hidden = hiddenRobotRoutes(robotData);
+const visibleRobots = robotData.filter(robot => !hidden.has(robot.route));
+const aliases = robotAliases(robotData);
+const visiblePages = pages.filter(page => !hidden.has(page.route));
+const routes = new Set([...visiblePages.map(p => p.route),'/search','/admin','/404']);
 const live = JSON.parse(await readFile('docs/url-compatibility/live-site.json', 'utf8'));
 for (const legacy of [...m.pages, ...live.pages]) {
   if (!routes.has(legacy.route) && !aliases.has(legacy.route)) errors.push(`Missing legacy URL: ${legacy.route}`);
 }
 for (const [legacy, route] of aliases) {
-  if (!routes.has(route) || !/^\/robots\/\d{4}$/.test(route)) errors.push(`Invalid robot year route: ${route}`);
+  if (!routes.has(route) || !(route === robotOverview || /^\/robots\/\d{4}$/.test(route))) errors.push(`Invalid robot year route: ${route}`);
   const $ = load(await readFile('dist' + legacy + '/index.html', 'utf8'));
   if ($('link[rel=canonical]').attr('href') !== new URL(withBase(route + '/'), site).href ||
       $('meta[name=robots]').attr('content') !== 'noindex' || $('a').attr('href') !== withBase(route + '/') ||
       $('main[data-pagefind-body]').length) errors.push(`Invalid robot redirect: ${legacy}`);
 }
-for (const page of pages) {
+for (const page of visiblePages) {
   const file = 'dist' + (page.route === '/' ? '/index.html' : page.route+'/index.html');
   const $ = load(await readFile(file,'utf8'));
   if (!$('main[data-pagefind-body]').length) errors.push(`${page.route}: missing search body`);
@@ -33,7 +37,7 @@ for (const page of pages) {
   const seasons = $('header .nav-dropdown').filter((_, el) => $(el).find('summary').text().trim() === 'Outreach').find('a').slice(1).map((_,el)=>Number($(el).text().match(/\d{4}/)?.[0])).get();
   if (seasons.some((year,i)=>i && year > seasons[i-1])) errors.push(`${page.route}: outreach seasons out of order`);
   const robotYears = $('header .nav-dropdown').filter((_,el)=>$(el).find('summary').text().trim()==='Robots').find('a').slice(1).map((_,el)=>Number($(el).text().match(/\d{4}/)?.[0])).get();
-  if (robotYears.length !== 7 || robotYears.some((year,i)=>i && year > robotYears[i-1])) errors.push(`${page.route}: robot menu missing entries or out of order`);
+  if (robotYears.join(',') !== visibleRobots.map(robot=>robot.year).sort((a,b)=>b-a).join(',')) errors.push(`${page.route}: robot menu missing entries or out of order`);
   if (page.route === '/contact') {
     const form = $('main form[data-contact-form]');
     if (form.length !== 1 || form.find('[required][name]').length !== 3 || !$('main a[href="mailto:frc8033@piedmontmakers.org"]').length || $('main iframe').length) {
@@ -46,11 +50,11 @@ for (const page of pages) {
     else await checkUrl(model,page.route+'/','Wisp model');
   }
   if (page.route === '/robots/overview') {
-    for (const robot of robotData) {
+    for (const robot of visibleRobots) {
       const card = $('.robot-summary').filter((_,el)=>$(el).find('h2').text().trim() === robot.name);
       if (card.find('img').attr('src') !== withBase(robot.image)) errors.push('Mismatched overview photo: '+robot.name);
     }
-    const robotRoutes = pages.filter(p=>p.route.startsWith('/robots/') && p.route !== '/robots/overview');
+    const robotRoutes = visiblePages.filter(p=>p.route.startsWith('/robots/') && p.route !== '/robots/overview');
     if ($('.robot-summary').length !== robotRoutes.length) errors.push('Robot overview does not include every robot');
     for (const robot of robotRoutes) if (!$(`a.robot-summary[href="${withBase(robot.route+'/')}"]`).length) errors.push('Robot overview missing '+robot.route);
   }

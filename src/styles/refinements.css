@@ -445,23 +445,35 @@ main[data-page="/sponsors"] .sponsors.largest > .sponsor-logo { flex:0 0 auto;mi
 /* One horizontally scrollable row of compact cards per competition season. */
 .competition-seasons { display:grid;gap:28px;max-width:1168px;margin:0 auto;padding:32px 24px 64px; }
 .competition-season { min-width:0; }
-.competition-year { margin:0 0 10px;color:var(--brand-dark);font-size:25px; }
+.competition-season-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px; }
+.competition-year { margin:0;color:var(--brand-dark);font-size:25px; }
 .competition-season[data-season="2026"] { padding:15px 16px 8px;background:var(--brand);border-radius:14px; }
 .competition-season[data-season="2026"] .competition-year { color:white; }
 .competition-season[data-season="2026"] .competition-card { background:white; }
 .competition-season[data-season="2026"] .competition-track:focus-visible { outline-color:white;outline-offset:2px; }
 .competition-track { display:flex;align-items:stretch;gap:12px;overflow-x:auto;list-style:none;margin:0;padding:0 0 10px;scroll-snap-type:x proximity; }
 .competition-track:focus-visible { outline:2px solid var(--brand);outline-offset:3px;border-radius:8px; }
-.competition-card { display:flex;flex:0 0 234px;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#faf8fc;scroll-snap-align:start; }
-.competition-photo { aspect-ratio:16 / 9;overflow:hidden; }
-.competition-photo img { display:block;width:100%;height:100%;object-fit:cover; }
-.competition-entry { display:flex;flex-direction:column;gap:4px;padding:11px 12px 13px; }
-.competition-card h3 { font-size:16px;line-height:1.35;color:var(--ink);margin:0;overflow-wrap:anywhere; }
+.competition-card { display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);flex:0 0 100%;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#faf8fc;scroll-snap-align:start; }
+.competition-photo { position:relative;aspect-ratio:16 / 9;min-height:260px;overflow:hidden; }
+.competition-photo img { position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover; }
+.competition-entry { display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:25px; }
+.competition-card h3 { font-size:clamp(21px,3vw,30px);line-height:1.35;color:var(--ink);margin:0;overflow-wrap:anywhere; }
 .competition-card :is(time,.competition-date) { color:#62546e;font-size:13px; }
 .competition-awards { display:flex;flex-direction:column;gap:5px;list-style:none;margin:4px 0 0;padding:0; }
 .competition-awards li { display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;padding:4px 8px;border-radius:5px;background:var(--brand-soft);color:var(--brand-dark);font-weight:600;font-size:12px;line-height:1.45; }
 .competition-awards :is(time,.competition-date) { font-size:11px;font-weight:400; }
 @media(max-width:680px) {
   .competition-seasons { padding:24px 20px 40px;gap:22px; }
-  .competition-card { flex-basis:190px; }
+  .competition-card { grid-template-columns:minmax(0,1fr); }
+  .competition-photo { min-height:0; }
+  .competition-entry { padding:16px; }
 }
+
+.competition-controls { display:none;align-items:center;gap:9px; }
+.competition-season[data-carousel-ready] .competition-controls { display:flex; }
+.competition-controls button { display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:8px;background:white;color:var(--brand);font-size:27px;line-height:1;cursor:pointer; }
+.competition-controls button:focus-visible { outline:2px solid currentColor;outline-offset:2px; }
+.competition-controls button:disabled { opacity:.45;cursor:default; }
+.competition-controls [data-carousel-position] { color:var(--brand-dark);font-size:13px;font-variant-numeric:tabular-nums; }
+.competition-season[data-season="2026"] .competition-controls [data-carousel-position] { color:white; }
+.competition-season[data-season="2026"] .competition-controls button:focus-visible { outline-color:white; }
