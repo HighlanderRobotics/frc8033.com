@@ -42,12 +42,6 @@ export function presentContent(html: string, route: string) {
       .attr('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share')
       .attr('loading', 'lazy');
   });
-  if (route === '/') {
-    $('.section-6').addClass('paddo-feature').attr('id', 'paddo');
-    $('.section-6 .heading-3').text('Meet Paddo the Frog');
-    $('.section-6 .text-block-2').replaceWith('<p class="paddo-description">Built from the ground up for the 2023 season, Paddo took Team 8033 to the FIRST® World Championship in Houston.</p>');
-    $('.section-6 .w-button').text('Meet Paddo');
-  }
   const sponsors = $('.sponsors.largest').attr('id', 'sponsors');
   if (route === '/') {
     // The original homepage layout sizes logos as direct children of each row.

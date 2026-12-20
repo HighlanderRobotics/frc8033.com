@@ -54,9 +54,14 @@ for (const page of pages) {
     if ($('.robot-summary').length !== robotRoutes.length) errors.push('Robot overview does not include every robot');
     for (const robot of robotRoutes) if (!$(`a.robot-summary[href="${withBase(robot.route+'/')}"]`).length) errors.push('Robot overview missing '+robot.route);
   }
-  if (page.route === '/outreach/overview' && $('.outreach-card').length !== pages.filter(p=>p.route.startsWith('/outreach/') && p.route !== page.route).length) errors.push('Outreach overview missing a season');
-  if (page.route === '/' && (!$('.paddo-feature iframe[referrerpolicy="strict-origin-when-cross-origin"]').length || $('.paddo-feature a[href*="youtube.com/watch"]').length)) {
-    errors.push('Homepage Paddo feature must include the configured video embed without a separate YouTube button');
+  if (page.route === '/outreach/overview') {
+    const outreachPages = pages.filter(p => p.route.startsWith('/outreach/') && p.route !== page.route);
+    if ($('a.outreach-card').length !== outreachPages.length) errors.push('Outreach overview missing a season');
+    for (const season of outreachPages) if (!$(`a.outreach-card[href="${withBase(season.route+'/')}"]`).length) errors.push('Outreach overview missing '+season.route);
+  }
+  if (page.route === '/' && ($('main .paddo-feature, main .section-6, main .section-7 a').length ||
+      !$('.section-7').text().includes('Applications have closed.'))) {
+    errors.push('Homepage must omit the Paddo feature and show that applications have closed');
   }
   if ($('main').attr('data-page') !== page.route) errors.push(`${page.route}: deployment base leaked into styling route`);
   if ($('main h1').length !== 1) errors.push(`${page.route}: expected one main heading`);

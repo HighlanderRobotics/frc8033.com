@@ -34,7 +34,11 @@ for (const page of manifest.pages) {
     answer.find('a[href="#"]').each((_, a) => { const p = $('<p></p>').attr('class', $(a).attr('class')).html($(a).html()); $(a).replaceWith(p); });
     item.replaceWith(`<details class="question-dropdown migration-faq"><summary class="dropdown-toggle-7">${summary}</summary><div class="w-dropdown-list">${answer.html()}</div></details>`);
   });
-  if (page.route === '/') $('a[href="#"]').filter((_, el) => $(el).text().trim() === 'Learn More').attr('href', '/robots/2023');
+  if (page.route === '/') {
+    $('.section-6').remove();
+    $('.section-7 .text-block-3').text('Applications have closed.');
+    $('.section-7 a').filter((_, el) => $(el).text().trim() === 'Register').remove();
+  }
   // Missing decorative Webflow placeholders are not meaningful content.
   $('img[src*="placeholder.svg"]').remove();
   const header = $('body > header').first().toString();

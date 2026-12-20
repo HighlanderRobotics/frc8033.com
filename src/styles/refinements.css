@@ -60,7 +60,15 @@ main[data-page="/about-the-team"] .hero-heading-left { padding:40px 24px;margin:
 main[data-page="/about-the-team"] .quick-stack { width:100%;max-width:1120px;margin:0 auto;padding:0;gap:24px; }
 main[data-page="/about-the-team"] .text-cell { padding:28px;border-radius:12px; }
 main[data-page="/about-the-team"] .text-cell > :first-child { margin-top:0; }
-main[data-page="/about-the-team"] .text-cell p:last-child { margin-bottom:0; }
+main[data-page="/about-the-team"] :is(.text-cell,.first-about-copy) > p { max-width:65ch;margin:0 0 16px; }
+main[data-page="/about-the-team"] :is(.text-cell,.first-about-copy) > p:last-child { margin-bottom:0; }
+main[data-page="/about-the-team"] .text-cell > img { margin-bottom:18px; }
+main[data-page="/about-the-team"] .first-about-copy { min-width:0; }
+main[data-page="/about-the-team"] .features-wrapper { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px; }
+main[data-page="/about-the-team"] .features-block { min-width:0;width:auto;margin:0; }
+@media(max-width:680px) {
+  main[data-page="/about-the-team"] .features-wrapper { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 main[data-page="/about-the-team"] .row { gap:24px; }
 main[data-page="/faq"] > .body-section { max-width:1000px;margin:auto;padding-top:0;padding-bottom:64px; }
 .migration-faq { display:block;width:100%;max-width:100%;margin:0 0 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white; }
@@ -196,6 +204,11 @@ main[data-page="/contact"] [role=note] { margin:0;padding:16px 18px;border-left:
 .footer-social-link img { width:24px;height:24px;object-fit:contain;margin:0; }
 .footer-divider { max-width:1120px;margin:32px auto 20px;background:#ffffff26; }
 .footer-copyright-center { color:#e5daef;font-size:14px;line-height:1.5;padding:0;margin:0;text-align:center; }
+@media(min-width:901px) {
+  .site-navigation { flex:1;min-width:0;justify-content:space-between; }
+  .nav-groups { margin-inline:auto; }
+  .nav-actions { flex-shrink:0; }
+}
 @media(max-width:1050px) {
   .header-inner { gap:16px;padding-inline:24px; }
   .site-navigation { gap:12px; }
@@ -298,12 +311,12 @@ main[data-page="/sponsors"] .sponsors.largest > .sponsor-logo img,main[data-page
 main[data-page="/sponsors"] .sponsors .text-block-33 { margin:8px 0 16px; }
 main[data-page="/sponsors"] .sponsors :is(.heading-59,.heading-60) { width:100%;text-align:center;font-size:24px; }
 main[data-page="/sponsors"] .sponsors.largest > .sponsors { padding:0; }
-.paddo-feature { padding:64px 24px!important;background:var(--brand-soft)!important; }
-.paddo-feature .columns { display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:48px;align-items:center;max-width:1120px;margin:0 auto; }
-.paddo-feature .columns::before,.paddo-feature .columns::after { display:none; }
-.paddo-feature :is(.column,.column-2) { float:none;width:auto;min-width:0;margin:0;padding:0; }
-.paddo-feature .heading-3 { font-size:clamp(30px,3.5vw,44px);line-height:1.15;margin:0 0 20px;padding:0;color:var(--ink);text-align:left; }
-.paddo-feature .paddo-description { font-size:18px;line-height:1.7;margin:0 0 24px;color:#51435e; }
+
+
+
+
+
+
 .collection-heading { max-width:900px;margin:0 auto;padding:64px 24px 48px;text-align:center; }
 .collection-heading h1 { margin:10px 0 20px;font-size:clamp(38px,5vw,60px);letter-spacing:-.025em; }
 .collection-heading > p:not(.eyebrow) { max-width:720px;margin:0 auto 24px;color:#51435e;font-size:19px; }
@@ -315,15 +328,14 @@ main[data-page="/sponsors"] .sponsors.largest > .sponsors { padding:0; }
 .robot-summary-copy { padding:36px;display:flex;align-items:flex-start;flex-direction:column; }
 .robot-summary h2 { margin:0 0 16px;color:var(--ink);font-size:36px; }
 .robot-summary-copy > p:not(.eyebrow) { margin:0;color:#51435e; }
-.robot-summary:is(:hover,:focus-visible) h2 { text-decoration:underline;text-underline-offset:.14em; }
-.robot-summary:focus-visible { outline:2px solid var(--brand);outline-offset:3px; }
+:is(.robot-summary,.outreach-card):is(:hover,:focus-visible) h2 { text-decoration:underline;text-underline-offset:.14em; }
+:is(.robot-summary,.outreach-card):focus-visible { outline:2px solid var(--brand);outline-offset:3px; }
 .outreach-catalog { max-width:1168px;margin:0 auto;padding:0 24px 64px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px; }
-.outreach-card { display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:white; }
+.outreach-card { display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:white;color:inherit;text-decoration:none; }
 .outreach-card > img { display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover; }
 .outreach-card > div { flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:28px; }
 .outreach-card h2 { font-size:26px;margin:0 0 14px; }
-.outreach-card p:not(.eyebrow) { margin:0 0 24px;color:#51435e; }
-.outreach-card .w-button { margin-top:auto; }
+.outreach-card p:not(.eyebrow) { margin:0;color:#51435e; }
 main[data-page^="/outreach/"]:not([data-page="/outreach/overview"]) > .body-section:not(.outreach-title) { max-width:1168px;margin:0 auto;padding:32px 24px; }
 main[data-page^="/outreach/"] .award-block { border-bottom:1px solid var(--line);padding:32px;border-radius:12px;margin-bottom:24px; }
 main[data-page^="/outreach/"] .award-block .row { align-items:flex-start;gap:32px; }
@@ -341,8 +353,8 @@ main[data-page^="/robots/"] .features-metrics-2 .container-4 { width:100%;max-wi
 main[data-page^="/robots/"] .features-wrapper-2 { display:flex;flex-wrap:wrap;justify-content:center;gap:32px; }
 main[data-page^="/robots/"] .features-block-2 { min-width:180px;flex:1; }
 @media(max-width:767px) {
-  .paddo-feature { padding:36px 20px!important; }
-  .paddo-feature .columns { grid-template-columns:minmax(0,1fr);gap:28px; }
+
+
   .collection-heading { padding:40px 20px 28px; }
   .collection-heading > p:not(.eyebrow) { font-size:17px; }
   .robot-catalog,.outreach-catalog { padding:0 20px 40px;gap:24px; }
