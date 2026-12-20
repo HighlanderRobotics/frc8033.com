@@ -24,7 +24,8 @@
     "test:dev": "node scripts/test-watch.mjs",
     "test:watch:full": "node scripts/test-watch.mjs --production",
     "test:ci": "npm run check && npm run test:e2e",
-    "test:mutation": "stryker run"
+    "test:mutation": "stryker run",
+    "robot:new": "node scripts/new-robot.mjs"
   },
   "dependencies": {
     "@sveltia/cms": "^0.261.0",

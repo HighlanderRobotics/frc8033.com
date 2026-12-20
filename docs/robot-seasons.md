@@ -1,0 +1,50 @@
+# Robot season blueprint
+
+From the repository root:
+
+```sh
+npm run robot:new -- 2027 "Robot name" "Game name"
+```
+
+This creates a hidden draft entry in `src/data/robots.json` and a media folder in
+`public/assets/robots/2027/`. The command refuses to overwrite an existing year.
+
+## What to hand over
+
+**Required:** year, robot name, official game name, a two-sentence season summary,
+a landscape catalog photo, a hero photo/render, and the ordered subsystem
+headings with short write-ups. One photo can serve as both the catalog and hero
+image: set both paths to the same file (or remove `hero` to use the catalog image).
+Add meaningful alt text where the image conveys details beyond the subsystem name.
+
+**Optional:** subsystem CAD stills/photos, verified stats with labels, a wide
+closing photo, and a public reveal or match-video URL. For a Selkie-style scroll
+sequence, also provide an ordered square render sequence: first frame is the hero;
+subsystems should have recognizable poses at evenly spaced points. Export it as a
+silent, fast-start MP4 with frequent keyframes and keep the hero still as its poster.
+The site scrubs the video on desktop; it stays static on phones and when Reduce
+Motion is enabled. The story and photos do not depend on the video loading.
+
+The catalog's `showcase` object controls the template:
+- `hero`, `heroAlt`, `seasonNote`: optional opening content.
+- `subsystems`: ordered items with `title`, optional `image`/`imageAlt`, and
+  `blocks` containing `{ "text": "..." }`, `{ "heading": "..." }`, or
+  `{ "items": ["...", "..."] }`. Use asterisks around short phrases to emphasize
+  them. Omit empty optional fields instead of adding placeholders.
+- `metrics`: optional objects with `value`, `label`, and optional `prefix`.
+- `endingImage`, `videoUrl`, `videoLabel`, `animation`: optional closing or motion assets.
+
+Use paths starting at `/assets/` for local media. When the draft is ready, remove
+`hidden` on a preview branch and run `npm run check`. The year URL, robot menu,
+catalog card, sitemap, and search entry are generated from the catalog; there is no new
+page component to copy. Keep unfinished drafts hidden on the release branch.
+
+## Historical source
+
+The showcase follows [robots-page](https://github.com/HighlanderRobotics/robots-page/tree/66d664a90785c45c2bdc42ddb75f02c93afc36a7):
+the source supplies the 2020–22 hero renders and the complete Selkie animation,
+subsystem story, and stats. Whirlpool and Nessie had only first frames, so their
+existing site write-ups accompany those renders. The upstream repository stops
+at 2022; 2023–25 use the shared layout with their existing write-ups and images.
+The old page data is retained as an archive. Wisp (2026) remains hidden, with
+its previous viewer preserved.

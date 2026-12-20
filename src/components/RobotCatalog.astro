@@ -1,0 +1,17 @@
+---
+import { publicRobots } from '../lib/robot-catalog';
+import { pageUrl, withBase } from '../lib/urls';
+---
+<section class="collection-heading"><h1>Meet Our Robots</h1></section>
+<div class="robot-catalog">
+  {publicRobots.map(robot => (
+    <a class="robot-summary" href={pageUrl(robot.route)}>
+      <div class="robot-summary-image"><img src={withBase(robot.image)} alt="" loading="lazy" decoding="async" /></div>
+      <div class="robot-summary-copy">
+        <p class="eyebrow">{robot.year} · {robot.game}</p>
+        <h2>{robot.name}</h2>
+        <p>{robot.summary}</p>
+      </div>
+    </a>
+  ))}
+</div>

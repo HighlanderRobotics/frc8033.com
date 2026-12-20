@@ -1,0 +1,127 @@
+---
+import type { Robot } from '../lib/robot-catalog';
+import { pageUrl, withBase } from '../lib/urls';
+const { robot } = Astro.props as { robot: Robot };
+const { showcase = {} } = robot;
+const hero = withBase(showcase.hero || robot.image);
+const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
+---
+<div class="robot-showcase">
+  <nav class="page-breadcrumb" aria-label="Breadcrumb"><a href={pageUrl('/robots/overview')}>← All Robots</a></nav>
+  <div class:list={['journey', { 'has-animation': showcase.animation }]} data-robot-journey={showcase.animation ? '' : undefined}>
+    <section class="hero" aria-labelledby="robot-name">
+      <p class="eyebrow">{robot.year} · {robot.game}</p>
+      <h1 id="robot-name">{robot.name}</h1>
+      <img class="portrait" src={hero} alt={showcase.heroAlt || `${robot.name}, Highlander Robotics’ ${robot.year} robot`} fetchpriority="high" />
+      <h2>{robot.year} {robot.game} Robot</h2>
+      <p class="summary">{robot.summary}</p>
+      {showcase.seasonNote && <p class="season-note">{showcase.seasonNote}</p>}
+    </section>
+    {showcase.animation && <div class="motion" aria-hidden="true">
+      <video muted playsinline preload="none" poster={hero} data-video-src={withBase(showcase.animation)}></video>
+    </div>}
+    {showcase.subsystems?.map((part) => (
+      <section class:list={['subsystem', part.position || 'left', {'has-image': part.image}]} data-robot-subsystem>
+        <div class="description">
+          <h2>{part.title}</h2>
+          {part.blocks.map((block) =>
+            'heading' in block ? <h3>{block.heading}</h3> :
+            'items' in block ? (block.ordered ? <ol>{block.items.map(item => <li>{item}</li>)}</ol> : <ul>{block.items.map(item => <li>{item}</li>)}</ul>) :
+            <p>{emphasized(block.text).map((segment, i) => i % 2 ? <strong>{segment}</strong> : segment)}</p>
+          )}
+        </div>
+        {part.image && <img class="subsystem-image" src={withBase(part.image)} alt={part.imageAlt || `${robot.name} — ${part.title}`} loading="lazy" decoding="async" />}
+      </section>
+    ))}
+  </div>
+  {!!showcase.metrics?.length && <dl class="metrics" aria-label="Robot stats">
+    {showcase.metrics.map(metric => <div><dt>{metric.label}</dt><dd>{metric.prefix && <span>{metric.prefix} </span>}{metric.value}</dd></div>)}
+  </dl>}
+  {(showcase.endingImage || showcase.videoUrl) && <section class="finale" aria-label={`${robot.name} in action`}>
+    {showcase.endingImage && <img src={withBase(showcase.endingImage)} alt="" loading="lazy" decoding="async" />}
+    {showcase.videoUrl && <a href={showcase.videoUrl} target="_blank" rel="noopener noreferrer">{showcase.videoLabel || 'Watch it in action'}</a>}
+  </section>}
+</div>
+
+<script>
+  function initRobotJourney(journey: HTMLElement) {
+    const video = journey.querySelector<HTMLVideoElement>('video[data-video-src]');
+    const desktop = matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
+    if (!video || !video.dataset.videoSrc) return;
+    const source = video.dataset.videoSrc;
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      if (!desktop.matches || !Number.isFinite(video.duration) || !video.duration) return;
+      const bounds = journey.getBoundingClientRect();
+      const start = journey.querySelector('.hero')?.getBoundingClientRect().height ?? 0;
+      const progress = Math.max(0, Math.min(1, (-bounds.top - start + innerHeight * .6) / Math.max(1, bounds.height - start - innerHeight * .4)));
+      const time = progress * Math.max(0, video.duration - 1/30);
+      if (Math.abs(time - video.currentTime) >= 1/30) video.currentTime = time;
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && desktop.matches && !video.hasAttribute('src')) {
+        video.preload = 'auto';
+        video.src = source;
+      }
+    }, {rootMargin: '400px'});
+    observer.observe(video.parentElement!);
+    desktop.addEventListener('change', () => {
+      if (!desktop.matches) {
+        video.removeAttribute('src');
+        video.load();
+      }
+      observer.unobserve(video.parentElement!);
+      observer.observe(video.parentElement!);
+    });
+    video.addEventListener('loadedmetadata', schedule);
+    addEventListener('scroll', schedule, {passive:true});
+    addEventListener('resize', schedule);
+  }
+  document.querySelectorAll<HTMLElement>('[data-robot-journey]').forEach(initRobotJourney);
+</script>
+
+<style>
+  .robot-showcase { --robot-purple:#350868; background:white; color:#171124; }
+  .hero { display:grid; justify-items:center; text-align:center; padding:clamp(1.5rem,4vw,4rem) 1.25rem 3.75rem; }
+  .hero .eyebrow { color:var(--robot-purple); margin:0 0 .7rem; }
+  .hero h1 { color:var(--robot-purple); margin:0; font-size:clamp(2.6rem,12vw,10rem); line-height:.98; letter-spacing:-.055em; text-transform:uppercase; overflow-wrap:anywhere; max-width:100%; }
+  .hero h2 { font-size:clamp(1.4rem,3vw,2.4rem); margin:1rem 0 .75rem; }
+  .portrait { width:min(100%,50rem); height:auto; max-height:70svh; object-fit:contain; margin-block:1rem; }
+  .summary,.season-note { max-width:65ch; margin:.4rem auto; line-height:1.65; }
+  .summary { font-size:clamp(1.06rem,2vw,1.34rem); }
+  .motion { display:none; }
+  .subsystem { display:grid; gap:clamp(1.5rem,4vw,4rem); align-items:center; max-width:78rem; margin:auto; padding:clamp(2rem,6vw,6rem) clamp(1.25rem,4vw,3rem); }
+  .subsystem + .subsystem { border-top:1px solid #e9e2f0; }
+  .description { max-width:68ch; }
+  .description h2 { font-size:clamp(1.65rem,4vw,3rem); margin:0 0 .8rem; color:var(--robot-purple); }
+  .description h3 { font-size:1.15rem; margin:1rem 0 .35rem; }
+  .description p,.description li { line-height:1.6; }
+  .description ol,.description ul { padding-inline-start:1.25rem; }
+  .description ul { list-style:disc; }
+  .description ol { list-style:decimal; }
+  .description strong { color:var(--robot-purple); }
+  .subsystem-image { width:100%; max-height:34rem; object-fit:contain; }
+  .metrics { background:var(--robot-purple); color:white; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr)); margin:0; padding:2rem 1rem; }
+  .metrics > div { display:flex; flex-direction:column-reverse; align-items:center; text-align:center; padding:1rem; }
+  .metrics dd { font-size:clamp(1.8rem,5vw,4rem); line-height:1.15; font-weight:800; margin:0; }
+  .metrics dd span { display:block; font-weight:600; font-size:1rem; }
+  .finale { position:relative; isolation:isolate; min-height:15rem; display:grid; place-items:center; background:var(--robot-purple); }
+  .finale:has(img) { min-height:clamp(20rem,50vw,44rem); }
+  .finale img { position:absolute; inset:0; z-index:-1; width:100%; height:100%; object-fit:cover; }
+  .finale a { background:#21132de8; color:white; font-weight:700; border:1px solid white; padding:.85rem 1.4rem; text-decoration:none; border-radius:.35rem; }
+  .finale a:hover,.finale a:focus-visible { color:var(--robot-purple); background:white; text-decoration:underline; }
+  @media(min-width:760px) {
+    .subsystem.has-image { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .subsystem.has-image.right .description { order:2; }
+  }
+  @media(min-width:900px) and (prefers-reduced-motion:no-preference) {
+    .has-animation .motion { display:grid; place-items:center; pointer-events:none; position:sticky; top:14vh; height:72vh; margin-bottom:-72vh; }
+    .motion video { height:100%; max-width:62vw; object-fit:contain; }
+    .has-animation .subsystem { position:relative; min-height:84vh; border:0; }
+    .has-animation .description { max-width:min(35vw,32rem); padding:1.25rem; border-radius:.5rem; background:white; box-shadow:0 0 2rem #29104513; }
+    .has-animation .subsystem.right .description { justify-self:end; }
+    .has-animation .subsystem.center .description { justify-self:center; align-self:start; max-width:48rem; }
+  }
+</style>

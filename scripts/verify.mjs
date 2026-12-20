@@ -15,7 +15,16 @@ const hidden = hiddenRobotRoutes(robotData);
 const visibleRobots = robotData.filter(robot => !hidden.has(robot.route));
 const legacyRoutes = JSON.parse(await readFile('src/data/legacy-routes.json','utf8'));
 const aliases = siteAliases(robotData, legacyRoutes);
-const visiblePages = pages.filter(page => !hidden.has(page.route));
+const showcasePages = visibleRobots.filter(robot => robot.showcase).map(robot => ({
+  route: robot.route,
+  title: `${robot.name}: Our ${robot.year} ${robot.game} Robot | Highlander Robotics`,
+  description: robot.summary,
+  robot
+}));
+const showcaseRoutes = new Set(showcasePages.map(page => page.route));
+const visiblePages = [...pages.filter(page => !hidden.has(page.route) && !showcaseRoutes.has(page.route)), ...showcasePages];
+if (new Set(robotData.map(robot => robot.year)).size !== robotData.length ||
+    robotData.some(robot => robot.route !== '/robots/' + robot.year)) errors.push('Robot years and year-based routes must be unique');
 const routes = new Set([...visiblePages.map(p => p.route),'/search','/admin','/404']);
 const live = JSON.parse(await readFile('docs/url-compatibility/live-site.json', 'utf8'));
 for (const legacy of [...m.pages, ...live.pages]) {
@@ -44,6 +53,17 @@ for (const page of visiblePages) {
     const form = $('main form[data-contact-form]');
     if (form.length !== 1 || form.find('[required][name]').length !== 3 || !$('main a[href="mailto:frc8033@piedmontmakers.org"]').length || $('main iframe').length) {
       errors.push('Contact page must include the native form and direct email alternative');
+    }
+  }
+  if (page.robot) {
+    const { robot } = page;
+    if ($('main h1').text() !== robot.name || $('main [data-robot-subsystem]').length !== (robot.showcase.subsystems?.length ?? 0)) {
+      errors.push(`${page.route}: missing showcase title or subsystems`);
+    }
+    const motion = $('video[data-video-src]').attr('data-video-src');
+    if (robot.showcase.animation) {
+      if (motion !== withBase(robot.showcase.animation) || $('video').attr('src')) errors.push(`${page.route}: sequence must load on demand`);
+      else await checkUrl(motion,page.route+'/','Robot sequence');
     }
   }
   if (page.route === '/robots/2026') {
@@ -154,6 +174,7 @@ const sitemapPaths = new Set(sitemap('loc').map((_,el)=>{
   if (!url.startsWith(new URL(basePath,site).href)) errors.push('Sitemap URL outside deployment');
   return withoutBase(new URL(url).pathname);
 }).get());
+for (const robot of visibleRobots) if (!sitemapPaths.has(robot.route)) errors.push('Missing robot sitemap URL: '+robot.route);
 for (const [legacy, route] of aliases) {
   if (sitemapPaths.has(legacy) || !sitemapPaths.has(route)) errors.push(`Sitemap must use the canonical URL: ${route}`);
 }

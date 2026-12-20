@@ -16,7 +16,81 @@
     "route": "/robots/2025",
     "summary": "Built around a swerve drivetrain, elevator, arm, and end effector, Kelpie earned finalist finishes at the San Francisco and East Bay regionals.",
     "image": "/assets/dd2a683af4324821-68a230dab816e33cfbec37a8_robot-website.png",
-    "legacyRoute": "/robots/kelpie---2025"
+    "legacyRoute": "/robots/kelpie---2025",
+    "showcase": {
+      "seasonNote": "",
+      "subsystems": [
+        {
+          "title": "Drivetrain & Superstructure",
+          "position": "right",
+          "image": "/assets/bf7ee3cf5669a498-69e956274184e66662ea6018_8033-000-2025_Main.png",
+          "blocks": [
+            {
+              "heading": "Drivetrain"
+            },
+            {
+              "items": [
+                "29.5\"x29.5\" for increased stability",
+                "MK4n swerve modules with Kraken motors and L2+ gearing"
+              ]
+            },
+            {
+              "heading": "Superstructure"
+            },
+            {
+              "items": [
+                "Riveted gusset and tubing construction"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Elevator + Carriage",
+          "position": "left",
+          "image": "/assets/8b07d2a868258663-69e957d26f271d569f7ce4a8_8033-100-2025B_Elevator___Arm__1_.png",
+          "blocks": [
+            {
+              "heading": "Elevator"
+            },
+            {
+              "items": [
+                "2\"x1\" for stability at high extension",
+                "Outside faces pocketed for weight reduction"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Climber",
+          "position": "right",
+          "image": "/assets/5e53922858d88b69-69e95b2ed7373ead98eb0a7c_8033-500-2025B_Climber.png",
+          "blocks": [
+            {
+              "items": [
+                "Two polycarbonate arms on a winch powered by a Kraken X60 on a 125:1 MAXPlanetary gearbox",
+                "Deployed via torsion springs, winched in via strap on a powered spool",
+                "Foot is deployed by torsion springs",
+                "1/8th polycarbonate wings to allow for easy alignment with the deep cage"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "End Effector",
+          "position": "left",
+          "image": "/assets/b2458563bd011fe5-69e95a945b4491f1e2593ae6_V2_EF.png",
+          "blocks": [
+            {
+              "items": [
+                "Chain-driven pivot with motor in carriage",
+                "Ground pickup for coral and algae",
+                "Pocketing for reduced weight"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "name": "Banshee",
@@ -25,7 +99,78 @@
     "route": "/robots/2024",
     "summary": "A swerve-driven robot with an elevator, shooter, and climber. Banshee carried the team to the Milstein Division finals at the World Championship in Houston.",
     "image": "/assets/abc645e50eaf071f-6735527a667e1e064f22707a_DSC_9440_Original.jpeg",
-    "legacyRoute": "/robots/banshee---2024"
+    "legacyRoute": "/robots/banshee---2024",
+    "showcase": {
+      "endingImage": "/assets/abc645e50eaf071f-6735527a667e1e064f22707a_DSC_9440_Original.jpeg",
+      "seasonNote": "Our 2024 robot, Banshee, was the most complex and challenging robot we’ve built so far. With Banshee, we reached the finals at the San Francisco Regional and the Milstein Division finals at the World Championship in Houston.",
+      "subsystems": [
+        {
+          "title": "Drivetrain & Superstructure",
+          "position": "right",
+          "image": "/assets/2e6bcaf13b200f50-6735493b85a5e169a26df5de_drivertrainimage.png",
+          "blocks": [
+            {
+              "heading": "Drivetrain"
+            },
+            {
+              "items": [
+                "27.5” by 32” to accommodate under-the-bumper intake",
+                "27x27 MK4i swerve modules with Kraken motors and L2.5 gearing"
+              ]
+            },
+            {
+              "heading": "Superstructure"
+            },
+            {
+              "items": [
+                "Riveted gusset and tubing construction"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Elevator + Carriage",
+          "position": "left",
+          "image": "/assets/033aa515d16a7cb4-67354a59d69719a35a1a9778_elavator2024.png",
+          "blocks": [
+            {
+              "items": [
+                "Large central compliant wheel roller surrounded by smaller silicone-covered dead-axle rollers, all actively driven",
+                "These rollers guide the ring smoothly along a downward curved path into the amp.",
+                "Mounted on a two-stage cascading elevator to reach the amp"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Climber",
+          "position": "right",
+          "image": "/assets/4e8cce22b6844955-67354d1a6ef6409ea7b32f53_Screenshot_2024-11-13_at_5.05.53_PM.png",
+          "blocks": [
+            {
+              "items": [
+                "Two polycarbonate arms with a CF bar attached to a MAXSpline",
+                "Deployed via torsion springs, winched in via strap on a powered spool"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Shooter",
+          "position": "left",
+          "image": "/assets/b8fe4f239a65c411-67354b213bb13465d4795102_shooter2024.png",
+          "blocks": [
+            {
+              "items": [
+                "Chain-driven pivoting with rollers for routing",
+                "Coaxial roller-MAXSpline allows for high torsional stiffness despite being driven from one side",
+                "Independently powered left and right flywheels to create spin"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "name": "Paddo",
@@ -34,7 +179,132 @@
     "route": "/robots/2023",
     "summary": "Our 2023 World Championship robot combines a swerve drivetrain, cascading elevator, roller grabber, and cube intake to handle cones and cubes.",
     "image": "/assets/6b11fa20565c0695-65c824a8f5aea133f6b6dcc2_Paddo-3.jpg",
-    "legacyRoute": "/robots/paddo"
+    "legacyRoute": "/robots/paddo",
+    "showcase": {
+      "endingImage": "/assets/2db32fc00b3b6deb-69e962ddfbb080d3ae4c5dc6_G87A5600.JPG",
+      "videoUrl": "https://www.youtube.com/watch?v=hk5MFO64Qcs",
+      "seasonNote": "In CHARGED UP presented by Haas, two competing alliances are invited to process game pieces to bring energy to their community. Each alliance brings energy to their community by retrieving their game pieces from substations and scoring them in the grid. Human players provide the game pieces to the robots from the substations. In the final moments of each match, alliance robots race to dock or engage with their charge station!",
+      "subsystems": [
+        {
+          "title": "Drivetrain & Superstructure",
+          "position": "right",
+          "image": "/assets/bc1f255a25c44524-65c7f3317aa4c94ed49479d5_Superstructure__3_.jpg",
+          "blocks": [
+            {
+              "heading": "Drivetrain"
+            },
+            {
+              "items": [
+                "28” by 30” swerve drive",
+                "SDS MK4i modules",
+                "Central superstructure supports the elevator and intake"
+              ]
+            },
+            {
+              "heading": "Superstructure"
+            },
+            {
+              "items": [
+                "Diagonal beams for rigidity",
+                "2 sets of columns supporting the elevator and intake on the robot.",
+                "Steel pop rivets to combat over-torquing of beams and the possibility of shearing"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Elevator",
+          "position": "left",
+          "image": "/assets/8574f68c0c085c7d-65c7f3da6e89b728dcf2eda5_Elevator_view_2__2_.jpg",
+          "blocks": [
+            {
+              "text": "3-stage WCP GreyT cascading elevator"
+            },
+            {
+              "items": [
+                "Mounted at a 41° angle in order to maximize reach.",
+                "The elevator carriage contains the arm subsystem"
+              ]
+            },
+            {
+              "items": [
+                "Reduction of about 80:1",
+                "Driven by Falcon 500",
+                "The arm has the grabber/manipulator system attached at one end"
+              ]
+            },
+            {
+              "items": [
+                "Driven by two Falcon 500 motors, which are mounted at the base",
+                "Can score at all three levels at maximum extension"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Grabber V1",
+          "position": "right",
+          "image": "/assets/6c8d3c9f7c87c8a0-65c7f46b7bd111d906144984_Grabber_view_4__2_.png",
+          "blocks": [
+            {
+              "items": [
+                "Utilizes its wheels, pistons, motor, and photoelectric sensor to manipulate game pieces.",
+                "Compound gear ratio",
+                "Pistons crossing each other",
+                "2.25” wheels in the front and 4” wheels on the outside of the arm plates",
+                "Four arm pieces attached to two base plates",
+                "Around seven pounds"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Grabber V2",
+          "position": "left",
+          "image": "/assets/e6e28d00e222f20c-65c7f5d1074c476e1fad7c71_Untitled_drawing__4_.jpg",
+          "blocks": [
+            {
+              "items": [
+                "2 counter-spun rollers for cones and cubes",
+                "200-degree wrist for ramp and platform pickup",
+                "Cube ground intake with routing handoff",
+                "Around 6 pounds"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Intake",
+          "position": "right",
+          "image": "/assets/3b3bfaf5215311be-65c7f5f39a75b401fe099255_Intake__2_.png",
+          "blocks": [
+            {
+              "items": [
+                "Based on our experience with the intake subsystem in 2022",
+                "Designed to maximize cube cycle efficiency",
+                "Built on several key areas to improve extension and retraction speed, motor placement, rigidity, and general durability.",
+                "Non-parallel four-bar geometry",
+                "3 rollers",
+                "Falcon 500 drive"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Routing",
+          "position": "left",
+          "image": "/assets/95e5b4583ff6a7de-65c7f60383ef5f127565eec3_Untitled_drawing__3_.jpg",
+          "blocks": [
+            {
+              "items": [
+                "Two front compliant wheels mounted on standoffs on either side of the intake",
+                "Belted to two back motors mounted on polycarbonate plates"
+              ]
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "name": "Selkie",
@@ -43,16 +313,122 @@
     "route": "/robots/2022",
     "summary": "A compact square swerve drivetrain, integrated router and shooter, over-bumper intake, and two-stage climber make up our 2022 robot.",
     "image": "/assets/175aa4465c4af51c-65c908a04e251835b4cff494_Selkie.jpg",
-    "legacyRoute": "/robots/selkie"
+    "legacyRoute": "/robots/selkie",
+    "showcase": {
+      "hero": "/assets/robots/2022/hero.webp",
+      "endingImage": "/assets/3a7525ad4e0caf5b-6547f79d968b40757b748a64_ending-background.jpeg",
+      "videoUrl": "https://www.youtube.com/watch?v=6aCMSIiznuQ",
+      "animation": "/assets/robots/2022/journey.mp4",
+      "metrics": [
+        {
+          "value": "90%",
+          "label": "championship accuracy",
+          "prefix": "Over"
+        },
+        {
+          "value": "2nd",
+          "label": "smallest frame at worlds"
+        },
+        {
+          "value": "800",
+          "label": "cargo scored",
+          "prefix": "Over"
+        }
+      ],
+      "subsystems": [
+        {
+          "title": "Drivetrain",
+          "position": "center",
+          "blocks": [
+            {
+              "text": "Our drivebase is a simplistic 24” square swerve drive made from 2” by 1” aluminum beams. This differs slightly from our design last year as we choose a smaller base for *more maneuverability* and less supporting beams to *cut down on weight*. The corners are held together by 1/8th inch aluminum gussets that are riveted into the base but also screw into the mk3 swerve modules with .3 inch bolts. Finally, we have a light bottom plate in which all our electronics are secured into."
+            }
+          ]
+        },
+        {
+          "title": "Shooter",
+          "position": "left",
+          "blocks": [
+            {
+              "text": "As the central mechanism of the robot, our shooter integrates both shooting and routing into one subassembly. Two independently controlled routing wheels take the balls from the intake and store them in our linear routing system. Using beam breaks and color sensors, we are able to control *two balls* and have *automatic ball rejection*. Once software auto-aim is locked on, we use a two wheel active shooter with an adjustable hood that allows the ball to have a *consistent shot from anywhere* while reducing spin."
+            }
+          ]
+        },
+        {
+          "title": "Intake",
+          "position": "right",
+          "blocks": [
+            {
+              "text": "Our pneumatically deployed over-bumper intake features 2-inch compliant wheels and vector-mecanum indexing in order to pick up cargo *as fast as possible*. Polycarbonate material, used on arms and main plates, is *resistant to impacts* and flexes instead of cracking. The intake deploys on a non-parallel 4 bar via just 2 inches of piston stroke, making the deployment *extremely jam-resistant and fast*. Our intake is also balanced with surgical tubing to increase deploy speed and smoothness."
+            }
+          ]
+        },
+        {
+          "title": "Climber",
+          "position": "right",
+          "blocks": [
+            {
+              "text": "The high bar climber, redesigned for Chezy Champs, consists of a telescoping mid-bar climb followed by a passive high bar extension. The mid-bar climb, powered by two of WCP’s Grey-T Telescoping arms, deploys using constant force springs with a single 30:1 geared falcon 500 to winch in the cable. After climbing the mid-bar, we deploy our second-stage arms. The passive second stage uses a torsion spring for the initial flip-up part with pistons for retainment during the match. After extending the flip-up arms, we disengage the mid-bar telescope allowing our robot to “drop” onto the high bar."
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "name": "Whirlpool",
     "year": 2021,
-    "game": "Infinite Recharge",
+    "game": "Infinite Recharge At Home",
     "route": "/robots/2021",
     "summary": "Our second robot introduced swerve drive, a hood-style shooter, a cable-track climber, and a revolving mechanism that could carry five balls.",
     "image": "/assets/b7c2061184fe1ddf-65c90b4dbccbcf82a1835d3f_Whirlpool.JPG",
-    "legacyRoute": "/robots/whirlpool"
+    "legacyRoute": "/robots/whirlpool",
+    "showcase": {
+      "hero": "/assets/robots/2021/hero.webp",
+      "seasonNote": "In INFINITE RECHARGE, two alliances work to protect FIRST City from approaching asteroids caused by a distant space skirmish. Each alliance, along with its trusty droids, races to collect and score Power Cells in order to energize their Shield Generator for maximum protection. To activate stages of the Shield Generator, droids manipulate their Control Panels after scoring a specific number of Power Cells. Near the end of the match, droids race to their Rendezvous Point to get their Shield Generator operational in order to protect the city! Highlander Robotics wishes all teams a great 2021 season!",
+      "metrics": [
+        {
+          "value": "29″ × 29″ × 26″",
+          "label": "Size"
+        },
+        {
+          "value": "110 lbs",
+          "label": "Weight"
+        }
+      ],
+      "subsystems": [
+        {
+          "title": "Shooter",
+          "position": "right",
+          "image": "/assets/56d92dc1d14e8e80-65b6adacbe58c763eda07aa1_IMG_9659.JPG",
+          "blocks": [
+            {
+              "text": "Our design goal with Whirlpool was to fire Power Cells as rapidly as possible into the Upper Power Port. The shooter’s 2-pound brass flywheel stores great rotational kinetic energy in the rotating system, lowering the shooter recovery time between each shot. We reach a consistent RPM in less than 1/10 of a second after firing every Power Cell. A curved rack and pinion attached to the hood control the exit angle of our shots. We rotate the hood to the ideal hood angle for any given shot distance, accurately and absolutely indicating its angle with a potentiometer. With reliable wheel RPM control and hood angle control, Whirlpool can point and rapidly shoot its Power Cells into the Upper Power Port."
+            }
+          ]
+        },
+        {
+          "title": "Climber",
+          "position": "left",
+          "image": "/assets/8751497bb826d963-65c3f7a2e96c090eb5d03527_Whirlpool-climber-min.JPG",
+          "blocks": [
+            {
+              "text": "Climber creation was special as it was started in the 2020 season but we decided to create an entirely different mechanism for the 2021 season. Last year, we designed and prototyped a telescoping pole, but this year we made a huge pivot to using a cable track as the method of extending our hook, a daunting decision as we were unsure if the design would prove fruitful. With a socially distanced build season, we are extremely proud of our members for stepping up. Whether it’s designing with a CAD program they had minimal experience with or their patience as we worked through weeks of significant design changes, it all came together to create a unique climber that we haven’t seen in the game before."
+            }
+          ]
+        },
+        {
+          "title": "Routing",
+          "position": "right",
+          "image": "/assets/9a1300f7f5fcf69a-65c3fadae3f91a5513ec1812_Whirlpool-routing.JPG",
+          "blocks": [
+            {
+              "text": "The routing mechanism is what moves balls from the intake to the shooter. When designing this, we wanted to be able to hold 5 balls in the center of the robot that could be accessed at any time, and a circle let us do that. We have the balls fall into the spinning circle once they go through the intake, and when we want to remove them a piston pushes a set of compliant wheels into the circle and the balls spin into them and up into the shooter. We can load 5 balls in less than 3 seconds into the shooter so we do not waste time shooting."
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "name": "Nessie",
@@ -61,6 +437,44 @@
     "route": "/robots/2020",
     "summary": "Meet the robot that started it all: a low-goal shooter, extending intake, and color-sensing control panel built by Team 8033’s founders.",
     "image": "/assets/eb6d90a2e9ca153c-65c90ad374651f26dcfdca8f_Nessie-2.png",
-    "legacyRoute": "/robots/nessie"
+    "legacyRoute": "/robots/nessie",
+    "showcase": {
+      "hero": "/assets/robots/2020/hero.webp",
+      "videoUrl": "https://www.youtube.com/watch?v=crw8_wNS1BM",
+      "videoLabel": "Watch the season recap",
+      "seasonNote": "",
+      "subsystems": [
+        {
+          "title": "Shooter",
+          "position": "right",
+          "image": "/assets/ad6ee60189980166-655171a3fdbf390e3418e593_Screen_Shot_2023-11-12_at_4.44.02_PM.png",
+          "blocks": [
+            {
+              "text": "Choosing to stick with a low cargo shooter for our first season, we developed a shooter that featured a set of feeder wheels from our cargo storage and a set of launching wheels that shot them into the lower cargo port."
+            }
+          ]
+        },
+        {
+          "title": "Intake",
+          "position": "left",
+          "image": "/assets/34eba9e9726dca6c-655171ae3816e4f9395cb888_Screen_Shot_2023-11-12_at_4.44.18_PM.png",
+          "blocks": [
+            {
+              "text": "Our intake was designed using a dual piston extension and retraction that relied on drawer slides to extend and retract the set of compliant wheels. Using the outer edge of the bumper, the balls get funneled into our ramp-like routing and storage system."
+            }
+          ]
+        },
+        {
+          "title": "Control Panel",
+          "position": "right",
+          "image": "/assets/78da0a402931452b-655171a994c9655c7d62f86c_Screen_Shot_2023-11-12_at_4.44.12_PM.png",
+          "blocks": [
+            {
+              "text": "In order to spin the control panel to the desired color, we utilized a set of compliant wheels mounted to a BAG motor which, when the piston was extended, would press against the edge allowing it to rotate. Using the clear underside of the control panel, we created a small mount for a color sensor, allowing us to rotate the panel to the desired position."
+            }
+          ]
+        }
+      ]
+    }
   }
 ]
