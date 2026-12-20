@@ -9,9 +9,22 @@ const m = JSON.parse(await readFile('archive/2026-11-05/manifest.json','utf8'));
 const errors = []; let links = 0; let media = 0;
 const pages = await Promise.all((await readdir('src/content/pages')).filter(f => f.endsWith('.json')).map(async f => JSON.parse(await readFile('src/content/pages/'+f, 'utf8'))));
 const routes = new Set([...pages.map(p => p.route),'/search','/admin','/404']);
+const legacyRoutes = JSON.parse(await readFile('src/data/legacy-routes.json', 'utf8'));
+const redirectFiles = new Set();
 const live = JSON.parse(await readFile('docs/url-compatibility/live-site.json', 'utf8'));
 for (const legacy of [...m.pages, ...live.pages]) {
-  if (!routes.has(legacy.route)) errors.push(`Missing legacy URL: ${legacy.route}`);
+  if (!routes.has(legacyRoutes[legacy.route] ?? legacy.route)) errors.push(`Missing legacy URL: ${legacy.route}`);
+}
+for (const [from, to] of Object.entries(legacyRoutes)) {
+  const file = from.slice(1) + '/index.html';
+  redirectFiles.add(file);
+  const $ = load(await readFile(path.join('dist', file), 'utf8'));
+  const destination = withBase(to + '/');
+  if (routes.has(from) || !routes.has(to) || $('[data-pagefind-body]').length ||
+      $('link[rel=canonical]').attr('href') !== new URL(destination, site).href ||
+      $('body a').attr('href') !== destination) {
+    errors.push(`${from}: invalid redirect to ${to}`);
+  }
 }
 for (const page of pages) {
   const file = 'dist' + (page.route === '/' ? '/index.html' : page.route+'/index.html');
@@ -31,7 +44,7 @@ for (const page of pages) {
       errors.push('Contact page must include the native form and direct email alternative');
     }
   }
-  if (page.route === '/robots/wispp---2026') {
+  if (page.route === '/robots/wisp-2026') {
     const model = $('[data-robot-viewer]').attr('data-model-url');
     if (!model) errors.push('Wisp page missing interactive viewer');
     else await checkUrl(model,page.route+'/','Wisp model');
@@ -63,6 +76,7 @@ for (const page of pages) {
     if (href.startsWith('/') && !href.startsWith('//')) {
       links++;
       const route = withoutBase(href.split(/[?#]/)[0]);
+      if (legacyRoutes[route]) errors.push(`${page.route}: links to legacy URL ${href}`);
       if (!routes.has(route)) { try { await access('dist'+route); } catch { errors.push(`${page.route}: broken link ${href}`); } }
     }
   }
@@ -86,7 +100,7 @@ async function checkUrl(value, from, label) {
 }
 const output = await readdir('dist', {recursive:true});
 let urlReferences = 0;
-for (const file of output.filter(f=>f.endsWith('.html'))) {
+for (const file of output.filter(f=>f.endsWith('.html') && !redirectFiles.has(f))) {
   const html = await readFile(path.join('dist',file),'utf8');
   const $ = load(html);
   const from = '/'+file.replaceAll('\\','/');
@@ -110,7 +124,11 @@ for (const file of cssFiles) {
 const cms = await readFile('dist/admin/config.yml','utf8');
 for (const expected of [`site_url: ${new URL(basePath,site).href}`,`display_url: ${new URL(basePath,site).href}`,`public_folder: ${withBase('/uploads')}`]) if (!cms.includes(expected)) errors.push('CMS missing '+expected);
 const sitemap = load(await readFile('dist/sitemap.xml','utf8'), {xmlMode:true});
-sitemap('loc').each((_,el)=>{ if (!sitemap(el).text().startsWith(new URL(basePath,site).href)) errors.push('Sitemap URL outside deployment'); });
+sitemap('loc').each((_,el)=>{
+  const url = new URL(sitemap(el).text());
+  if (!url.href.startsWith(new URL(basePath,site).href)) errors.push('Sitemap URL outside deployment');
+  if (legacyRoutes[withoutBase(url.pathname)]) errors.push(`Sitemap lists legacy URL: ${url.pathname}`);
+});
 await access('dist/pagefind/pagefind.js');
 await access('dist/admin/index.html');
 await access('dist/sitemap.xml');

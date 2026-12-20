@@ -15,17 +15,17 @@ test('FAQ answers can be opened and closed with the keyboard', async ({ page }) 
 test('built search returns a robot and navigates to its page', async ({ page, baseURL }) => {
   test.skip(process.env.PW_DEV === '1', 'Pagefind is generated only by the production build.');
   await page.goto('./search/');
-  await page.getByRole('textbox', { name: /search/i }).fill('Paddo');
-  const result = page.locator('.pagefind-ui__result-link').filter({ hasText: /Paddo/i }).first();
+  await page.getByRole('textbox', { name: /search/i }).fill('Wisp');
+  const result = page.locator('.pagefind-ui__result-link').filter({ hasText: /Wisp/i }).first();
   await expect(result).toBeVisible();
   const href = await result.getAttribute('href');
-  expect(new URL(href!, baseURL).pathname).toContain(new URL(baseURL!).pathname + 'robots/paddo');
+  expect(new URL(href!, baseURL).pathname).toBe(new URL(baseURL!).pathname + 'robots/wisp-2026/');
   await result.click();
-  await expect(page.locator('main h1')).toContainText(/Paddo/i);
+  await expect(page.locator('main h1')).toContainText(/Wisp/i);
 });
 
 test('mobile and desktop pages do not overflow horizontally', async ({ page }) => {
-  for (const route of ['./', './faq/', './robots/overview/', './robots/wispp---2026/']) {
+  for (const route of ['./', './faq/', './robots/overview/', './robots/wisp-2026/']) {
     await page.goto(route);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), route).toBeLessThanOrEqual(1);
   }

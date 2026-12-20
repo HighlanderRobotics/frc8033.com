@@ -2,6 +2,7 @@ import { load } from 'cheerio';
 import { readFile, writeFile } from 'node:fs/promises';
 const root = 'archive/2026-11-05';
 const manifest = JSON.parse(await readFile(`${root}/manifest.json`, 'utf8'));
+const legacyRoutes = JSON.parse(await readFile('src/data/legacy-routes.json', 'utf8'));
 const mapping = new Map(manifest.assets.filter(a => a.status === 200).map(a => [a.url, a.local]));
 function rewrite(value) {
   for (const [url, local] of [...mapping].sort((a,b) => b[0].length-a[0].length)) value = value.replaceAll(url, local);
@@ -12,8 +13,15 @@ for (const page of manifest.pages) {
   $('script').remove();
   $('[data-w-id]').removeAttr('data-w-id');
   $('a[href]').each((_, el) => {
-    const href = $(el).attr('href');
-    if (/^https?:\/\/(www\.)?frc8033\.com/.test(href)) { $(el).attr('href', new URL(href).pathname); $(el).removeAttr('target'); }
+    let href = $(el).attr('href');
+    if (/^https?:\/\/(www\.)?frc8033\.com(?:[/?#]|$)/i.test(href)) {
+      const url = new URL(href);
+      href = url.pathname + url.search + url.hash;
+      $(el).attr('href', href).removeAttr('target');
+    }
+    const [pathname] = href.split(/[?#]/, 1);
+    const canonical = legacyRoutes[pathname.replace(/\/$/, '')];
+    if (canonical) $(el).attr('href', canonical + href.slice(pathname.length));
     if ($(el).attr('target') === '_blank') $(el).attr('rel', 'noopener noreferrer');
   });
   // Replace the platform-dependent FAQ widget with native disclosures.
@@ -33,6 +41,7 @@ for (const page of manifest.pages) {
   $('body > header, body > .footer-dark').remove();
   // Retain the actual headline as an accessible first-level heading.
   $('.heading.h1').each((_, el) => $(el).replaceWith(`<h1 class="${$(el).attr('class')}">${$(el).html()}</h1>`));
-  await writeFile(`src/content/pages/${page.filename.replace('.html', '.json')}`, JSON.stringify({ route: page.route, title: page.title, description: page.description, bodyClass: page.bodyClass, body: $('body').html() }, null, 2));
+  const route = legacyRoutes[page.route] ?? page.route;
+  await writeFile(`src/content/pages/${page.filename.replace('.html', '.json')}`, JSON.stringify({ route, title: page.title, description: page.description, bodyClass: page.bodyClass, body: $('body').html() }, null, 2));
 }
 console.log(`Imported ${manifest.pages.length} pages from the preserved archive.`);

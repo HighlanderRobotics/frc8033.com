@@ -7,7 +7,7 @@ test('3D model is loaded only after the visitor requests it', async ({ page }) =
   test.setTimeout(90_000);
   const requests: string[] = [];
   page.on('request', request => { if (request.url().includes('.glb')) requests.push(request.url()); });
-  await page.goto('./robots/wispp---2026/');
+  await page.goto('./robots/wisp-2026/');
   const viewer = page.locator('[data-robot-viewer]');
   await expect(viewer.getByRole('button', { name: 'Front', exact: true })).toBeDisabled();
   await expect(viewer.locator('canvas')).toHaveCount(0);
@@ -30,7 +30,7 @@ test('3D model is loaded only after the visitor requests it', async ({ page }) =
 
 test('model download failure offers a retry', async ({ page }) => {
   await page.route('**/models/wisp.glb.gz', route => route.fulfill({ status: 503, body: 'Unavailable' }));
-  await page.goto('./robots/wispp---2026/');
+  await page.goto('./robots/wisp-2026/');
   await page.getByRole('button', { name: /Explore the 3D Model/ }).click();
   await expect(page.getByRole('button', { name: 'Try Loading Again' })).toBeEnabled();
   await expect(page.locator('.model-status')).toContainText('The 3D model could not load.');

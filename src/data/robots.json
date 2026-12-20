@@ -3,7 +3,7 @@
     "name": "Wisp",
     "year": 2026,
     "game": "Rebuilt",
-    "route": "/robots/wispp---2026",
+    "route": "/robots/wisp-2026",
     "summary": "A compact swerve robot with a spindexer, rotating turret, adjustable shooter, and tube-in-tube climber. Explore the systems that took Wisp to the NorCal District Championship.",
     "image": "/assets/5fa1886e8922d7ac-69e9994127a9ccda9d285279__ALE2342.jpg"
   },
@@ -11,7 +11,7 @@
     "name": "Kelpie",
     "year": 2025,
     "game": "Reefscape",
-    "route": "/robots/kelpie---2025",
+    "route": "/robots/kelpie-2025",
     "summary": "Built around a swerve drivetrain, elevator, arm, and end effector, Kelpie earned finalist finishes at the San Francisco and East Bay regionals.",
     "image": "/assets/dd2a683af4324821-68a230dab816e33cfbec37a8_robot-website.png"
   },
@@ -19,7 +19,7 @@
     "name": "Banshee",
     "year": 2024,
     "game": "Crescendo",
-    "route": "/robots/banshee---2024",
+    "route": "/robots/banshee-2024",
     "summary": "A swerve-driven robot with an elevator, shooter, and climber. Banshee carried the team to the Milstein Division finals at the World Championship in Houston.",
     "image": "/assets/abc645e50eaf071f-6735527a667e1e064f22707a_DSC_9440_Original.jpeg"
   },

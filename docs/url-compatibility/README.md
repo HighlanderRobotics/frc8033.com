@@ -9,11 +9,12 @@ original page and check a bookmark with a query string and fragment.
 Local preview accepts both slashless and trailing-slash page URLs; static builds
 retain directory indexes and trailing-slash canonicals.
 
-Existing slugs are intentionally unchanged, including `/robots/wispp---2026`,
-`/robots/banshee---2024`, and `/outreach/outreach-2025-2026`. Published navigation
-and canonical URLs use a trailing slash. GitHub Pages serves the corresponding
-directory for old slashless bookmarks, redirecting to the trailing-slash URL.
-No Webflow redirect service or `_redirects` file is required for these paths.
+Published navigation and canonical URLs use a trailing slash. The original
+robot and outreach slugs in [the redirect map](../../src/data/legacy-routes.json)
+have directory indexes that redirect to the corrected addresses. The static
+redirect uses JavaScript to carry query strings and fragments to the destination,
+with an HTML refresh and a link as fallbacks. GitHub Pages serves the directory
+indexes for old slashless bookmarks.
 Unlinked/private pages and redirects configured only inside Webflow are outside
 the public crawl; export any such redirects before retiring that service.
 
