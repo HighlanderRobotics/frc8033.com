@@ -65,7 +65,7 @@ No personal access token, repository secret, `gh-pages` branch, or manually comm
 
 Publishing the static site does not configure browser-based CMS sign-in. The CMS is available at `/frc8033.com/admin/` on the project URL and `/admin/` on the custom domain; use its local-repository mode or separately configure its GitHub authentication. See [contact form deployment](docs/contact-form.md) to enable and operate online contact submissions. See [URL compatibility and domain cutover](docs/url-compatibility/README.md) before connecting the domain.
 
-Content records keep logical site-root paths such as `/robots/paddo` and `/assets/...`; rendering adds the deployment prefix. New Astro components should use `withBase()` from `src/lib/urls.ts`. Preserve external links and fragment-only anchors. Downloaded CSS uses stylesheet-relative image/font URLs, so it also works under a subdirectory.
+Content records keep logical site-root paths such as `/robots/2023` and `/assets/...`; rendering adds the deployment prefix. New Astro components should use `withBase()` from `src/lib/urls.ts`. Preserve external links and fragment-only anchors. Downloaded CSS uses stylesheet-relative image/font URLs, so it also works under a subdirectory.
 
 The CMS source is `src/data/admin-config.yml`; Astro generates `/frc8033.com/admin/config.yml` with the active deployment's site and upload URLs. Sitemap and robots text are generated too. A project-level `robots.txt` cannot control crawling for the entire shared `github.io` hostname; it includes the appropriate project sitemap URL.
 
@@ -93,3 +93,7 @@ Page records live in `src/content/pages/*.json`, validated by an Astro content c
 Raw HTML/text snapshots are in `archive/2026-11-05/pages/`; original CSS is in its `styles/` folder. Downloaded assets in `public/assets/` are shared by the replica. External applications, private/unlinked content, and hosted video files are outside this public crawl.
 
 `npm run import:archive` recreates content records from snapshots and **overwrites editorial changes**. `npm run archive` downloads and imports a fresh snapshot, also overwriting records. These are intentional maintenance commands, never build steps. Update the date in all archive scripts before taking a new dated snapshot. Preserve archive evidence in Git before refreshing it.
+
+## Website TODO
+
+- [ ] Add left-side banners to the Competitions and Awards page.

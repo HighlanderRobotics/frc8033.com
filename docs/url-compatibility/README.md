@@ -10,8 +10,11 @@ Local preview accepts both slashless and trailing-slash page URLs; static builds
 retain directory indexes and trailing-slash canonicals.
 
 Published navigation and canonical URLs use a trailing slash. The original
-robot and outreach slugs in [the redirect map](../../src/data/legacy-routes.json)
-have directory indexes that redirect to the corrected addresses. The static
+robot slugs in [the robot catalog](../../src/data/robots.json), intermediate robot
+slugs, and outreach slugs in [the redirect map](../../src/data/legacy-routes.json)
+have directory indexes that redirect to the corrected addresses. Robot detail
+pages use year URLs. During the temporary Wisp hold, all of its URLs redirect
+to the robot overview. The static
 redirect uses JavaScript to carry query strings and fragments to the destination,
 with an HTML refresh and a link as fallbacks. GitHub Pages serves the directory
 indexes for old slashless bookmarks.

@@ -1,0 +1,38 @@
+{
+  "2026": {
+    "norcal district championship": "2026cancmp",
+    "glendale california district event": "2026cagle",
+    "san francisco district event": "2026casnf"
+  },
+  "2025": {
+    "madtown throwdown": "2025mttd",
+    "chezy champs": "2025cc",
+    "world championship": "2025joh",
+    "east bay regional": "2025cabe",
+    "san francisco regional": "2025casf",
+    "orange county regional": "2025caoc"
+  },
+  "2024": {
+    "chezy champs": "2024cc",
+    "world championship": "2024mil",
+    "orange county regional": "2024caoc",
+    "san francisco regional": "2024casf"
+  },
+  "2023": {
+    "calgames": "2023cacg",
+    "chezy champs": "2023cc",
+    "world championship": "2023gal",
+    "monterey bay regional": "2023camb",
+    "central valley regional": "2023cafr"
+  },
+  "2022": {
+    "chezy champs": "2022cc",
+    "world championship": "2022tur",
+    "silicon valley regional": "2022casj",
+    "sacramento regional": "2022cada"
+  },
+  "2021": {
+    "chezy champs": "2021cc",
+    "infinite recharge at home": "2021irhar"
+  }
+}

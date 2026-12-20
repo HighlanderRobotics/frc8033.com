@@ -4,29 +4,31 @@ import path from 'node:path';
 import { readdir } from 'node:fs/promises';
 import { site, basePath } from '../config/site.mjs';
 import { createPaths } from '../src/lib/paths.mjs';
+import { hiddenRobotRoutes, siteAliases } from '../src/lib/robot-publication.mjs';
 const { withBase, withoutBase } = createPaths(basePath);
 const m = JSON.parse(await readFile('archive/2026-11-05/manifest.json','utf8'));
 const errors = []; let links = 0; let media = 0;
 const pages = await Promise.all((await readdir('src/content/pages')).filter(f => f.endsWith('.json')).map(async f => JSON.parse(await readFile('src/content/pages/'+f, 'utf8'))));
-const routes = new Set([...pages.map(p => p.route),'/search','/admin','/404']);
-const legacyRoutes = JSON.parse(await readFile('src/data/legacy-routes.json', 'utf8'));
-const redirectFiles = new Set();
+const robotData = JSON.parse(await readFile('src/data/robots.json','utf8'));
+const tbaEvents = JSON.parse(await readFile('src/data/competition-tba.json', 'utf8'));
+const hidden = hiddenRobotRoutes(robotData);
+const visibleRobots = robotData.filter(robot => !hidden.has(robot.route));
+const legacyRoutes = JSON.parse(await readFile('src/data/legacy-routes.json','utf8'));
+const aliases = siteAliases(robotData, legacyRoutes);
+const visiblePages = pages.filter(page => !hidden.has(page.route));
+const routes = new Set([...visiblePages.map(p => p.route),'/search','/admin','/404']);
 const live = JSON.parse(await readFile('docs/url-compatibility/live-site.json', 'utf8'));
 for (const legacy of [...m.pages, ...live.pages]) {
-  if (!routes.has(legacyRoutes[legacy.route] ?? legacy.route)) errors.push(`Missing legacy URL: ${legacy.route}`);
+  if (!routes.has(legacy.route) && !aliases.has(legacy.route)) errors.push(`Missing legacy URL: ${legacy.route}`);
 }
-for (const [from, to] of Object.entries(legacyRoutes)) {
-  const file = from.slice(1) + '/index.html';
-  redirectFiles.add(file);
-  const $ = load(await readFile(path.join('dist', file), 'utf8'));
-  const destination = withBase(to + '/');
-  if (routes.has(from) || !routes.has(to) || $('[data-pagefind-body]').length ||
-      $('link[rel=canonical]').attr('href') !== new URL(destination, site).href ||
-      $('body a').attr('href') !== destination) {
-    errors.push(`${from}: invalid redirect to ${to}`);
-  }
+for (const [legacy, route] of aliases) {
+  if (!routes.has(route) || aliases.has(route) || routes.has(legacy)) errors.push(`Invalid legacy route: ${legacy} → ${route}`);
+  const $ = load(await readFile('dist' + legacy + '/index.html', 'utf8'));
+  if ($('link[rel=canonical]').attr('href') !== new URL(withBase(route + '/'), site).href ||
+      $('meta[name=robots]').attr('content') !== 'noindex' || $('a').attr('href') !== withBase(route + '/') ||
+      $('main[data-pagefind-body]').length) errors.push(`Invalid page redirect: ${legacy}`);
 }
-for (const page of pages) {
+for (const page of visiblePages) {
   const file = 'dist' + (page.route === '/' ? '/index.html' : page.route+'/index.html');
   const $ = load(await readFile(file,'utf8'));
   if (!$('main[data-pagefind-body]').length) errors.push(`${page.route}: missing search body`);
@@ -37,31 +39,54 @@ for (const page of pages) {
   const seasons = $('header .nav-dropdown').filter((_, el) => $(el).find('summary').text().trim() === 'Outreach').find('a').slice(1).map((_,el)=>Number($(el).text().match(/\d{4}/)?.[0])).get();
   if (seasons.some((year,i)=>i && year > seasons[i-1])) errors.push(`${page.route}: outreach seasons out of order`);
   const robotYears = $('header .nav-dropdown').filter((_,el)=>$(el).find('summary').text().trim()==='Robots').find('a').slice(1).map((_,el)=>Number($(el).text().match(/\d{4}/)?.[0])).get();
-  if (robotYears.length !== 7 || robotYears.some((year,i)=>i && year > robotYears[i-1])) errors.push(`${page.route}: robot menu missing entries or out of order`);
+  if (robotYears.join(',') !== visibleRobots.map(robot=>robot.year).sort((a,b)=>b-a).join(',')) errors.push(`${page.route}: robot menu missing entries or out of order`);
   if (page.route === '/contact') {
     const form = $('main form[data-contact-form]');
     if (form.length !== 1 || form.find('[required][name]').length !== 3 || !$('main a[href="mailto:frc8033@piedmontmakers.org"]').length || $('main iframe').length) {
       errors.push('Contact page must include the native form and direct email alternative');
     }
   }
-  if (page.route === '/robots/wisp-2026') {
+  if (page.route === '/robots/2026') {
     const model = $('[data-robot-viewer]').attr('data-model-url');
     if (!model) errors.push('Wisp page missing interactive viewer');
     else await checkUrl(model,page.route+'/','Wisp model');
   }
   if (page.route === '/robots/overview') {
-    const robotData = JSON.parse(await readFile('src/data/robots.json','utf8'));
-    for (const robot of robotData) {
+    for (const robot of visibleRobots) {
       const card = $('.robot-summary').filter((_,el)=>$(el).find('h2').text().trim() === robot.name);
       if (card.find('img').attr('src') !== withBase(robot.image)) errors.push('Mismatched overview photo: '+robot.name);
     }
-    const robotRoutes = pages.filter(p=>p.route.startsWith('/robots/') && p.route !== '/robots/overview');
+    const robotRoutes = visiblePages.filter(p=>p.route.startsWith('/robots/') && p.route !== '/robots/overview');
     if ($('.robot-summary').length !== robotRoutes.length) errors.push('Robot overview does not include every robot');
-    for (const robot of robotRoutes) if (!$(`.robot-summary a[href="${withBase(robot.route+'/')}"]`).length) errors.push('Robot overview missing '+robot.route);
+    for (const robot of robotRoutes) if (!$(`a.robot-summary[href="${withBase(robot.route+'/')}"]`).length) errors.push('Robot overview missing '+robot.route);
   }
-  if (page.route === '/outreach/overview' && $('.outreach-card').length !== pages.filter(p=>p.route.startsWith('/outreach/') && p.route !== page.route).length) errors.push('Outreach overview missing a season');
-  if (page.route === '/' && (!$('.paddo-feature iframe[referrerpolicy="strict-origin-when-cross-origin"]').length || $('.paddo-feature a[href*="youtube.com/watch"]').length)) {
-    errors.push('Homepage Paddo feature must include the configured video embed without a separate YouTube button');
+  if (page.route === '/competitions-and-awards') {
+    const original = load(page.body);
+    if ($('.competition-season .competition-card, .competition-season .competition-awards > li').length !== original('section.award-block > .row').filter((_, el) => original(el).children().length || original(el).text().trim()).length) {
+      errors.push('The competition archive must keep every listed event and award');
+    }
+    const expectedLinks = Object.values(tbaEvents).flatMap(Object.values)
+      .map(code => 'https://www.thebluealliance.com/event/' + code).sort();
+    const renderedLinks = $('.competition-card a.competition-tba').map((_,el) => $(el).attr('href')).get().sort();
+    if (JSON.stringify(expectedLinks) !== JSON.stringify(renderedLinks)) errors.push('Competition archive links do not match the verified TBA events');
+    const seen = new Set();
+    $('.competition-season').each((_, el) => {
+      const year = $(el).attr('data-season');
+      if (!year || seen.has(year)) errors.push('Competition archive must use one row per year');
+      seen.add(year);
+    });
+    if (!seen.size || $('.competition-season time').toArray().some(el =>
+      !/^[A-Z][a-z]+ 20\d{2}$/.test($(el).text()))) errors.push('Competition dates must spell out the month');
+  }
+  if (page.route === '/outreach/overview') {
+    const outreachPages = pages.filter(p => p.route.startsWith('/outreach/') && p.route !== page.route);
+    if ($('a.outreach-card').length !== outreachPages.length) errors.push('Outreach overview missing a season');
+    for (const season of outreachPages) if (!$(`a.outreach-card[href="${withBase(season.route+'/')}"]`).length) errors.push('Outreach overview missing '+season.route);
+  }
+  if (page.route === '/' && ($('main .paddo-feature, main .section-6, main .section-7 a').length ||
+      $('.section-7 .heading-4').text() !== 'Applications have closed' ||
+      $('.section-7 .text-block-3').text() !== 'Applications for the 2027–28 season will open in May 2027.')) {
+    errors.push('Homepage must omit the Paddo feature and show that applications have closed');
   }
   if ($('main').attr('data-page') !== page.route) errors.push(`${page.route}: deployment base leaked into styling route`);
   if ($('main h1').length !== 1) errors.push(`${page.route}: expected one main heading`);
@@ -76,7 +101,7 @@ for (const page of pages) {
     if (href.startsWith('/') && !href.startsWith('//')) {
       links++;
       const route = withoutBase(href.split(/[?#]/)[0]);
-      if (legacyRoutes[route]) errors.push(`${page.route}: links to legacy URL ${href}`);
+      if (aliases.has(route)) errors.push(`${page.route}: legacy route link ${href}`);
       if (!routes.has(route)) { try { await access('dist'+route); } catch { errors.push(`${page.route}: broken link ${href}`); } }
     }
   }
@@ -100,7 +125,7 @@ async function checkUrl(value, from, label) {
 }
 const output = await readdir('dist', {recursive:true});
 let urlReferences = 0;
-for (const file of output.filter(f=>f.endsWith('.html') && !redirectFiles.has(f))) {
+for (const file of output.filter(f=>f.endsWith('.html'))) {
   const html = await readFile(path.join('dist',file),'utf8');
   const $ = load(html);
   const from = '/'+file.replaceAll('\\','/');
@@ -124,11 +149,14 @@ for (const file of cssFiles) {
 const cms = await readFile('dist/admin/config.yml','utf8');
 for (const expected of [`site_url: ${new URL(basePath,site).href}`,`display_url: ${new URL(basePath,site).href}`,`public_folder: ${withBase('/uploads')}`]) if (!cms.includes(expected)) errors.push('CMS missing '+expected);
 const sitemap = load(await readFile('dist/sitemap.xml','utf8'), {xmlMode:true});
-sitemap('loc').each((_,el)=>{
-  const url = new URL(sitemap(el).text());
-  if (!url.href.startsWith(new URL(basePath,site).href)) errors.push('Sitemap URL outside deployment');
-  if (legacyRoutes[withoutBase(url.pathname)]) errors.push(`Sitemap lists legacy URL: ${url.pathname}`);
-});
+const sitemapPaths = new Set(sitemap('loc').map((_,el)=>{
+  const url = sitemap(el).text();
+  if (!url.startsWith(new URL(basePath,site).href)) errors.push('Sitemap URL outside deployment');
+  return withoutBase(new URL(url).pathname);
+}).get());
+for (const [legacy, route] of aliases) {
+  if (sitemapPaths.has(legacy) || !sitemapPaths.has(route)) errors.push(`Sitemap must use the canonical URL: ${route}`);
+}
 await access('dist/pagefind/pagefind.js');
 await access('dist/admin/index.html');
 await access('dist/sitemap.xml');

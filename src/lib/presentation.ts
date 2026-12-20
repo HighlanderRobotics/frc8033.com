@@ -1,7 +1,16 @@
 import { load } from 'cheerio';
 import { withBase, pageUrl, srcset } from './urls';
 import { linkTitle } from './page-titles';
+import { organizeCompetitionSeasons } from './competition-seasons';
 import robots from '../data/robots.json';
+import { hiddenRobotRoutes, robotOverview } from './robot-publication.mjs';
+
+// Keep the original finale photos, without inheriting Webflow's fixed containers.
+const robotFinalePhotos: Record<string, string> = {
+  '/robots/2022': '/assets/3a7525ad4e0caf5b-6547f79d968b40757b748a64_ending-background.jpeg',
+  '/robots/2023': '/assets/2db32fc00b3b6deb-69e962ddfbb080d3ae4c5dc6_G87A5600.JPG',
+  '/robots/2024': '/assets/abc645e50eaf071f-6735527a667e1e064f22707a_DSC_9440_Original.jpeg',
+};
 
 function prefixMarkup($: ReturnType<typeof load>) {
   $('a[href]').each((_, el) => {
@@ -24,6 +33,11 @@ function prefixMarkup($: ReturnType<typeof load>) {
 /** Normalize imported presentation markup without changing the archived evidence or CMS source. */
 export function presentContent(html: string, route: string) {
   const $ = load(html, null, false);
+  if (route === robotOverview) {
+    const hidden = hiddenRobotRoutes(robots);
+    $('.robot-summary').filter((_, el) => hidden.has($(el).attr('href') ?? '')).remove();
+  }
+  if (route === '/competitions-and-awards') organizeCompetitionSeasons($);
   $('h1,h2,h3,h4').each((_, el) => {
     $(el).html(($(el).html() || '').replace(/-\s*<br\s*\/?\s*>\s*/gi, ''));
     $(el).find('br').replaceWith(' ');
@@ -42,12 +56,6 @@ export function presentContent(html: string, route: string) {
       .attr('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share')
       .attr('loading', 'lazy');
   });
-  if (route === '/') {
-    $('.section-6').addClass('paddo-feature').attr('id', 'paddo');
-    $('.section-6 .heading-3').text('Meet Paddo the Frog');
-    $('.section-6 .text-block-2').replaceWith('<p class="paddo-description">Built from the ground up for the 2023 season, Paddo took Team 8033 to the FIRST® World Championship in Houston.</p>');
-    $('.section-6 .w-button').text('Meet Paddo');
-  }
   const sponsors = $('.sponsors.largest').attr('id', 'sponsors');
   if (route === '/') {
     // The original homepage layout sizes logos as direct children of each row.
@@ -66,19 +74,26 @@ export function presentContent(html: string, route: string) {
     $('.button-14').each((i, el) => $(el).text(i === 0 ? 'Meet Our Mentors' : 'Meet Student Leaders'));
   }
   // A navigation-looking placeholder should never lead to the top of the page.
-  if (route === '/robots/nessie') $('a.w-button[href="#"]').attr('href', 'https://www.youtube.com/watch?v=crw8_wNS1BM').attr('target','_blank').attr('rel','noopener noreferrer');
-  if (route === '/robots/whirlpool') $('a.w-button[href="#"]').replaceWith('<p class="video-unavailable">Robot video not available.</p>');
-  if (route === '/robots/selkie') {
+  if (route === '/robots/2020') $('a.w-button[href="#"]').attr('href', 'https://www.youtube.com/watch?v=crw8_wNS1BM').attr('target','_blank').attr('rel','noopener noreferrer');
+  if (route === '/robots/2021') $('a.w-button[href="#"]').replaceWith('<p class="video-unavailable">Robot video not available.</p>');
+  if (route === '/robots/2022') {
     $('.div-block-21').remove();
     $('.section-11').first().append('<img class="selkie-photo" src="/assets/175aa4465c4af51c-65c908a04e251835b4cff494_Selkie.jpg" alt="Selkie, the 2022 Highlander Robotics robot" width="1000" loading="eager">');
   }
-  if (route.startsWith('/robots/') && route !== '/robots/overview') $.root().children().last().addClass('robot-finale');
   if (route.startsWith('/robots/') && route !== '/robots/overview') {
+    const finale = $.root().children().last().addClass('robot-finale');
+    const finalePhoto = robotFinalePhotos[route];
+    if (finalePhoto) {
+      finale.attr('class', 'robot-finale robot-finale--photo');
+      const copy = finale.children('div').first().attr('class', 'robot-finale-copy');
+      copy.children('h1,h2').each((_, heading) => { $(heading).removeAttr('class'); heading.tagName = 'h2'; });
+      finale.prepend($('<img class="robot-finale-photo" alt="" loading="lazy" decoding="async">').attr('src', finalePhoto));
+    }
     const robot = robots.find(robot => robot.route === route);
     if (robot) {
       $.root().prepend('<nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="/robots/overview">← All Robots</a></nav>');
       if (!$('.div-block-39').length) $('h1').first().after(`<div class="robot-season-intro"><p class="eyebrow">${robot.year} · ${robot.game}</p><p>${robot.summary}</p></div>`);
-      if (route === '/robots/paddo') {
+      if (route === '/robots/2023') {
         const introduction = $('.div-block-39 p').first();
         introduction.after(`<details class="robot-game-details"><summary>About the ${robot.year} game</summary><p>${introduction.html()}</p></details>`);
         introduction.text(robot.summary);

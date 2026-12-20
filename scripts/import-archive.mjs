@@ -1,27 +1,30 @@
 import { load } from 'cheerio';
 import { readFile, writeFile } from 'node:fs/promises';
 const root = 'archive/2026-11-05';
-const manifest = JSON.parse(await readFile(`${root}/manifest.json`, 'utf8'));
+const robots = JSON.parse(await readFile('src/data/robots.json', 'utf8'));
 const legacyRoutes = JSON.parse(await readFile('src/data/legacy-routes.json', 'utf8'));
+const canonicalRoutes = new Map([...Object.entries(legacyRoutes), ...robots.map(robot => [robot.legacyRoute, robot.route])]);
+const manifest = JSON.parse(await readFile(`${root}/manifest.json`, 'utf8'));
 const mapping = new Map(manifest.assets.filter(a => a.status === 200).map(a => [a.url, a.local]));
 function rewrite(value) {
   for (const [url, local] of [...mapping].sort((a,b) => b[0].length-a[0].length)) value = value.replaceAll(url, local);
   return value;
 }
 for (const page of manifest.pages) {
+  const route = canonicalRoutes.get(page.route) ?? page.route;
   const $ = load(rewrite(await readFile(`${root}/pages/${page.filename}`, 'utf8')));
   $('script').remove();
   $('[data-w-id]').removeAttr('data-w-id');
   $('a[href]').each((_, el) => {
-    let href = $(el).attr('href');
-    if (/^https?:\/\/(www\.)?frc8033\.com(?:[/?#]|$)/i.test(href)) {
+    let href = $(el).attr('href') ?? '';
+    if (/^https?:\/\/(www\.)?frc8033\.com(?=[:/?#]|$)/i.test(href)) {
       const url = new URL(href);
       href = url.pathname + url.search + url.hash;
       $(el).attr('href', href).removeAttr('target');
     }
-    const [pathname] = href.split(/[?#]/, 1);
-    const canonical = legacyRoutes[pathname.replace(/\/$/, '')];
-    if (canonical) $(el).attr('href', canonical + href.slice(pathname.length));
+    const [pathname, suffix = ''] = href.match(/^([^?#]*)([?#].*)?$/)?.slice(1) ?? [];
+    const next = canonicalRoutes.get(pathname?.replace(/\/$/, ''));
+    if (next) $(el).attr('href', next + suffix);
     if ($(el).attr('target') === '_blank') $(el).attr('rel', 'noopener noreferrer');
   });
   // Replace the platform-dependent FAQ widget with native disclosures.
@@ -32,7 +35,12 @@ for (const page of manifest.pages) {
     answer.find('a[href="#"]').each((_, a) => { const p = $('<p></p>').attr('class', $(a).attr('class')).html($(a).html()); $(a).replaceWith(p); });
     item.replaceWith(`<details class="question-dropdown migration-faq"><summary class="dropdown-toggle-7">${summary}</summary><div class="w-dropdown-list">${answer.html()}</div></details>`);
   });
-  if (page.route === '/') $('a[href="#"]').filter((_, el) => $(el).text().trim() === 'Learn More').attr('href', '/robots/paddo');
+  if (page.route === '/') {
+    $('.section-6').remove();
+    $('.section-7 .heading-4').text('Applications have closed');
+    $('.section-7 .text-block-3').text('Applications for the 2027–28 season will open in May 2027.');
+    $('.section-7 a').filter((_, el) => $(el).text().trim() === 'Register').remove();
+  }
   // Missing decorative Webflow placeholders are not meaningful content.
   $('img[src*="placeholder.svg"]').remove();
   const header = $('body > header').first().toString();
@@ -41,7 +49,10 @@ for (const page of manifest.pages) {
   $('body > header, body > .footer-dark').remove();
   // Retain the actual headline as an accessible first-level heading.
   $('.heading.h1').each((_, el) => $(el).replaceWith(`<h1 class="${$(el).attr('class')}">${$(el).html()}</h1>`));
-  const route = legacyRoutes[page.route] ?? page.route;
-  await writeFile(`src/content/pages/${page.filename.replace('.html', '.json')}`, JSON.stringify({ route, title: page.title, description: page.description, bodyClass: page.bodyClass, body: $('body').html() }, null, 2));
+  const filename = !robots.some(robot => robot.route === route) || route === page.route ? page.filename.replace('.html', '.json')
+    : route.slice(1).replaceAll('/', '__') + '.json';
+  let body = $('body').html();
+  if (route === '/robots/2024') body = body.replace('2024 &nbsp;Crescendo Robot', '2024 Crescendo Robot').replace(/Banshee lead us to a finalist at SFR[^.]*\./, 'With Banshee, we reached the finals at the San Francisco Regional and the Milstein Division finals at the World Championship in Houston.');
+  await writeFile(`src/content/pages/${filename}`, JSON.stringify({ route, title: route === '/competitions-and-awards' ? 'Competitions and Awards' : page.title, description: page.description, bodyClass: page.bodyClass, body }, null, 2));
 }
 console.log(`Imported ${manifest.pages.length} pages from the preserved archive.`);

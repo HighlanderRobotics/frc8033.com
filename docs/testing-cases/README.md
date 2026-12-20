@@ -11,6 +11,8 @@ Current requirements:
   fragments, and never receive a deployment prefix twice.
 - Navigation works on mobile and with a keyboard, closes on Escape, and returns
   focus to the relevant control.
+- Robot navigation and the sitemap use year URLs; old bookmarks redirect to the
+  matching year without losing their query or fragment.
 - Search uses the built Pagefind index and returns usable prefixed links.
 - The robot model loads on demand, reports failures, retains zoom updates
   already consumed by OrbitControls, and avoids idle/offscreen drawing.

@@ -1,32 +1,54 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '../fixtures';
 import { site, basePath } from '../../../config/site.mjs';
+import { hiddenRobotRoutes, siteAliases } from '../../../src/lib/robot-publication.mjs';
 
+const robots: { name: string; year: number; route: string; legacyRoute: string; hidden?: boolean }[] =
+  JSON.parse(readFileSync('src/data/robots.json', 'utf8'));
 const live = JSON.parse(readFileSync('docs/url-compatibility/live-site.json', 'utf8'));
 const archive = JSON.parse(readFileSync('archive/2026-11-05/manifest.json', 'utf8'));
-const routes = [...new Set<string>([...live.pages, ...archive.pages].map(page => page.route))];
-const legacyRoutes: Record<string, string> = JSON.parse(readFileSync('src/data/legacy-routes.json', 'utf8'));
+const legacy = JSON.parse(readFileSync('src/data/legacy-routes.json', 'utf8'));
+const aliases = siteAliases(robots, legacy);
+const hidden = hiddenRobotRoutes(robots);
+const routes = [...new Set<string>([...live.pages, ...archive.pages].map(page => page.route).concat([...aliases.keys()]))];
 
 test('every original public page accepts old and directory URLs', async ({ request, baseURL }) => {
   for (const route of routes) {
     const suffix = route === '/' ? '' : route.slice(1) + '/';
-    const destination = legacyRoutes[route] ?? route;
-    const canonicalSuffix = destination === '/' ? '' : destination.slice(1) + '/';
-    const canonical = new URL(basePath + canonicalSuffix, site).href;
+    const destination = aliases.get(route);
+    const canonical = new URL(basePath + (destination ? destination.slice(1) + '/' : suffix), site).href;
     for (const path of new Set([suffix, suffix.replace(/\/$/, '')])) {
       const response = await request.get(new URL(path, baseURL!).href);
       expect(response.status(), route).toBe(200);
       const html = await response.text();
+      if (destination) expect(html, route).toContain('content="noindex"');
+      else expect(html, route).toContain(`data-page="${route}"`);
       expect(html, route).toContain(`rel="canonical" href="${canonical}"`);
-      if (destination === route) expect(html, route).toContain(`data-page="${route}"`);
     }
   }
 });
 
-test('renamed page bookmarks redirect with their query and fragment', async ({ page, baseURL }) => {
-  for (const [from, destination] of Object.entries(legacyRoutes)) {
+test('legacy bookmark retains its query and fragment', async ({ page, baseURL }) => {
+  for (const [from, target] of aliases) {
     await page.goto(new URL(from.slice(1) + '?from=bookmark#main', baseURL!).href);
-    await expect(page).toHaveURL(new URL(destination.slice(1) + '/?from=bookmark#main', baseURL!).href);
-    await expect(page.locator('main')).toHaveAttribute('data-page', destination);
+    await expect(page.locator('main')).toHaveAttribute('data-page', target);
+    expect(new URL(page.url()).pathname).toBe(basePath + target.slice(1) + '/');
+    expect(new URL(page.url()).search).toBe('?from=bookmark');
+    expect(new URL(page.url()).hash).toBe('#main');
   }
+});
+
+test('robot catalog links each season year and Banshee keeps the revised competition summary', async ({ page, baseURL }) => {
+  await page.goto('./robots/overview/');
+  for (const { year, name, route } of robots) {
+    const card = page.getByRole('link').filter({ has: page.getByRole('heading', { name, exact: true }) });
+    if (hidden.has(route)) { await expect(card).toHaveCount(0); continue; }
+    await expect(card).toHaveAttribute('href', basePath + 'robots/' + year + '/');
+    await expect(card.locator('img')).toHaveCSS('object-fit', 'cover');
+    await expect(card.locator('a, button')).toHaveCount(0);
+  }
+  await page.getByRole('link').filter({ has: page.getByRole('heading', { name: 'Banshee', exact: true }) }).locator('img').click();
+  await expect(page).toHaveURL(new URL('robots/2024/', baseURL!).href);
+  await expect(page.locator('main')).toContainText('Milstein Division finals');
+  await expect(page.locator('main')).not.toContainText('Banshee lead us');
 });
