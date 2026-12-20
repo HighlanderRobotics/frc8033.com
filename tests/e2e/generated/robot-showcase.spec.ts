@@ -42,7 +42,7 @@ test('Banshee falls back to chapter renders if the desktop sequence fails', asyn
   test.skip(isMobile, 'Narrow screens keep the chapter illustrations inline.');
   await page.setViewportSize({width: 1440, height: 900});
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.route('**/banshee-scroll-hd.mp4', route => route.abort());
+  await page.route('**/banshee-scroll-studio.mp4', route => route.abort());
   await page.goto('./robots/2024/');
   const chapters = page.locator('[data-robot-subsystem]');
   await chapters.first().scrollIntoViewIfNeeded();
@@ -89,7 +89,7 @@ test('Banshee scrubs the rendered CAD sequence in both directions', async ({page
   const video=page.locator('video[data-video-src]');
   await page.locator('[data-robot-subsystem]').first().scrollIntoViewIfNeeded();
   await expect(page.locator('[data-robot-journey]')).toHaveClass(/video-ready/);
-  await expect(video).toHaveAttribute('src', /banshee-scroll-hd\.mp4$/);
+  await expect(video).toHaveAttribute('src', /banshee-scroll-studio\.mp4$/);
   expect(await video.evaluate((v:HTMLVideoElement) => [v.videoWidth,v.videoHeight])).toEqual([1200,1200]);
   const chapters=page.locator('[data-robot-subsystem]');
   const seekTo = async (chapter:number) => {
