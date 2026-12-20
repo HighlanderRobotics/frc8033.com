@@ -5,7 +5,6 @@ import { presentContent } from '../lib/presentation';
 import RobotViewer from '../components/RobotViewer.astro';
 import ContactForm from '../components/ContactForm.astro';
 import RobotRedirect from '../components/RobotRedirect.astro';
-import CompetitionCardNav from '../components/CompetitionCardNav.astro';
 import robots from '../data/robots.json';
 import { hiddenRobotRoutes, robotAliases } from '../lib/robot-publication.mjs';
 export async function getStaticPaths() {
@@ -29,6 +28,5 @@ const viewerPosition = subsystemStart < 0 ? 0 : subsystemStart;
   </> : <>
     <Fragment set:html={html} />
     {page.route === '/contact' && <ContactForm />}
-    {page.route === '/competitions-and-awards' && <CompetitionCardNav />}
   </>}
 </Site>}

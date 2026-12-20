@@ -58,8 +58,7 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
   for (const [year, group] of [...groups].sort(([a], [b]) => b - a)) {
     const row = $('<section class="competition-season"></section>').attr('data-season', String(year));
     const heading = $('<h2 class="competition-year"></h2>').text(String(year)).attr('id', 'competition-' + year);
-    const trackId = 'competition-events-' + year;
-    const list = $('<ul class="competition-track" tabindex="0"></ul>').attr('id', trackId).attr('aria-labelledby', 'competition-' + year);
+    const list = $('<ul class="competition-list"></ul>');
     const events = new Map(group.competitions.map(entry => {
       const title = entry.title.replace(/^20\d{2}\s+/, '').replace('San Fransisco', 'San Francisco');
       return [eventKey(title), { ...entry, title, awards: [] as Entry[] }] as const;
@@ -77,7 +76,9 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
       if (photo) card.append($('<div class="competition-photo"></div>').append(photo));
       const info = $('<div class="competition-entry"></div>').append($('<h3></h3>').text(event.title));
       if (event.date) info.append(displayDate($, event.date));
+      card.append(info);
       if (event.awards.length) {
+        card.addClass('has-awards');
         const awards = $('<ul class="competition-awards" aria-label="Awards"></ul>');
         for (const award of event.awards) {
           const item = $('<li></li>').append($('<span></span>').text(award.title));
@@ -85,20 +86,11 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
           if (award.date && award.date.replace(/^0/, '') !== event.date.replace(/^0/, '')) item.append(displayDate($, award.date));
           awards.append(item);
         }
-        info.append(awards);
+        card.append($('<div class="competition-awards-panel"></div>').append($('<h4></h4>').text('Awards'), awards));
       }
-      list.append(card.append(info));
+      list.append(card);
     }
-    const top = $('<div class="competition-season-heading"></div>').append(heading);
-    if (events.size > 1) {
-      const controls = $('<div class="competition-controls"></div>');
-      const button = (step: number, symbol: string, label: string) => $('<button type="button"></button>')
-        .attr('data-carousel-step', String(step)).attr('aria-controls', trackId).attr('aria-label', label + ' ' + year + ' competition')
-        .append($('<span aria-hidden="true"></span>').text(symbol));
-      controls.append(button(-1, '‹', 'Previous'), $('<span data-carousel-position aria-hidden="true"></span>').text('1 / ' + events.size), button(1, '›', 'Next'));
-      top.append(controls);
-    }
-    catalog.append(row.append(top, list));
+    catalog.append(row.append(heading, list));
   }
 
   $.root().children().not('.outreach-title').remove();
