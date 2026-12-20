@@ -23,26 +23,28 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
         {showcase.sources.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}
       </ul>}
     </section>
-    {showcase.animation && <div class="motion" aria-hidden="true">
-      <video muted playsinline preload="none" poster={hero} data-video-src={withBase(showcase.animation)}></video>
-    </div>}
     <div class="chapters">
+      {showcase.animation && <div class="motion" aria-hidden="true">
+        <video muted playsinline preload="none" poster={hero} data-video-src={withBase(showcase.animation)}></video>
+      </div>}
       {staged && <div class="scene-stage" aria-hidden="true">
         {showcase.subsystems!.map(part => <img alt="" data-scene-src={withBase(part.image!)} />)}
       </div>}
-    {showcase.subsystems?.map((part) => (
-      <section class:list={['subsystem', part.position || 'left', {'has-image': part.image}]} data-robot-subsystem>
-        <div class="description">
-          <h2>{part.title}</h2>
-          {part.blocks.map((block) =>
-            'heading' in block ? <h3>{block.heading}</h3> :
-            'items' in block ? (block.ordered ? <ol>{block.items.map(item => <li>{item}</li>)}</ol> : <ul>{block.items.map(item => <li>{item}</li>)}</ul>) :
-            <p>{emphasized(block.text).map((segment, i) => i % 2 ? <strong>{segment}</strong> : segment)}</p>
-          )}
-        </div>
-        {part.image && <img class="subsystem-image" src={withBase(part.image)} alt={part.imageAlt || `${robot.name} — ${part.title}`} loading="lazy" decoding="async" />}
-      </section>
-    ))}
+      <div class="chapter-content">
+        {showcase.subsystems?.map((part) => (
+          <section class:list={['subsystem', part.position || 'left', {'has-image': part.image}]} data-robot-subsystem>
+            <div class="description">
+              <h2>{part.title}</h2>
+              {part.blocks.map((block) =>
+                'heading' in block ? <h3>{block.heading}</h3> :
+                'items' in block ? (block.ordered ? <ol>{block.items.map(item => <li>{item}</li>)}</ol> : <ul>{block.items.map(item => <li>{item}</li>)}</ul>) :
+                <p>{emphasized(block.text).map((segment, i) => i % 2 ? <strong>{segment}</strong> : segment)}</p>
+              )}
+            </div>
+            {part.image && <img class="subsystem-image" src={withBase(part.image)} alt={part.imageAlt || `${robot.name} — ${part.title}`} loading="lazy" decoding="async" />}
+          </section>
+        ))}
+      </div>
     </div>
   </div>
   {!!showcase.metrics?.length && <dl class="metrics" aria-label="Robot stats">
@@ -59,15 +61,17 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
     const video = journey.querySelector<HTMLVideoElement>('video[data-video-src]');
     const desktop = matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
     if (!video || !video.dataset.videoSrc) return;
-    const stillStory = journey.hasAttribute('data-robot-scenes');
+    const chapters = journey.querySelector<HTMLElement>('.chapters')!;
+    const stage = video.parentElement!;
     const source = video.dataset.videoSrc;
     let frame = 0;
     const draw = () => {
       frame = 0;
       if (!desktop.matches || !Number.isFinite(video.duration) || !video.duration) return;
-      const bounds = journey.getBoundingClientRect();
-      const start = journey.querySelector('.hero')?.getBoundingClientRect().height ?? 0;
-      const progress = Math.max(0, Math.min(1, (-bounds.top - start + innerHeight * .6) / Math.max(1, bounds.height - start - innerHeight * .4)));
+      const bounds = chapters.getBoundingClientRect();
+      const inset = parseFloat(getComputedStyle(stage).top) || 0;
+      // The final frame is reached exactly when the stage runs out of sticky travel.
+      const progress = Math.max(0, Math.min(1, (inset - bounds.top) / Math.max(1, bounds.height - stage.offsetHeight)));
       const time = progress * Math.max(0, video.duration - 1/24);
       if (Math.abs(time - video.currentTime) >= 1/30) video.currentTime = time;
     };
@@ -78,15 +82,15 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
         video.src = source;
       }
     }, {rootMargin: '400px'});
-    observer.observe(video.parentElement!);
+    observer.observe(stage);
     desktop.addEventListener('change', () => {
       if (!desktop.matches) {
         journey.classList.remove('video-ready');
         video.removeAttribute('src');
         video.load();
       }
-      observer.unobserve(video.parentElement!);
-      observer.observe(video.parentElement!);
+      observer.unobserve(stage);
+      observer.observe(stage);
     });
     video.addEventListener('loadeddata', () => {
       if (desktop.matches) {
@@ -96,7 +100,6 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
     });
     video.addEventListener('error', () => journey.classList.remove('video-ready'));
     video.addEventListener('loadedmetadata', schedule);
-    if (stillStory) schedule();
     addEventListener('scroll', schedule, {passive:true});
     addEventListener('resize', schedule);
   }
@@ -232,35 +235,40 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
     .subsystem.has-image.right .description { order:2; }
   }
   @media(min-width:900px) and (prefers-reduced-motion:no-preference) {
-    .scenes-ready .chapters { position:relative; isolation:isolate; }
-    .scenes-ready .scene-stage {
-      display:grid; place-items:center; pointer-events:none; position:sticky;
-      top:15vh; height:70vh; margin-bottom:-70vh; z-index:0;
+    /* Each stage and its text share a grid track. Sticky travel is bounded by
+       that track, not by the page or a zero-height negative-margin wrapper. */
+    :is(.has-animation,.scenes-ready) .chapters {
+      display:grid; grid-template-columns:minmax(0,1fr);
+      position:relative; isolation:isolate; overflow:clip;
     }
+    :is(.has-animation,.scenes-ready) .chapter-content { grid-area:1/1; position:relative; z-index:2; }
+    :is(.has-animation .motion,.scenes-ready .scene-stage) {
+      display:grid; place-items:center; pointer-events:none; position:sticky;
+      grid-area:1/1; align-self:start;
+      top:15vh; height:70vh;
+    }
+    .scenes-ready .scene-stage { z-index:0; }
+    .has-animation .motion { z-index:1; }
     .scene-stage img {
       grid-area:1/1; width:min(48vw,68vh); height:70vh; object-fit:contain; opacity:0;
     }
-    .scenes-ready .subsystem {
+    :is(.scenes-ready,.story-hero .video-ready) .subsystem {
       position:relative; display:flex; align-items:center; height:100vh;
       max-width:100%; border:0; padding-inline:clamp(1.5rem,4vw,5rem);
       pointer-events:none;
     }
-    .scenes-ready .subsystem.right { justify-content:flex-end; }
-    .scenes-ready .subsystem.center { justify-content:center; align-items:flex-start; }
-    .scenes-ready .subsystem .description {
+    :is(.scenes-ready,.story-hero .video-ready) .subsystem.right { justify-content:flex-end; }
+    :is(.scenes-ready,.story-hero .video-ready) .subsystem.center { justify-content:center; align-items:flex-start; }
+    :is(.scenes-ready,.story-hero .video-ready) .subsystem .description {
       max-width:min(24vw,23rem); pointer-events:auto; background:#fff;
     }
-    .scenes-ready .subsystem-image {
+    :is(.scenes-ready,.story-hero .video-ready) .subsystem-image {
       position:absolute; inline-size:1px; block-size:1px; clip-path:inset(50%);
       overflow:hidden;
     }
-    .has-animation .motion { display:grid; place-items:center; pointer-events:none; position:sticky; top:14vh; height:72vh; margin-bottom:-72vh; }
     .story-hero .has-animation:not(.video-ready) .motion { visibility:hidden; }
-    .story-hero .video-ready .motion { z-index:1; }
-    .story-hero .video-ready .chapters { isolation:auto; }
-    .story-hero .video-ready .subsystem { z-index:2; }
     .story-hero .video-ready .scene-stage { visibility:hidden; }
-    .motion video { height:100%; max-width:62vw; object-fit:contain; }
+    .motion video { display:block; width:min(62vw,70vh); height:100%; object-fit:contain; }
     .has-animation .subsystem { position:relative; min-height:84vh; border:0; }
     .has-animation .description { max-width:min(35vw,32rem); padding:1.25rem; border-radius:.5rem; background:white; box-shadow:0 0 2rem #29104513; }
     .has-animation .subsystem.right .description { justify-self:end; }

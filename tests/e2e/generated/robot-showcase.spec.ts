@@ -104,3 +104,34 @@ test('Banshee scrubs the rendered CAD sequence in both directions', async ({page
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(video).not.toHaveAttribute('src', /.+/);
 });
+
+test('the pinned robot releases before the stats and closing photo', async ({page, isMobile}) => {
+  test.skip(isMobile, 'No pinned stage on mobile.');
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('./robots/2024/');
+  const stage=page.locator('.motion');
+  await page.locator('[data-robot-subsystem]').first().scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-robot-journey]')).toHaveClass(/video-ready/);
+  const release=await page.locator('.chapters').evaluate(el => {
+    const stage=el.querySelector('.motion') as HTMLElement;
+    return scrollY+el.getBoundingClientRect().bottom-stage.offsetHeight-parseFloat(getComputedStyle(stage).top);
+  });
+  const scrollToY=(y:number) => page.evaluate(y => scrollTo({top:y,behavior:'instant'}),y);
+  const stageTop=() => stage.evaluate(el => el.getBoundingClientRect().top);
+  await scrollToY(release-180);
+  const pinnedTop=await stageTop();
+  await scrollToY(release-80);
+  expect(Math.abs(await stageTop()-pinnedTop)).toBeLessThan(2);
+  await scrollToY(release+110);
+  expect(await stageTop()).toBeLessThan(pinnedTop-90);
+  const separated=await stage.evaluate(el => {
+    const stageBottom=el.getBoundingClientRect().bottom;
+    const statsTop=document.querySelector('.metrics')!.getBoundingClientRect().top;
+    const finaleTop=document.querySelector('.finale')!.getBoundingClientRect().top;
+    return stageBottom<=statsTop+1 && stageBottom<finaleTop;
+  });
+  expect(separated).toBe(true);
+  await page.locator('.finale').scrollIntoViewIfNeeded();
+  expect(await stage.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
+});
