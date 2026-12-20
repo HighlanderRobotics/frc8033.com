@@ -380,7 +380,8 @@
           ]
         }
       ],
-      "layout": "full-bleed"
+      "layout": "full-bleed",
+      "animationAlpha": "/assets/robots/2022/journey-alpha.mp4"
     }
   },
   {

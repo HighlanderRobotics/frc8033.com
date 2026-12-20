@@ -144,8 +144,13 @@ test('Selkie fills the viewport and scrubs the original sequence without coverin
   const video=page.locator('video[data-video-src]');
   const stage=page.locator('.motion');
   await expect(page.locator('[data-full-stage]')).toHaveClass(/video-ready/);
-  await expect(video).toHaveAttribute('src', /journey-full\.mp4$/);
-  expect(await video.evaluate((v:HTMLVideoElement) => [v.videoWidth,v.videoHeight])).toEqual([850,850]);
+  await expect(page.locator('[data-full-stage]')).toHaveClass(/alpha-ready/);
+  await expect(video).toHaveAttribute('src', /journey-alpha\.mp4$/);
+  await expect(stage).toHaveCSS('mix-blend-mode','normal');
+  const canvas=stage.locator('canvas');
+  await expect(canvas).toBeVisible();
+  await expect(canvas).toHaveAttribute('width','850');
+  await expect(canvas).toHaveAttribute('height','850');
   const fit=await stage.evaluate((el) => {
     const box=el.getBoundingClientRect();
     return {left: box.left, width: box.width, available: document.documentElement.clientWidth, overflow: document.documentElement.scrollWidth>document.documentElement.clientWidth};

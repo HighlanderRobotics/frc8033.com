@@ -5,7 +5,7 @@ type Subsystem = { title: string; position?: 'left' | 'right' | 'center'; image?
 export type Robot = {
   name: string; year: number; game: string; route: string; summary: string; image: string; hidden?: boolean;
   showcase?: {
-    hero?: string; heroAlt?: string; seasonNote?: string; animation?: string;
+    hero?: string; heroAlt?: string; seasonNote?: string; animation?: string; animationAlpha?: string;
     layout?: "full-bleed";
     sceneMotion?: "crossfade";
     subsystems?: Subsystem[]; metrics?: { value: string; label: string; prefix?: string }[];

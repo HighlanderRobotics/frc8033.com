@@ -26,7 +26,9 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
           </ul>}
       </section>
       {showcase.animation && <div class="motion" aria-hidden="true">
-        <video muted playsinline preload="none" poster={hero} data-video-src={withBase(showcase.animation)}></video>
+        <video muted playsinline preload="none" poster={hero} data-video-src={withBase(showcase.animation)}
+          data-alpha-src={showcase.animationAlpha ? withBase(showcase.animationAlpha) : undefined}></video>
+        {showcase.animationAlpha && <canvas class="alpha-frame"></canvas>}
       </div>}
       {staged && <div class="scene-stage" aria-hidden="true">
         {showcase.subsystems!.map(part => <img alt="" data-scene-src={withBase(part.image!)} />)}
@@ -58,6 +60,8 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
 </div>
 
 <script>
+  import { createAlphaStage } from '../scripts/robot-alpha-stage';
+
   function initRobotJourney(journey: HTMLElement) {
     const video = journey.querySelector<HTMLVideoElement>('video[data-video-src]');
     const fullStage = journey.hasAttribute('data-full-stage');
@@ -67,7 +71,23 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
     const chapters = journey.querySelector<HTMLElement>('.chapters')!;
     const stage = video.parentElement!;
     const track = fullStage ? chapters : journey.querySelector<HTMLElement>('.chapter-content')!;
-    const source = video.dataset.videoSrc;
+    const fallbackSource = video.dataset.videoSrc;
+    const canvas = stage.querySelector('canvas');
+    const alpha = canvas ? createAlphaStage(canvas) : undefined;
+    let source = alpha && video.dataset.alphaSrc || fallbackSource;
+    const paint = () => {
+      if (motion.matches && alpha && source !== fallbackSource && video.readyState >= 2 && alpha.paint(video)) {
+        journey.classList.add('alpha-ready');
+      }
+    };
+    const fallback = () => {
+      journey.classList.remove('alpha-ready','video-ready');
+      if (source !== fallbackSource) {
+        source = fallbackSource;
+        if (motion.matches) video.src = source;
+      }
+    };
+    canvas?.addEventListener('webglcontextlost', fallback);
     let frame = 0;
     const draw = () => {
       frame = 0;
@@ -89,7 +109,7 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
     observer.observe(stage);
     motion.addEventListener('change', () => {
       if (!motion.matches) {
-        journey.classList.remove('video-ready');
+        journey.classList.remove('alpha-ready','video-ready');
         video.removeAttribute('src');
         video.load();
       }
@@ -98,11 +118,17 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
     });
     video.addEventListener('loadeddata', () => {
       if (motion.matches) {
+        paint();
+        if (source !== fallbackSource && !journey.classList.contains('alpha-ready')) {
+          fallback();
+          return;
+        }
         journey.classList.add('video-ready');
         schedule();
       }
     });
-    video.addEventListener('error', () => journey.classList.remove('video-ready'));
+    video.addEventListener('error', fallback);
+    video.addEventListener('seeked', paint);
     video.addEventListener('loadedmetadata', schedule);
     addEventListener('scroll', schedule, {passive:true});
     addEventListener('resize', schedule);
@@ -201,7 +227,10 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
   .summary { font-size:clamp(1.06rem,2vw,1.34rem); }
   .source-links { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem 1.25rem; padding:0; margin:1rem 0 0; list-style:none; }
   .source-links a { color:var(--robot-purple); text-decoration:underline; text-underline-offset:.2em; }
-  .motion,.scene-stage { display:none; }
+  .motion,.scene-stage,.alpha-frame { display:none; }
+  .alpha-ready .motion { mix-blend-mode:normal; }
+  .alpha-ready .motion video { position:absolute; width:1px; height:1px; visibility:hidden; }
+  .alpha-ready .alpha-frame { display:block; width:100%; height:100%; min-width:0; min-height:0; object-fit:contain; }
   .story-hero .hero { padding-block:clamp(2rem,6vw,5.5rem) clamp(2.5rem,7vw,6rem); }
   .story-hero .hero h1 {
     font:400 clamp(2.55rem,17vw,17rem)/.9 'Russo One', Impact, sans-serif;
@@ -308,6 +337,7 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
       mix-blend-mode:multiply; z-index:1; visibility:hidden;
     }
     .full-stage .video-ready .motion { visibility:visible; }
+    .full-stage .alpha-ready .motion { mix-blend-mode:normal; }
     .full-stage .motion video { width:100%; height:100%; min-width:0; min-height:0; max-height:100%; object-fit:contain; }
     .full-stage .video-ready .subsystem {
       display:flex; align-items:center; min-height:100svh; max-width:none;
