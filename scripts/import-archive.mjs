@@ -51,7 +51,7 @@ for (const page of manifest.pages) {
   const filename = route === page.route ? page.filename.replace('.html', '.json')
     : route.slice(1).replaceAll('/', '__') + '.json';
   let body = $('body').html();
-  if (route === '/robots/2024') body = body.replace('Banshee lead us', 'Banshee led us');
+  if (route === '/robots/2024') body = body.replace(/Banshee lead us to a finalist at SFR[^.]*\./, 'With Banshee, we reached the finals at the San Francisco Regional and the Milstein Division finals at the World Championship in Houston.');
   await writeFile(`src/content/pages/${filename}`, JSON.stringify({ route, title: page.title, description: page.description, bodyClass: page.bodyClass, body }, null, 2));
 }
 console.log(`Imported ${manifest.pages.length} pages from the preserved archive.`);

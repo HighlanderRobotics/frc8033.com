@@ -37,7 +37,7 @@ test('legacy bookmark retains its query and fragment', async ({ page, baseURL })
   expect(new URL(page.url()).hash).toBe('#main');
 });
 
-test('robot catalog links each season year and Banshee uses the correct past tense', async ({ page, baseURL }) => {
+test('robot catalog links each season year and Banshee keeps the revised competition summary', async ({ page, baseURL }) => {
   await page.goto('./robots/overview/');
   for (const { year, name, route } of robots) {
     const card = page.getByRole('link', { name, exact: true });
@@ -48,6 +48,6 @@ test('robot catalog links each season year and Banshee uses the correct past ten
   }
   await page.getByRole('link', { name: 'Banshee', exact: true }).locator('img').click();
   await expect(page).toHaveURL(new URL('robots/2024/', baseURL!).href);
-  await expect(page.locator('main')).toContainText('Banshee led us');
+  await expect(page.locator('main')).toContainText('Milstein Division finals');
   await expect(page.locator('main')).not.toContainText('Banshee lead us');
 });
