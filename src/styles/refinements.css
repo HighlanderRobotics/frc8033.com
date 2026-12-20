@@ -441,3 +441,24 @@ main[data-page="/sponsors"] .sponsors.largest > .sponsor-logo { flex:0 0 auto;mi
   .contact-form-heading,.contact-form-alternative { padding:24px 20px; }
   .contact-form { padding:20px; }
 }
+
+/* One horizontally scrollable row of compact cards per competition season. */
+.competition-seasons { display:grid;gap:28px;max-width:1168px;margin:0 auto;padding:32px 24px 64px; }
+.competition-season { min-width:0; }
+.competition-year { margin:0 0 10px;color:var(--brand-dark);font-size:25px; }
+.competition-season[data-season="2026"] { padding:15px 16px 8px;background:var(--brand);border-radius:14px; }
+.competition-season[data-season="2026"] .competition-year { color:white; }
+.competition-season[data-season="2026"] .competition-card { background:white; }
+.competition-season[data-season="2026"] .competition-track:focus-visible { outline-color:white;outline-offset:2px; }
+.competition-track { display:flex;align-items:stretch;gap:12px;overflow-x:auto;list-style:none;margin:0;padding:0 0 10px;scroll-snap-type:x proximity; }
+.competition-track:focus-visible { outline:2px solid var(--brand);outline-offset:3px;border-radius:8px; }
+.competition-card { display:flex;flex:0 0 198px;flex-direction:column;gap:6px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#faf8fc;scroll-snap-align:start; }
+.competition-card-top { display:flex;align-items:center;gap:8px;min-height:36px; }
+.competition-card-top > img { display:block;width:44px;height:36px;flex:none;object-fit:cover;border-radius:5px; }
+.competition-kind { color:var(--brand);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase; }
+.competition-card h3 { font-size:15px;line-height:1.35;color:var(--ink);margin:0;overflow-wrap:anywhere; }
+.competition-card :is(time,.competition-date) { margin-top:auto;color:#62546e;font-size:13px; }
+@media(max-width:680px) {
+  .competition-seasons { padding:24px 20px 40px;gap:22px; }
+  .competition-card { flex-basis:164px; }
+}

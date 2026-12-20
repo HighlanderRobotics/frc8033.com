@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 import { withBase, pageUrl, srcset } from './urls';
 import { linkTitle } from './page-titles';
+import { organizeCompetitionSeasons } from './competition-seasons';
 import robots from '../data/robots.json';
 
 function prefixMarkup($: ReturnType<typeof load>) {
@@ -24,6 +25,7 @@ function prefixMarkup($: ReturnType<typeof load>) {
 /** Normalize imported presentation markup without changing the archived evidence or CMS source. */
 export function presentContent(html: string, route: string) {
   const $ = load(html, null, false);
+  if (route === '/competitions-and-awards') organizeCompetitionSeasons($);
   $('h1,h2,h3,h4').each((_, el) => {
     $(el).html(($(el).html() || '').replace(/-\s*<br\s*\/?\s*>\s*/gi, ''));
     $(el).find('br').replaceWith(' ');

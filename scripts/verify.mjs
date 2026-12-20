@@ -54,6 +54,20 @@ for (const page of pages) {
     if ($('.robot-summary').length !== robotRoutes.length) errors.push('Robot overview does not include every robot');
     for (const robot of robotRoutes) if (!$(`a.robot-summary[href="${withBase(robot.route+'/')}"]`).length) errors.push('Robot overview missing '+robot.route);
   }
+  if (page.route === '/competitions-and-awards') {
+    const original = load(page.body);
+    if ($('.competition-season .competition-card').length !== original('section.award-block > .row').filter((_, el) => original(el).children().length || original(el).text().trim()).length) {
+      errors.push('The competition archive must keep every listed event and award');
+    }
+    const seen = new Set();
+    $('.competition-season').each((_, el) => {
+      const year = $(el).attr('data-season');
+      if (!year || seen.has(year)) errors.push('Competition archive must use one row per year');
+      seen.add(year);
+    });
+    if (!seen.size || $('.competition-season time').toArray().some(el =>
+      !/^[A-Z][a-z]+ 20\d{2}$/.test($(el).text()))) errors.push('Competition dates must spell out the month');
+  }
   if (page.route === '/outreach/overview') {
     const outreachPages = pages.filter(p => p.route.startsWith('/outreach/') && p.route !== page.route);
     if ($('a.outreach-card').length !== outreachPages.length) errors.push('Outreach overview missing a season');
@@ -61,7 +75,7 @@ for (const page of pages) {
   }
   if (page.route === '/' && ($('main .paddo-feature, main .section-6, main .section-7 a').length ||
       $('.section-7 .heading-4').text() !== 'Applications have closed' ||
-      $('.section-7 .text-block-3').text() !== 'Applications for the 2027–28 season will open in May.')) {
+      $('.section-7 .text-block-3').text() !== 'Applications for the 2027–28 season will open in May 2027.')) {
     errors.push('Homepage must omit the Paddo feature and show that applications have closed');
   }
   if ($('main').attr('data-page') !== page.route) errors.push(`${page.route}: deployment base leaked into styling route`);

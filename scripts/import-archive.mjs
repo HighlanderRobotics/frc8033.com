@@ -37,7 +37,7 @@ for (const page of manifest.pages) {
   if (page.route === '/') {
     $('.section-6').remove();
     $('.section-7 .heading-4').text('Applications have closed');
-    $('.section-7 .text-block-3').text('Applications for the 2027–28 season will open in May.');
+    $('.section-7 .text-block-3').text('Applications for the 2027–28 season will open in May 2027.');
     $('.section-7 a').filter((_, el) => $(el).text().trim() === 'Register').remove();
   }
   // Missing decorative Webflow placeholders are not meaningful content.
