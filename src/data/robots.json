@@ -176,7 +176,7 @@
           ]
         }
       ],
-      "hero": "/assets/robots/2024/banshee.webp",
+      "hero": "/assets/robots/2024/banshee-lighting.webp",
       "heroAlt": "Banshee, the 2024 Highlander Robotics robot, in the team’s public CAD render",
       "sources": [
         {
@@ -203,7 +203,7 @@
           "label": "Milstein Division, Worlds"
         }
       ],
-      "animation": "/assets/robots/2024/banshee-scroll-studio.mp4"
+      "animation": "/assets/robots/2024/banshee-scroll-lighting.mp4"
     }
   },
   {
