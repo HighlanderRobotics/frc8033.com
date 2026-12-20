@@ -95,6 +95,7 @@ main[data-page="/meet-the-team"] .heading-54 { margin:0 0 20px;font-size:30px;li
 .student-executives > .eyebrow { text-align:center;margin:0 0 24px; }
 .student-executive-cards { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0; }
 .student-executive-cards > li { padding:24px;background:var(--brand-soft);border:1px solid var(--line);border-radius:12px; }
+.student-executive-cards img { display:block;width:100%;height:auto;border-radius:8px;margin:0 0 16px; }
 .student-executive-cards h2 { font-size:clamp(21px,2.3vw,28px);line-height:1.2;margin:0 0 8px;color:var(--ink); }
 .student-executive-cards p { margin:0;color:#51435e; }
 .student-executives-source { margin:24px 0 0; }
