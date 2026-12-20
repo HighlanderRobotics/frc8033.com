@@ -1,6 +1,6 @@
 /* Presentation fixes for the preserved Webflow content. Raw snapshots stay unchanged. */
-:root { --brand:#4c2178; --brand-dark:#321052; --brand-soft:#f5f0fa; --ink:#241a2d; --line:#e5deeb; --pagefind-ui-primary:#4c2178; }
-html { scroll-padding-top:110px;scroll-behavior:auto; }
+:root { --brand:#4c2178; --brand-dark:#321052; --brand-soft:#f5f0fa; --ink:#241a2d; --line:#e5deeb; --pagefind-ui-primary:#4c2178; --site-header-height:76px; }
+html { scroll-padding-top:calc(var(--site-header-height) + 20px);scroll-behavior:auto; }
 html body { margin:0!important;padding:0!important;color:var(--ink);font:400 16px/1.6 Heebo,Arial,sans-serif; }
 *,*::before,*::after { box-sizing:border-box; }
 main { min-width:0; }
@@ -12,10 +12,10 @@ a,button,input,textarea,summary { -webkit-tap-highlight-color:transparent; }
 a { text-underline-offset:3px; }
 button,summary,input[type=submit] { touch-action:manipulation; }
 .site-header { position:sticky;top:0;z-index:1000;background:white;border-bottom:1px solid var(--line);box-shadow:0 2px 12px #32105208; }
-.header-inner { max-width:1200px;min-height:88px;padding:12px 28px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:28px; }
+.header-inner { max-width:1168px;min-height:var(--site-header-height);padding:10px 24px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px; }
 .site-logo { display:flex;flex-shrink:0;align-items:center; }
 .site-logo img { width:170px;height:56px;object-fit:contain; }
-.site-navigation { display:flex;align-items:center;gap:20px; }
+.site-navigation { display:flex;align-items:center;gap:16px; }
 .nav-groups,.nav-dropdown-panel { list-style:none;padding:0;margin:0; }
 .nav-groups { display:flex;gap:4px;align-items:center; }
 .nav-dropdown { position:relative; }
@@ -198,17 +198,18 @@ main[data-page="/contact"] [role=note] { margin:0;padding:16px 18px;border-left:
 .footer-copyright-center { color:#e5daef;font-size:14px;line-height:1.5;padding:0;margin:0;text-align:center; }
 @media(max-width:1050px) {
   .header-inner { gap:16px;padding-inline:24px; }
-  .site-navigation { gap:8px; }
+  .site-navigation { gap:12px; }
   .nav-summary,.nav-action { padding-inline:9px; }
   .site-logo img { width:150px; }
 }
 @media(max-width:900px) {
-  .header-inner { min-height:80px;flex-wrap:wrap;gap:0;padding:12px 20px; }
-  .site-logo img { width:160px;height:52px; }
+  :root { --site-header-height:68px; }
+  .header-inner { flex-wrap:wrap;gap:0;padding:10px 20px; }
+  .site-logo img { width:156px;height:48px; }
   .site-header[data-enhanced] .nav-toggle { display:flex;gap:8px;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--brand);font:600 15px/1.4 Heebo,Arial,sans-serif;cursor:pointer; }
   .site-header[data-enhanced] .site-navigation { display:none; }
   .site-header[data-nav-open] .site-navigation { display:flex; }
-  .site-navigation { width:100%;flex-direction:column;align-items:stretch;padding:16px 0 8px;max-height:calc(100dvh - 80px);overflow:auto; }
+  .site-navigation { width:100%;flex-direction:column;align-items:stretch;padding:12px 0 8px;max-height:calc(100dvh - var(--site-header-height) - 10px);overflow:auto; }
   .nav-groups { display:block; }
   .nav-summary { width:100%;min-height:48px;justify-content:space-between;padding:12px; }
   .nav-dropdown-panel { position:static;min-width:0;width:100%;max-width:100%;max-height:none;margin:4px 0 12px;padding:4px 8px;border-radius:8px;background:#faf8fc;box-shadow:none; }
@@ -286,7 +287,6 @@ main .w-richtext h3:first-child { margin-top:0; }
 main .w-richtext li + li { margin-top:7px; }
 main .w-embed-youtubevideo { position:relative;width:100%;height:auto;aspect-ratio:16/9;padding:0!important;overflow:hidden;border-radius:12px;background:#21112e; }
 main .w-embed-youtubevideo iframe { display:block;position:absolute;inset:0;width:100%;height:100%;border:0; }
-.site-logo { padding:4px 0;margin:0;min-height:60px; }
 .site-logo img { display:block;object-position:left center; }
 .footer-brand { padding:8px 0; }
 .footer-brand img { display:block;max-width:100%;height:auto;object-fit:contain; }
