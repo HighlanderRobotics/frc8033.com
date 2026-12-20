@@ -325,7 +325,7 @@
       "hero": "/assets/robots/2022/hero.webp",
       "endingImage": "/assets/3a7525ad4e0caf5b-6547f79d968b40757b748a64_ending-background.jpeg",
       "videoUrl": "https://www.youtube.com/watch?v=6aCMSIiznuQ",
-      "animation": "/assets/robots/2022/journey.mp4",
+      "animation": "/assets/robots/2022/journey-full.mp4",
       "metrics": [
         {
           "value": "90%",
@@ -379,7 +379,8 @@
             }
           ]
         }
-      ]
+      ],
+      "layout": "full-bleed"
     }
   },
   {

@@ -5,25 +5,26 @@ const { robot } = Astro.props as { robot: Robot };
 const { showcase = {} } = robot;
 const hero = withBase(showcase.hero || robot.image);
 const storyHero = showcase.sceneMotion === 'crossfade';
+const fullStage = showcase.layout === 'full-bleed';
 const staged = storyHero &&
   !!showcase.subsystems?.length && showcase.subsystems.every(part => !!part.image);
 const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
 ---
-<div class:list={['robot-showcase', {'story-hero': storyHero}]}>
+<div class:list={['robot-showcase', {'story-hero': storyHero, 'full-stage': fullStage}]}>
   <nav class="page-breadcrumb" aria-label="Breadcrumb"><a href={pageUrl('/robots/overview')}>← All Robots</a></nav>
-  <div class:list={['journey', { 'has-animation': showcase.animation }]} data-robot-journey={showcase.animation ? '' : undefined} data-robot-scenes={staged ? '' : undefined}>
-    <section class="hero" aria-labelledby="robot-name">
-      <p class="eyebrow">{robot.year} · {robot.game}</p>
-      <h1 id="robot-name">{robot.name}</h1>
-      <img class="portrait" src={hero} alt={showcase.heroAlt || `${robot.name}, Highlander Robotics’ ${robot.year} robot`} fetchpriority="high" />
-      <h2>{robot.year} {robot.game} Robot</h2>
-      <p class="summary">{robot.summary}</p>
-      {showcase.seasonNote && <p class="season-note">{showcase.seasonNote}</p>}
-      {!!showcase.sources?.length && <ul class="source-links" aria-label="Robot sources">
-        {showcase.sources.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}
-      </ul>}
-    </section>
+  <div class:list={['journey', { 'has-animation': showcase.animation }]} data-robot-journey={showcase.animation ? '' : undefined} data-full-stage={fullStage ? '' : undefined} data-robot-scenes={staged ? '' : undefined}>
     <div class="chapters">
+      <section class="hero" aria-labelledby="robot-name">
+          <p class="eyebrow">{robot.year} · {robot.game}</p>
+          <h1 id="robot-name">{robot.name}</h1>
+          <img class="portrait" src={hero} alt={showcase.heroAlt || `${robot.name}, Highlander Robotics’ ${robot.year} robot`} fetchpriority="high" />
+          <h2>{robot.year} {robot.game} Robot</h2>
+          <p class="summary">{robot.summary}</p>
+          {showcase.seasonNote && <p class="season-note">{showcase.seasonNote}</p>}
+          {!!showcase.sources?.length && <ul class="source-links" aria-label="Robot sources">
+            {showcase.sources.map(({ label, url }) => <li><a href={url}>{label}</a></li>)}
+          </ul>}
+      </section>
       {showcase.animation && <div class="motion" aria-hidden="true">
         <video muted playsinline preload="none" poster={hero} data-video-src={withBase(showcase.animation)}></video>
       </div>}
@@ -59,16 +60,19 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
 <script>
   function initRobotJourney(journey: HTMLElement) {
     const video = journey.querySelector<HTMLVideoElement>('video[data-video-src]');
-    const desktop = matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
+    const fullStage = journey.hasAttribute('data-full-stage');
+    const motion = matchMedia(fullStage ? '(prefers-reduced-motion: no-preference)' :
+      '(min-width: 900px) and (prefers-reduced-motion: no-preference)');
     if (!video || !video.dataset.videoSrc) return;
     const chapters = journey.querySelector<HTMLElement>('.chapters')!;
     const stage = video.parentElement!;
+    const track = fullStage ? chapters : journey.querySelector<HTMLElement>('.chapter-content')!;
     const source = video.dataset.videoSrc;
     let frame = 0;
     const draw = () => {
       frame = 0;
-      if (!desktop.matches || !Number.isFinite(video.duration) || !video.duration) return;
-      const bounds = chapters.getBoundingClientRect();
+      if (!motion.matches || !Number.isFinite(video.duration) || !video.duration) return;
+      const bounds = track.getBoundingClientRect();
       const inset = parseFloat(getComputedStyle(stage).top) || 0;
       // The final frame is reached exactly when the stage runs out of sticky travel.
       const progress = Math.max(0, Math.min(1, (inset - bounds.top) / Math.max(1, bounds.height - stage.offsetHeight)));
@@ -77,14 +81,14 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && desktop.matches && !video.hasAttribute('src')) {
+      if (entry.isIntersecting && motion.matches && !video.hasAttribute('src')) {
         video.preload = 'auto';
         video.src = source;
       }
     }, {rootMargin: '400px'});
     observer.observe(stage);
-    desktop.addEventListener('change', () => {
-      if (!desktop.matches) {
+    motion.addEventListener('change', () => {
+      if (!motion.matches) {
         journey.classList.remove('video-ready');
         video.removeAttribute('src');
         video.load();
@@ -93,7 +97,7 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
       observer.observe(stage);
     });
     video.addEventListener('loadeddata', () => {
-      if (desktop.matches) {
+      if (motion.matches) {
         journey.classList.add('video-ready');
         schedule();
       }
@@ -241,10 +245,11 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
       display:grid; grid-template-columns:minmax(0,1fr);
       position:relative; isolation:isolate; overflow:clip;
     }
-    :is(.has-animation,.scenes-ready) .chapter-content { grid-area:1/1; position:relative; z-index:2; }
+    :is(.has-animation,.scenes-ready) .hero { grid-area:1/1; }
+    :is(.has-animation,.scenes-ready) .chapter-content { grid-area:2/1; position:relative; z-index:2; }
     :is(.has-animation .motion,.scenes-ready .scene-stage) {
       display:grid; place-items:center; pointer-events:none; position:sticky;
-      grid-area:1/1; align-self:start;
+      grid-area:2/1; align-self:start;
       top:15vh; height:70vh;
     }
     .scenes-ready .scene-stage { z-index:0; }
@@ -273,5 +278,58 @@ const emphasized = (text: string) => text.split(/\*([^*]+)\*/g);
     .has-animation .description { max-width:min(35vw,32rem); padding:1.25rem; border-radius:.5rem; background:white; box-shadow:0 0 2rem #29104513; }
     .has-animation .subsystem.right .description { justify-self:end; }
     .has-animation .subsystem.center .description { justify-self:center; align-self:start; max-width:48rem; }
+  }
+
+  .full-stage .hero h1 {
+    font:400 clamp(3rem,26vw,27rem)/.9 'Russo One', Impact, sans-serif;
+    letter-spacing:-.025em; white-space:nowrap;
+  }
+  .full-stage .portrait { width:min(100%,100svh); }
+
+  @media (prefers-reduced-motion:no-preference) {
+    .full-stage .chapters {
+      display:grid; grid-template-columns:minmax(0,1fr);
+      position:relative; isolation:isolate; overflow:clip;
+    }
+    .full-stage .hero {
+      grid-area:1/1; min-height:calc(100svh - var(--site-header-height) - 4.5rem); align-content:center;
+      padding:1.25rem;
+    }
+    .full-stage .video-ready .hero > :not(h1) {
+      position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+    }
+    .full-stage .chapter-content { grid-area:2/1; position:relative; z-index:2; }
+    .full-stage .motion {
+      display:grid; place-items:center; pointer-events:none;
+      grid-row:1 / span 2; grid-column:1; align-self:start;
+      grid-template: minmax(0,1fr) / minmax(0,1fr);
+      position:sticky; top:var(--site-header-height); width:100%;
+      height:calc(100svh - var(--site-header-height) - 4.5rem);
+      mix-blend-mode:multiply; z-index:1; visibility:hidden;
+    }
+    .full-stage .video-ready .motion { visibility:visible; }
+    .full-stage .motion video { width:100%; height:100%; min-width:0; min-height:0; max-height:100%; object-fit:contain; }
+    .full-stage .video-ready .subsystem {
+      display:flex; align-items:center; min-height:100svh; max-width:none;
+      border:0; padding-inline:clamp(1.5rem,4vw,5rem);
+    }
+    .full-stage .video-ready .subsystem.right { justify-content:flex-end; }
+    .full-stage .video-ready .subsystem.center { justify-content:center; align-items:flex-start; }
+    .full-stage .video-ready .description {
+      padding:0; box-shadow:none; border-radius:0;
+      max-width:min(31vw,25rem); background:transparent;
+    }
+    .full-stage .video-ready .description h2 { color:#171124; }
+    .full-stage .video-ready .subsystem.center .description { max-width:50rem; }
+  }
+
+  @media (max-width:899px) and (prefers-reduced-motion:no-preference) {
+    .full-stage .hero h1 { font-size:clamp(2rem,22vw,13rem); }
+    .full-stage .motion { top:calc(100svh - min(100vw,55svh)); height:min(100vw,55svh); }
+    .full-stage .hero { min-height:calc(100svh - var(--site-header-height)); }
+    .full-stage .video-ready .hero { align-content:start; padding-top:20svh; }
+    .full-stage .video-ready .subsystem { align-items:flex-start; padding-top:3rem; }
+    .full-stage .video-ready .description { max-width:100%; }
+    .full-stage .video-ready .subsystem.center .description { max-width:100%; }
   }
 </style>

@@ -22,8 +22,9 @@ closing photo, and a public reveal or match-video URL. For a Selkie-style scroll
 sequence, also provide an ordered square render sequence: first frame is the hero;
 subsystems should have recognizable poses at evenly spaced points. Export it as a
 silent, fast-start MP4 with frequent keyframes and keep the hero still as its poster.
-The site scrubs the video on desktop; it stays static on phones and when Reduce
-Motion is enabled. The story and photos do not depend on the video loading.
+The standard layout scrubs on desktop only. The full-bleed layout also scrubs
+on phones. Both stay static with Reduce Motion, and the story and photos do not
+depend on the video loading.
 
 The catalog's `showcase` object controls the template:
 - `hero`, `heroAlt`, `seasonNote`: optional opening content.
@@ -32,6 +33,7 @@ The catalog's `showcase` object controls the template:
   `{ "items": ["...", "..."] }`. Use asterisks around short phrases to emphasize
   them. Omit empty optional fields instead of adding placeholders.
 - `metrics`: optional objects with `value`, `label`, and optional `prefix`.
+- `layout: "full-bleed"`: Selkie’s original viewport-wide stage and oversized title, including a bottom-pinned stage on narrow screens. It still respects Reduce Motion.
 - `sceneMotion: "crossfade"`: optional Selkie-style pinned desktop stage that fades between subsystem renders on scroll when no frame sequence exists. Each subsystem needs an image. Mobile, reduced-motion, and no-JS visitors see in-flow illustrations.
 - `sources`: optional links to the public CAD and original release post.
 - `endingImage`, `videoUrl`, `videoLabel`, `animation`: optional closing or motion assets.

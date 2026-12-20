@@ -136,3 +136,41 @@ test('the pinned robot releases before the stats and closing photo', async ({pag
   await page.locator('.finale').scrollIntoViewIfNeeded();
   expect(await stage.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
 });
+
+test('Selkie fills the viewport and scrubs the original sequence without covering its ending', async ({page,isMobile}) => {
+  await page.setViewportSize(isMobile ? {width:390,height:844} : {width:1440,height:900});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('./robots/2022/');
+  const video=page.locator('video[data-video-src]');
+  const stage=page.locator('.motion');
+  await expect(page.locator('[data-full-stage]')).toHaveClass(/video-ready/);
+  await expect(video).toHaveAttribute('src', /journey-full\.mp4$/);
+  expect(await video.evaluate((v:HTMLVideoElement) => [v.videoWidth,v.videoHeight])).toEqual([850,850]);
+  const fit=await stage.evaluate((el) => {
+    const box=el.getBoundingClientRect();
+    return {left: box.left, width: box.width, available: document.documentElement.clientWidth, overflow: document.documentElement.scrollWidth>document.documentElement.clientWidth};
+  });
+  expect(Math.abs(fit.left)).toBeLessThan(2);
+  expect(Math.abs(fit.width-fit.available)).toBeLessThan(2);
+  expect(fit.overflow).toBe(false);
+  const framing=await video.evaluate(v=>{
+    const bounds=v.getBoundingClientRect();
+    const stage=v.parentElement!.getBoundingClientRect();
+    const title=document.querySelector('.full-stage h1')!;
+    const range=document.createRange();
+    range.selectNodeContents(title);
+    return {inside:bounds.top>=stage.top-1&&bounds.bottom<=stage.bottom+1, lines:range.getClientRects().length};
+  });
+  expect(framing).toEqual({inside:true,lines:1});
+  await page.getByRole('heading',{name:'Intake',exact:true}).scrollIntoViewIfNeeded();
+  await expect.poll(() => video.evaluate((v:HTMLVideoElement) => !v.seeking && v.currentTime>2)).toBe(true);
+  const inset=await stage.evaluate(el => el.getBoundingClientRect().top);
+  expect(inset).toBeGreaterThanOrEqual(0);
+  if (isMobile) expect(inset).toBeGreaterThan(300);
+  else {
+    const headerBottom=await page.locator('.site-header').evaluate(el=>el.getBoundingClientRect().bottom);
+    expect(Math.abs(inset-headerBottom)).toBeLessThan(3);
+  }
+  await page.getByRole('link',{name:'Watch it in action'}).scrollIntoViewIfNeeded();
+  expect(await stage.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
+});
