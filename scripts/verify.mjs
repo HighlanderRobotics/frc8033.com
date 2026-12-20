@@ -10,6 +10,7 @@ const m = JSON.parse(await readFile('archive/2026-11-05/manifest.json','utf8'));
 const errors = []; let links = 0; let media = 0;
 const pages = await Promise.all((await readdir('src/content/pages')).filter(f => f.endsWith('.json')).map(async f => JSON.parse(await readFile('src/content/pages/'+f, 'utf8'))));
 const robotData = JSON.parse(await readFile('src/data/robots.json','utf8'));
+const tbaEvents = JSON.parse(await readFile('src/data/competition-tba.json', 'utf8'));
 const hidden = hiddenRobotRoutes(robotData);
 const visibleRobots = robotData.filter(robot => !hidden.has(robot.route));
 const aliases = robotAliases(robotData);
@@ -63,6 +64,10 @@ for (const page of visiblePages) {
     if ($('.competition-season .competition-card, .competition-season .competition-awards > li').length !== original('section.award-block > .row').filter((_, el) => original(el).children().length || original(el).text().trim()).length) {
       errors.push('The competition archive must keep every listed event and award');
     }
+    const expectedLinks = Object.values(tbaEvents).flatMap(Object.values)
+      .map(code => 'https://www.thebluealliance.com/event/' + code).sort();
+    const renderedLinks = $('.competition-card a.competition-tba').map((_,el) => $(el).attr('href')).get().sort();
+    if (JSON.stringify(expectedLinks) !== JSON.stringify(renderedLinks)) errors.push('Competition archive links do not match the verified TBA events');
     const seen = new Set();
     $('.competition-season').each((_, el) => {
       const year = $(el).attr('data-season');

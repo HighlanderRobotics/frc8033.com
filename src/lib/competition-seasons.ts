@@ -1,4 +1,8 @@
 import type { CheerioAPI } from 'cheerio';
+import competitionTba from '../data/competition-tba.json';
+
+// Event keys are verified against Team 8033’s season histories on The Blue Alliance.
+const tbaBySeason: Record<string, Record<string, string>> = competitionTba;
 
 type Entry = { title: string; date: string; image?: string };
 type Season = { awards: Entry[]; competitions: Entry[] };
@@ -74,7 +78,17 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
       const card = $('<li class="competition-card"></li>');
       const photo = event.image ?? event.awards.find(entry => entry.image)?.image;
       if (photo) card.append($('<div class="competition-photo"></div>').append(photo));
-      const info = $('<div class="competition-entry"></div>').append($('<h3></h3>').text(event.title));
+      const heading = $('<h3></h3>');
+      const eventCode = tbaBySeason[String(year)]?.[eventKey(event.title)];
+      if (eventCode) {
+        heading.append($('<a class="competition-tba"></a>')
+          .attr('href', 'https://www.thebluealliance.com/event/' + eventCode)
+          .attr('aria-label', event.title + ' on The Blue Alliance')
+          .text(event.title));
+      } else {
+        heading.text(event.title);
+      }
+      const info = $('<div class="competition-entry"></div>').append(heading);
       if (event.date) info.append(displayDate($, event.date));
       if (event.awards.length) {
         const awards = $('<ul class="competition-awards" aria-label="Awards"></ul>');
@@ -91,6 +105,9 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
     catalog.append(row.append($('<div class="competition-season-inner"></div>').append(heading, list)));
   }
 
-  $.root().children().not('.outreach-title').remove();
-  $.root().append(catalog);
+  const title = $.root().children('.outreach-title').find('h1').first().text().trim();
+  $.root().children().remove();
+  const intro = $('<section class="collection-heading competitions-heading"></section>')
+    .append($('<h1></h1>').text(title || 'Competitions and Awards'));
+  $.root().append(intro, catalog);
 }
