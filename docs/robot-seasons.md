@@ -53,4 +53,4 @@ its previous viewer preserved.
 
 Banshee’s hero and subsystem images are resized copies of the renders in [8033’s public 2024 CAD release](https://www.chiefdelphi.com/t/8033-public-cad-release-2024/469484). The showcase links to the public assembly, rather than embedding a copy of a private workspace or raw CAD.
 
-Banshee’s scroll sequence was rendered from the public `8033-000-2024C` assembly using a download-only coarse GLB export. The camera moves around the robot and briefly separates the named subassemblies for an illustrative exploded view; it does not simulate real mechanism travel. Only the web video is checked in. The public stills remain the fallback.
+Banshee’s scroll sequence was rendered from the public `8033-000-2024C` assembly using a download-only coarse GLB export. The camera moves around the robot and briefly separates the named subassemblies for an illustrative exploded view; it does not simulate real mechanism travel. The desktop sequence uses 144 native 1200 × 1200 frames in a seek-friendly MP4; only this web video is checked in. The public stills remain the fallback.
