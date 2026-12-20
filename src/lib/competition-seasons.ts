@@ -4,6 +4,32 @@ type Entry = { title: string; date: string; image?: string };
 type Season = { awards: Entry[]; competitions: Entry[] };
 const months = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+const seasonSuffix = /\s+(?:-\s+)?20\d{2}$/;
+function eventKey(title: string) {
+  const normalized = title.toLowerCase().replace(/\s*\([^()]+ division\)/g, '').trim()
+    .replace('san fransisco', 'san francisco');
+  if (['worlds', 'world championships', 'houston championship'].includes(normalized)) return 'world championship';
+  if (normalized === 'monterey regional') return 'monterey bay regional';
+  return normalized;
+}
+
+function awardResult(title: string) {
+  const label = title.replace(seasonSuffix, '');
+  const parts = /^(.*?)\s+-\s+(.+)$/.exec(label) ?? /^(.*? Award) for (.+)$/i.exec(label);
+  if (!parts) throw new Error('Award is missing its event: ' + title);
+  const [, result, event] = parts;
+  const division = /\s+(\([^()]+ Division\))$/i.exec(event)?.[1];
+  return { event, result: result.replace('Sustaninablity', 'Sustainability') + (division ? ' ' + division : '') };
+}
+
+function displayDate($: CheerioAPI, date: string) {
+  const numeric = /^(0?[1-9]|1[0-2])\/(20\d{2})$/.exec(date);
+  if (!numeric) return $('<span class="competition-date"></span>').text(date);
+  const [, month, year] = numeric;
+  return $('<time></time>').attr('datetime', year + '-' + month.padStart(2, '0'))
+    .text(months.format(new Date(Date.UTC(Number(year), Number(month) - 1, 1))));
+}
+
 /** Give the imported event list compact yearly groups without changing its source records. */
 export function organizeCompetitionSeasons($: CheerioAPI) {
   const groups = new Map<number, Season>();
@@ -22,7 +48,7 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
       ?? /\b(20\d{2})$/.exec(date)?.[1] ?? /\b(20\d{2})\b/.exec(title)?.[1]);
     if (!title || !Number.isInteger(year)) throw new Error('Competition or award is missing its title or season: ' + title);
     const image = record.find('img').first().clone().removeAttr('class width height style');
-    if (image.attr('srcset')) image.attr('sizes', '44px');
+    if (image.attr('srcset')) image.attr('sizes', '(max-width: 680px) 190px, 234px');
     const group = groups.get(year) ?? { awards: [], competitions: [] };
     group[category].push({ title, date, image: image.length ? image.toString() : undefined });
     groups.set(year, group);
@@ -33,23 +59,34 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
     const row = $('<section class="competition-season"></section>').attr('data-season', String(year));
     const heading = $('<h2 class="competition-year"></h2>').text(String(year)).attr('id', 'competition-' + year);
     const list = $('<ul class="competition-track" tabindex="0"></ul>').attr('aria-labelledby', 'competition-' + year);
-    for (const [label, entries] of [['Competition', group.competitions], ['Award', group.awards]] as const) {
-      for (const { title, date, image } of entries) {
-        const card = $('<li class="competition-card"></li>');
-        const top = $('<div class="competition-card-top"></div>');
-        if (image) top.append(image);
-        top.append($('<span class="competition-kind"></span>').text(label));
-        const shortTitle = title.replace(new RegExp(`^${year}\\s+|\\s+(?:-\\s+)?${year}$`, 'g'), '');
-        const heading = $('<h3></h3>').text(shortTitle || title);
-        const numeric = /^(0?[1-9]|1[0-2])\/(20\d{2})$/.exec(date);
-        card.append(top, heading);
-        if (numeric) {
-          const [, month, y] = numeric;
-          card.append($('<time></time>').attr('datetime', y + '-' + month.padStart(2, '0'))
-            .text(months.format(new Date(Date.UTC(Number(y), Number(month) - 1, 1)))));
-        } else if (date) card.append($('<span class="competition-date"></span>').text(date));
-        list.append(card);
+    const events = new Map(group.competitions.map(entry => {
+      const title = entry.title.replace(/^20\d{2}\s+/, '').replace('San Fransisco', 'San Francisco');
+      return [eventKey(title), { ...entry, title, awards: [] as Entry[] }] as const;
+    }));
+    if (events.size !== group.competitions.length) throw new Error('Duplicate competition name in ' + year);
+    for (const entry of group.awards) {
+      const award = awardResult(entry.title);
+      const competition = events.get(eventKey(award.event));
+      if (!competition) throw new Error(`No matching competition for the ${year} award: ${entry.title}`);
+      competition.awards.push({ ...entry, title: award.result });
+    }
+    for (const event of events.values()) {
+      const card = $('<li class="competition-card"></li>');
+      const photo = event.image ?? event.awards.find(entry => entry.image)?.image;
+      if (photo) card.append($('<div class="competition-photo"></div>').append(photo));
+      const info = $('<div class="competition-entry"></div>').append($('<h3></h3>').text(event.title));
+      if (event.date) info.append(displayDate($, event.date));
+      if (event.awards.length) {
+        const awards = $('<ul class="competition-awards" aria-label="Awards"></ul>');
+        for (const award of event.awards) {
+          const item = $('<li></li>').append($('<span></span>').text(award.title));
+          // The archive lists a few award dates differently from the event date. Preserve both.
+          if (award.date && award.date.replace(/^0/, '') !== event.date.replace(/^0/, '')) item.append(displayDate($, award.date));
+          awards.append(item);
+        }
+        info.append(awards);
       }
+      list.append(card.append(info));
     }
     catalog.append(row.append(heading, list));
   }

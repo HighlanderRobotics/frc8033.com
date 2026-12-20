@@ -56,7 +56,7 @@ for (const page of pages) {
   }
   if (page.route === '/competitions-and-awards') {
     const original = load(page.body);
-    if ($('.competition-season .competition-card').length !== original('section.award-block > .row').filter((_, el) => original(el).children().length || original(el).text().trim()).length) {
+    if ($('.competition-season .competition-card, .competition-season .competition-awards > li').length !== original('section.award-block > .row').filter((_, el) => original(el).children().length || original(el).text().trim()).length) {
       errors.push('The competition archive must keep every listed event and award');
     }
     const seen = new Set();
