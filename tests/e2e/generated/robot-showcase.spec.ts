@@ -38,10 +38,11 @@ test('Banshee uses the team’s public CAD release and local renders', async ({p
   }
 });
 
-test('Banshee pins the CAD render and crossfades to the next subsystem on desktop', async ({page, isMobile}) => {
+test('Banshee falls back to chapter renders if the desktop sequence fails', async ({page, isMobile}) => {
   test.skip(isMobile, 'Narrow screens keep the chapter illustrations inline.');
   await page.setViewportSize({width: 1440, height: 900});
   await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.route('**/banshee-scroll.mp4', route => route.abort());
   await page.goto('./robots/2024/');
   const chapters = page.locator('[data-robot-subsystem]');
   await chapters.first().scrollIntoViewIfNeeded();
@@ -77,4 +78,29 @@ test('Banshee does not request desktop stage layers at mobile width', async ({pa
   await page.getByRole('heading',{name:'Shooter',exact:true}).scrollIntoViewIfNeeded();
   await expect(page.locator('.scene-stage')).toBeHidden();
   await expect(page.locator('.scene-stage img[src]')).toHaveCount(0);
+  await expect(page.locator('video[data-video-src]')).not.toHaveAttribute('src', /.+/);
+});
+
+test('Banshee scrubs the rendered CAD sequence in both directions', async ({page, isMobile}) => {
+  test.skip(isMobile, 'The pinned animation is a desktop enhancement.');
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('./robots/2024/');
+  const video=page.locator('video[data-video-src]');
+  await page.locator('[data-robot-subsystem]').first().scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-robot-journey]')).toHaveClass(/video-ready/);
+  await expect(video).toHaveAttribute('src', /banshee-scroll\.mp4$/);
+  const chapters=page.locator('[data-robot-subsystem]');
+  const seekTo = async (chapter:number) => {
+    await chapters.nth(chapter).evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+  };
+  await seekTo(0);
+  await expect.poll(() => video.evaluate((v:HTMLVideoElement) => !v.seeking && v.currentTime < 2)).toBe(true);
+  await seekTo(3);
+  await expect.poll(() => video.evaluate((v:HTMLVideoElement) => !v.seeking && v.currentTime > v.duration * .7)).toBe(true);
+  await seekTo(0);
+  await expect.poll(() => video.evaluate((v:HTMLVideoElement) => !v.seeking && v.currentTime < 2)).toBe(true);
+  expect(await video.evaluate((v:HTMLVideoElement) => v.error)).toBeNull();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(video).not.toHaveAttribute('src', /.+/);
 });
