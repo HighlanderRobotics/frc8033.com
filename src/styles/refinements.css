@@ -12,7 +12,7 @@ a,button,input,textarea,summary { -webkit-tap-highlight-color:transparent; }
 a { text-underline-offset:3px; }
 button,summary,input[type=submit] { touch-action:manipulation; }
 .site-header { position:sticky;top:0;z-index:1000;background:white;border-bottom:1px solid var(--line);box-shadow:0 2px 12px #32105208; }
-.header-inner { max-width:1168px;min-height:var(--site-header-height);padding:10px 24px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px; }
+.header-inner { max-width:1360px;min-height:var(--site-header-height);padding:10px clamp(24px,3vw,42px);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px; }
 .site-logo { display:flex;flex-shrink:0;align-items:center; }
 .site-logo img { width:170px;height:56px;object-fit:contain; }
 .site-navigation { display:flex;align-items:center;gap:16px; }
