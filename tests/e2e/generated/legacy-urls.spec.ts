@@ -41,13 +41,13 @@ test('legacy bookmark retains its query and fragment', async ({ page, baseURL })
 test('robot catalog links each season year and Banshee keeps the revised competition summary', async ({ page, baseURL }) => {
   await page.goto('./robots/overview/');
   for (const { year, name, route } of robots) {
-    const card = page.getByRole('link', { name, exact: true });
+    const card = page.getByRole('link').filter({ has: page.getByRole('heading', { name, exact: true }) });
     if (hidden.has(route)) { await expect(card).toHaveCount(0); continue; }
     await expect(card).toHaveAttribute('href', basePath + 'robots/' + year + '/');
     await expect(card.locator('img')).toHaveCSS('object-fit', 'cover');
     await expect(card.locator('a, button')).toHaveCount(0);
   }
-  await page.getByRole('link', { name: 'Banshee', exact: true }).locator('img').click();
+  await page.getByRole('link').filter({ has: page.getByRole('heading', { name: 'Banshee', exact: true }) }).locator('img').click();
   await expect(page).toHaveURL(new URL('robots/2024/', baseURL!).href);
   await expect(page.locator('main')).toContainText('Milstein Division finals');
   await expect(page.locator('main')).not.toContainText('Banshee lead us');
