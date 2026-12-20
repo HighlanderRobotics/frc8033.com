@@ -37,3 +37,44 @@ test('Banshee uses the team’s public CAD release and local renders', async ({p
     await expect.poll(() => render.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   }
 });
+
+test('Banshee pins the CAD render and crossfades to the next subsystem on desktop', async ({page, isMobile}) => {
+  test.skip(isMobile, 'Narrow screens keep the chapter illustrations inline.');
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('./robots/2024/');
+  const chapters = page.locator('[data-robot-subsystem]');
+  await chapters.first().scrollIntoViewIfNeeded();
+  const stage = page.locator('.scene-stage');
+  await expect(stage).toHaveCSS('position', 'sticky');
+  await expect(stage.locator('img')).toHaveCount(4);
+  await expect(page.locator('[data-robot-scenes]')).toHaveClass(/scenes-ready/);
+  const chapterCenter = (index: number) => chapters.nth(index).evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return scrollY + rect.top + rect.height / 2 - innerHeight / 2;
+  });
+  const first = await chapterCenter(0);
+  const second = await chapterCenter(1);
+  await page.evaluate(y => scrollTo({top:y,behavior:'instant'}), first + 50);
+  await expect(stage).toHaveAttribute('data-scene', '0');
+  const top = await stage.evaluate(el => el.getBoundingClientRect().top);
+  await page.evaluate(y => scrollTo({top:y,behavior:'instant'}), (first + second) / 2);
+  await expect.poll(() => stage.locator('img').nth(1).evaluate(el => Number(getComputedStyle(el).opacity))).toBeGreaterThan(.35);
+  expect(await stage.locator('img').nth(1).evaluate(el => Number(getComputedStyle(el).opacity))).toBeLessThan(.65);
+  await page.evaluate(y => scrollTo({top:y,behavior:'instant'}), second);
+  await expect(stage).toHaveAttribute('data-scene', '1');
+  expect(Math.abs(await stage.evaluate(el => el.getBoundingClientRect().top) - top)).toBeLessThan(2);
+
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(stage).toBeHidden();
+  await expect(chapters.nth(1).locator('.subsystem-image')).toBeVisible();
+});
+
+test('Banshee does not request desktop stage layers at mobile width', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('./robots/2024/');
+  await page.getByRole('heading',{name:'Shooter',exact:true}).scrollIntoViewIfNeeded();
+  await expect(page.locator('.scene-stage')).toBeHidden();
+  await expect(page.locator('.scene-stage img[src]')).toHaveCount(0);
+});

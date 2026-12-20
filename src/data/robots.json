@@ -160,6 +160,21 @@
           "label": "Read the 8033 public CAD release",
           "url": "https://www.chiefdelphi.com/t/8033-public-cad-release-2024/469484"
         }
+      ],
+      "sceneMotion": "crossfade",
+      "metrics": [
+        {
+          "value": "124 lb",
+          "label": "Robot weight at Worlds"
+        },
+        {
+          "value": "Finalist",
+          "label": "San Francisco Regional"
+        },
+        {
+          "value": "Finalist",
+          "label": "Milstein Division, Worlds"
+        }
       ]
     }
   },

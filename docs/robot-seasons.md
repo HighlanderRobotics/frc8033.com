@@ -32,6 +32,7 @@ The catalog's `showcase` object controls the template:
   `{ "items": ["...", "..."] }`. Use asterisks around short phrases to emphasize
   them. Omit empty optional fields instead of adding placeholders.
 - `metrics`: optional objects with `value`, `label`, and optional `prefix`.
+- `sceneMotion: "crossfade"`: optional Selkie-style pinned desktop stage that fades between subsystem renders on scroll when no frame sequence exists. Each subsystem needs an image. Mobile, reduced-motion, and no-JS visitors see in-flow illustrations.
 - `sources`: optional links to the public CAD and original release post.
 - `endingImage`, `videoUrl`, `videoLabel`, `animation`: optional closing or motion assets.
 
