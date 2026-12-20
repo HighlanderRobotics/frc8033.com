@@ -5,6 +5,13 @@ import { organizeCompetitionSeasons } from './competition-seasons';
 import robots from '../data/robots.json';
 import { hiddenRobotRoutes, robotOverview } from './robot-publication.mjs';
 
+// Keep the original finale photos, without inheriting Webflow's fixed containers.
+const robotFinalePhotos: Record<string, string> = {
+  '/robots/2022': '/assets/3a7525ad4e0caf5b-6547f79d968b40757b748a64_ending-background.jpeg',
+  '/robots/2023': '/assets/2db32fc00b3b6deb-69e962ddfbb080d3ae4c5dc6_G87A5600.JPG',
+  '/robots/2024': '/assets/abc645e50eaf071f-6735527a667e1e064f22707a_DSC_9440_Original.jpeg',
+};
+
 function prefixMarkup($: ReturnType<typeof load>) {
   $('a[href]').each((_, el) => {
     const title = linkTitle($(el).attr('href') || '');
@@ -73,8 +80,15 @@ export function presentContent(html: string, route: string) {
     $('.div-block-21').remove();
     $('.section-11').first().append('<img class="selkie-photo" src="/assets/175aa4465c4af51c-65c908a04e251835b4cff494_Selkie.jpg" alt="Selkie, the 2022 Highlander Robotics robot" width="1000" loading="eager">');
   }
-  if (route.startsWith('/robots/') && route !== '/robots/overview') $.root().children().last().addClass('robot-finale');
   if (route.startsWith('/robots/') && route !== '/robots/overview') {
+    const finale = $.root().children().last().addClass('robot-finale');
+    const finalePhoto = robotFinalePhotos[route];
+    if (finalePhoto) {
+      finale.attr('class', 'robot-finale robot-finale--photo');
+      const copy = finale.children('div').first().attr('class', 'robot-finale-copy');
+      copy.children('h1,h2').each((_, heading) => { $(heading).removeAttr('class'); heading.tagName = 'h2'; });
+      finale.prepend($('<img class="robot-finale-photo" alt="" loading="lazy" decoding="async">').attr('src', finalePhoto));
+    }
     const robot = robots.find(robot => robot.route === route);
     if (robot) {
       $.root().prepend('<nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="/robots/overview">← All Robots</a></nav>');

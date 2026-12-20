@@ -238,6 +238,19 @@ main[data-page^="/robots/"] .robot-finale { position:relative;display:flex;justi
 main[data-page^="/robots/"] .robot-finale .w-container { display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:1120px;width:100%;height:auto;min-height:240px;margin:0 auto;padding:32px 24px;background-size:cover;background-position:center; }
 main[data-page^="/robots/"] .robot-finale h2 { position:static;inset:auto;float:none;width:auto;max-width:100%;height:auto;padding:0;margin:0 0 24px;font-size:clamp(40px,6vw,72px);line-height:1.2;color:white;text-shadow:0 2px 12px #0006; }
 .robot-finale h2:last-child { margin-bottom:0!important; }
+main[data-page^="/robots/"] .robot-finale--photo {
+  isolation:isolate;overflow:hidden;min-height:clamp(320px,42vw,540px);
+  background:#1c1922;
+}
+.robot-finale--photo > .robot-finale-photo {
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;
+  object-fit:cover;object-position:center;z-index:-2;
+}
+.robot-finale--photo::before { z-index:-1;background:linear-gradient(180deg,#0003,#0008); }
+.robot-finale-copy { display:flex;flex-direction:column;align-items:center;gap:20px; }
+main[data-page^="/robots/"] .robot-finale-copy h2 { margin:0; }
+.robot-finale-copy .w-button { margin:0; }
+
 @media(max-width:767px) {
   main > :is(.robot-title,.heading-23,.heading-43,.heading-51,.heading-52,.page-heading) { padding:36px 20px 28px; }
   main .body-section:not(:where(.homepage-sponsors)) { padding:32px 20px; }
