@@ -21,7 +21,7 @@ const hidden = hiddenRobotRoutes(robotData);
 const visibleRobots = robotData.filter(robot => !hidden.has(robot.route));
 const legacyRoutes = JSON.parse(await readFile('src/data/legacy-routes.json','utf8'));
 const aliases = siteAliases(robotData, legacyRoutes);
-const visiblePages = pages.filter(page => !hidden.has(page.route));
+const visiblePages = pages.filter(page => !hidden.has(page.route) && !aliases.has(page.route));
 const routes = new Set([...visiblePages.map(p => p.route),'/search','/admin','/404']);
 const live = JSON.parse(await readFile('docs/url-compatibility/live-site.json', 'utf8'));
 for (const legacy of [...m.pages, ...live.pages]) {
@@ -102,6 +102,13 @@ for (const page of visiblePages) {
         !firstIntro.next().find('.homepage-sponsors').length) errors.push('Home must introduce FIRST before sponsors');
   } else if (firstIntro.length) {
     errors.push(`${page.route}: FIRST introduction belongs on Home only`);
+  }
+  if (page.route === '/meet-the-team') {
+    for (const [route, id] of [['/mentors','mentors'], ['/our-members','student-executives']]) {
+      const source = pages.find(entry => entry.route === route);
+      const expected = source ? load(pageBody(source))('.profile-name').length : 0;
+      if (!expected || $(`#${id} .team-profile`).length !== expected) errors.push(`Meet the Team roster is incomplete: ${id}`);
+    }
   }
   if (page.route === '/about-the-team') {
     const banners = $('.about-banners .about-banner');

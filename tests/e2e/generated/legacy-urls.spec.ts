@@ -66,11 +66,24 @@ test('About shows the banner display beside the team story on wide screens', asy
   await page.goto('./about-the-team/');
   const awards = page.getByRole('complementary', {name:'Blue Banners'});
   await expect(awards).toBeVisible();
-  await expect(awards.getByRole('link', {name:/FIRST Impact Award/})).toBeVisible();
+  await expect(awards.getByRole('link', {name:/FIRST Impact Award/})).toHaveCount(2);
+  await expect(awards.getByRole('link', {name:/2024.*FIRST Impact Award/})).toBeVisible();
   const layout = await page.locator('.about-story').evaluate(story => {
     const sidebar = story.querySelector('aside')!.getBoundingClientRect();
     const team = story.querySelector('.about-team')!.getBoundingClientRect();
     return {width:innerWidth, beside:sidebar.right < team.left, above:sidebar.bottom < team.top};
   });
   expect(layout.width > 740 ? layout.beside : layout.above).toBe(true);
+});
+
+
+test('student executives and mentors share Meet the Team with working old links', async ({page, baseURL}) => {
+  await page.goto('./our-members/');
+  await expect(page).toHaveURL(new URL('meet-the-team/#student-executives', baseURL!).href);
+  await expect(page.getByRole('heading', {name:'Meet the Team',exact:true})).toBeVisible();
+  await expect(page.locator('#student-executives .team-profile h3').first()).toBeVisible();
+  await expect(page.locator('#student-executives .team-profile-bio').first()).toBeVisible();
+  await expect(page.locator('#mentors .team-profile h3').first()).toBeVisible();
+  await page.goto('./mentors/');
+  await expect(page).toHaveURL(new URL('meet-the-team/#mentors', baseURL!).href);
 });

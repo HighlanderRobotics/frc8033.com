@@ -20,6 +20,11 @@ sections:
           </div>
         </div>
       </section>
+  - label: FIRST Impact Award - Orange County Regional 2024
+    html: |-
+      <section class="award-block">
+        <div class="row"><h2>FIRST Impact Award - Orange County Regional 2024</h2><p>03/2024</p></div>
+      </section>
   - label: Awards masthead
     html: <div class="heading section-child pad-x-20"><strong class="bold-text-11">Awards</strong></div>
   - label: Team Sustainability Award - Glendale California District Event

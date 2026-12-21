@@ -17,7 +17,8 @@ function rewrite(value) {
 }
 for (const page of manifest.pages) {
   const isCompetitionHistory = page.route === '/competitions-and-awards';
-  const route = isCompetitionHistory ? page.route : (canonicalRoutes.get(page.route) ?? page.route);
+  const separateRosterSource = ['/mentors','/our-members'].includes(page.route);
+  const route = isCompetitionHistory || separateRosterSource ? page.route : (canonicalRoutes.get(page.route) ?? page.route);
   const $ = load(rewrite(await readFile(`${root}/pages/${page.filename}`, 'utf8')));
   $('script').remove();
   $('[data-w-id]').removeAttr('data-w-id');

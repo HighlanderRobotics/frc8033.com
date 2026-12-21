@@ -3,6 +3,7 @@ import { withBase, pageUrl, srcset } from './urls';
 import { linkTitle } from './page-titles';
 import { organizeCompetitionSeasons } from './competition-seasons';
 import { renderBlueBanners } from './about-banners';
+import { renderTeamDirectory } from './team-directory';
 import { parse } from 'yaml';
 import competitionSource from '../content/competitions/history.yml?raw';
 import { pageBody } from './page-content.mjs';
@@ -79,14 +80,7 @@ export function presentContent(html: string, route: string) {
       $(el).wrap('<div class="sponsor-logo"></div>');
     });
   }
-  if (route === '/our-members') {
-    $('h1').each((_, el) => { el.tagName = 'h2'; });
-    $.root().prepend('<h1 class="page-heading">Student Leadership</h1>');
-  }
-  if (route === '/meet-the-team') {
-    $('.heading-54').last().text('Our Student Executives');
-    $('.button-14').each((i, el) => $(el).text(i === 0 ? 'Meet Our Mentors' : 'Meet Student Leaders'));
-  }
+  if (route === '/meet-the-team') renderTeamDirectory($);
   // A navigation-looking placeholder should never lead to the top of the page.
   if (route === '/robots/2020') $('a.w-button[href="#"]').attr('href', 'https://www.youtube.com/watch?v=crw8_wNS1BM').attr('target','_blank').attr('rel','noopener noreferrer');
   if (route === '/robots/2021') $('a.w-button[href="#"]').replaceWith('<p class="video-unavailable">Robot video not available.</p>');

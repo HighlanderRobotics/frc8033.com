@@ -12,10 +12,11 @@ import robots from '../data/robots.json';
 import { hiddenRobotRoutes, legacyFragment, siteAliases } from '../lib/robot-publication.mjs';
 export async function getStaticPaths() {
   const hidden = hiddenRobotRoutes(robots);
-  const pages = await getCollection('pages', ({data}) => !hidden.has(data.route));
+  const aliases = siteAliases(robots, legacyRoutes);
+  const pages = await getCollection('pages', ({data}) => !hidden.has(data.route) && !aliases.has(data.route));
   return [
     ...pages.map(({data: page}) => ({ params: { path: page.route === '/' ? undefined : page.route.slice(1) }, props: { page } })),
-    ...[...siteAliases(robots, legacyRoutes)].map(([path, route]) => ({ params: { path: path.slice(1) }, props: { redirect: route, fragment: legacyFragment(path) } })),
+    ...[...aliases].map(([path, route]) => ({ params: { path: path.slice(1) }, props: { redirect: route, fragment: legacyFragment(path) } })),
   ];
 }
 const { page, redirect, fragment } = Astro.props;

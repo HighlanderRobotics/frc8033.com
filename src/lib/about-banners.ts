@@ -21,13 +21,15 @@ export function renderBlueBanners($: CheerioAPI) {
       .attr('href', 'https://www.thebluealliance.com/event/' + eventCode);
     if (image) {
       if (!/^\/(assets|uploads)\//.test(image)) throw new Error('Blue banner image must be a local asset');
-      link.append($('<img alt="" loading="lazy">').attr('src', image));
+      link.append($('<img class="about-banner-photo" alt="" loading="lazy">').attr('src', image));
     }
-    link.append(
-      $('<span class="about-banner-year"></span>').text(String(year)),
+    const panel = $('<span class="about-banner-panel"></span>');
+    panel.append(
+      $('<img class="about-banner-logo" alt="" src="/assets/first-logo-reverse.png" loading="lazy" decoding="async">'),
       $('<strong></strong>').text(award),
-      $('<span class="about-banner-event"></span>').text(event),
+      $('<span class="about-banner-event"></span>').text(year + ' ' + event),
     );
+    link.attr('aria-label', `${year} ${award}: ${event}`).append(panel);
     list.append(item.append(link));
   }
 }

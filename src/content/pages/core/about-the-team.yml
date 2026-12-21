@@ -3,14 +3,14 @@ title: About the Team
 description: Meet Highlander Robotics, a student-led Bay Area robotics team building robots, mentoring students, and sharing what we learn with our community.
 bodyClass: body-2
 sections:
-  - label: About the Team
+  - label: Promoting STEM in the Bay Area
     html: |-
       <section class="about-hero">
         <div class="about-inner">
           <div>
             <p class="about-kicker">FIRST Robotics Competition</p>
-            <h1>About the Team</h1>
-            <p class="about-lead">We’re Team 8033, a student-led robotics team in Piedmont, California. We build competition robots and make engineering more accessible to high school students across the Bay Area.</p>
+            <h1>Promoting STEM in the Bay Area</h1>
+            <p class="about-lead">Highlander Robotics was founded in <span data-site-value="yearEstablished"></span> to provide access to engineering through competitive robotics for high school students of Piedmont, CA and nearby Bay Area communities.</p>
           </div>
           <dl class="about-stats" aria-label="Team statistics">
             <div class="about-stat"><dt>Founded</dt><dd data-site-value="yearEstablished"></dd></div>
@@ -29,21 +29,29 @@ sections:
           <a class="about-link" href="/robots/overview#competitions">All competition results <span aria-hidden="true">→</span></a>
         </aside>
         <div class="about-team">
-          <h2>From a garage to the world stage</h2>
-          <p>Highlander Robotics started in a team member’s garage in <span data-site-value="yearEstablished"></span>. Today, <span data-site-value="currentStudents"></span> students work alongside volunteer mentors at the Mary G. Ross Engineering Lab at Piedmont High School.</p>
-          <p>Students lead the work, from designing and building the robot to writing software, scouting matches, and running community programs. In 2022, we reached the FIRST Championship for the first time.</p>
-          <img src="/assets/7003e212e8103f68-6722c4b1302eac677bb4efe4_WorldsGroup_large.jpg" loading="lazy" sizes="(max-width: 3600px) 100vw, 3600px" srcset="/assets/3988dcd651eced30-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-500.jpg 500w, /assets/29238428737572c0-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-800.jpg 800w, /assets/7b04c8af314515ce-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-1080.jpg 1080w, /assets/ab4a60cf284b74b1-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-1600.jpg 1600w, /assets/dbd05f7d660a45e4-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-2000.jpg 2000w, /assets/1e55fccdfe9d4285-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-2600.jpg 2600w, /assets/50d1bf7392be9105-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-3200.jpg 3200w, /assets/7003e212e8103f68-6722c4b1302eac677bb4efe4_WorldsGroup_large.jpg 3600w" alt="Highlander Robotics at the FIRST Championship" class="about-team-photo" width="1600" height="1000">
+          <section><h2>Our Team</h2>
+            <p>Highlander Robotics has <span data-site-value="currentStudents"></span> students supported by volunteer mentors. Our team was founded in <span data-site-value="yearEstablished"></span>, and we first started working out of a team member's garage. Thanks to Piedmont High School, we are now working in the Mary G. Ross Engineering Lab.</p>
+            <p>Due to the pandemic, we could not compete in 2020. We bounced back in 2022, when we finally got to play and advanced to Worlds. We hope to become a well-respected, competitive, veteran team in the next few years.</p>
+          </section>
+          <section><h2>Our Mission</h2>
+            <p>Our student-led approach is designed to empower our youth to become leaders in the growth of STEM education while advocating for gender parity in tech. We are role models in our community by embracing a culture of excellence and innovation in a fun and collaborative environment.</p>
+          </section>
+          <section><h2>Who We Are</h2>
+            <p>Located in Piedmont, CA, we are the capstone robotics program for the largest community-based FIRST league in the country. As the only competitive community FRC team in a 25-mile radius, our program now has members from 15 high schools who otherwise would not be able to participate in FRC.</p>
+            <p>Beyond access to the robust network of Bay Area FIRST FRC teams, we give students hands-on experience with our lab equipment and technology, connect them with expert mentors and speakers from the STEM industry, and offer field trips to top companies.</p>
+            <img src="/assets/7003e212e8103f68-6722c4b1302eac677bb4efe4_WorldsGroup_large.jpg" loading="lazy" sizes="(max-width: 3600px) 100vw, 3600px" srcset="/assets/3988dcd651eced30-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-500.jpg 500w, /assets/29238428737572c0-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-800.jpg 800w, /assets/7b04c8af314515ce-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-1080.jpg 1080w, /assets/ab4a60cf284b74b1-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-1600.jpg 1600w, /assets/dbd05f7d660a45e4-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-2000.jpg 2000w, /assets/1e55fccdfe9d4285-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-2600.jpg 2600w, /assets/50d1bf7392be9105-6722c4b1302eac677bb4efe4_WorldsGroup_large-p-3200.jpg 3200w, /assets/7003e212e8103f68-6722c4b1302eac677bb4efe4_WorldsGroup_large.jpg 3600w" alt="Highlander Robotics at the FIRST Championship" class="about-team-photo" width="1600" height="1000">
+          </section>
         </div>
       </section>
   - label: Access, Agency, and Ambition
     html: |-
       <section class="about-values">
         <div class="about-inner">
-          <h2>What guides us</h2>
+          <h2>Our team is guided by 3 A's</h2>
           <ul class="about-values-grid">
-            <li><h3>Access</h3><p>Give Bay Area students a place to learn engineering hands-on, even if their school doesn’t have a robotics team.</p></li>
-            <li><h3>Agency</h3><p>Put students in charge of the work, with mentors who coach, and make room for more girls to lead in STEM.</p></li>
-            <li><h3>Ambition</h3><p>Build better robots each season and share what we learn through workshops, mentoring, and tools like Lovat.</p></li>
+            <li><h3>Access</h3><p>We provide advanced hands-on engineering in an inclusive, community-based program.</p></li>
+            <li><h3>Agency</h3><p>We empower youth through our student-led, mentor-supported approach that also promotes girls in STEM.</p></li>
+            <li><h3>Ambition</h3><p>We are driven to excel in a culture of innovation, sharing, and leadership in STEM education.</p></li>
           </ul>
           <div class="about-actions">
             <a class="site-button" href="/meet-the-team">Meet the Team</a>
