@@ -54,12 +54,18 @@ test('robot catalog links each season year and Banshee keeps the revised competi
 });
 
 
-test('the former competitions page opens the full competition history on Robots', async ({page, baseURL}) => {
+test('the former competitions page opens the robot cards with results', async ({page, baseURL}) => {
   await page.goto('./competitions-and-awards/?ref=bookmark');
   await expect(page).toHaveURL(new URL('robots/overview/?ref=bookmark#competitions', baseURL!).href);
   await expect(page.getByRole('heading', {name:'Meet Our Robots',exact:true})).toBeVisible();
-  await expect(page.locator('#competitions').getByRole('heading', {name:'Competitions and Awards',exact:true})).toBeVisible();
-  await expect(page.locator('#competitions .competition-tba').first()).toHaveAttribute('href', /thebluealliance\.com\/event\//);
+  const wisp = page.locator('#competitions a.robot-summary').filter({has:page.getByRole('heading', {name:'Wisp', exact:true})});
+  await expect(wisp.locator('.competition-awards li').filter({hasText:'FIRST Impact Award'})).toBeVisible();
+  await expect(wisp.locator('.competition-awards')).not.toContainText('San Francisco District Event');
+  await wisp.click();
+  await expect(page).toHaveURL(new URL('robots/2026/', baseURL!).href);
+  const results = page.getByRole('region', {name:'Competitions and Awards'});
+  await expect(results).toContainText('FIRST Impact Award');
+  await expect(results.getByRole('link', {name:/San Francisco/})).toHaveAttribute('href', 'https://www.thebluealliance.com/event/2026casnf');
 });
 
 test('About shows the banner display beside the team story on wide screens', async ({page}) => {

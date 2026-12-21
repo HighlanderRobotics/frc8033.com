@@ -91,6 +91,7 @@ collections:
             fields:
               - {label: Name, name: name, widget: string}
               - {label: Role, name: role, widget: string}
+              - {label: Portrait, name: photo, widget: image, required: false}
       - name: blue_banners
         label: Featured blue banners
         file: config/blue-banners.json

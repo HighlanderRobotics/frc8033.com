@@ -11,3 +11,6 @@
 @media(max-width:650px) {
   .team-profile-list, #student-executives .team-profile-list { grid-template-columns:1fr; }
 }
+
+.team-profile--executive { display:grid; gap:12px; align-content:start; }
+.team-executive-photo { display:block; width:100%; max-width:248px; height:auto; aspect-ratio:4/5; object-fit:cover; border-radius:5px; }

@@ -1,7 +1,19 @@
 {
   "executives": [
-    { "name": "Sammy McClanahan", "role": "Captain" },
-    { "name": "Sam Charlson", "role": "Vice Captain of Software" },
-    { "name": "Sattvik Sapuram", "role": "Vice Captain of Mechanical" }
+    {
+      "name": "Sammy McClanahan",
+      "role": "Captain",
+      "photo": "/assets/executives-2026-27-sammy-mcclanahan.webp"
+    },
+    {
+      "name": "Sam Charlson",
+      "role": "Vice Captain of Software",
+      "photo": "/assets/executives-2026-27-sam-charlson.webp"
+    },
+    {
+      "name": "Sattvik Sapuram",
+      "role": "Vice Captain of Mechanical",
+      "photo": "/assets/executives-2026-27-sattvik-sapuram.webp"
+    }
   ]
 }

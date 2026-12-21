@@ -1,12 +1,9 @@
 import { load } from 'cheerio';
 import { withBase, pageUrl, srcset } from './urls';
 import { linkTitle } from './page-titles';
-import { organizeCompetitionSeasons } from './competition-seasons';
+import { robotAwardPills, robotCompetitionDetails } from './competition-seasons';
 import { renderBlueBanners } from './about-banners';
-import { renderTeamDirectory } from './team-directory';
-import { parse } from 'yaml';
-import competitionSource from '../content/competitions/history.yml?raw';
-import { pageBody } from './page-content.mjs';
+import { renderStudentExecutives, renderTeamDirectory } from './team-directory';
 import robots from '../data/robots.json';
 import { website, applicationOpening } from '../../config/site.mjs';
 import { hiddenRobotRoutes, robotOverview } from './robot-publication.mjs';
@@ -48,11 +45,17 @@ export function presentContent(html: string, route: string) {
   if (route === robotOverview) {
     const hidden = hiddenRobotRoutes(robots);
     $('.robot-summary').filter((_, el) => hidden.has($(el).attr('href') ?? '')).remove();
-    const history = load(pageBody(parse(competitionSource)), null, false);
-    organizeCompetitionSeasons(history);
-    $.root().append(history.html());
+    $('.robot-catalog').attr('id', 'competitions');
+    $('.robot-summary').each((_, element) => {
+      const card = $(element);
+      const robot = robots.find(entry => entry.route === card.attr('href'));
+      if (robot) card.attr('id', 'competition-' + robot.year).find('.robot-summary-copy').append(robotAwardPills($, robot.year));
+    });
   }
-  if (route === '/about-the-team') renderBlueBanners($);
+  if (route === '/about-the-team') {
+    renderBlueBanners($);
+    renderStudentExecutives($);
+  }
   $('h1,h2,h3,h4').each((_, el) => {
     $(el).html(($(el).html() || '').replace(/-\s*<br\s*\/?\s*>\s*/gi, ''));
     $(el).find('br').replaceWith(' ');
@@ -99,6 +102,7 @@ export function presentContent(html: string, route: string) {
     }
     const robot = robots.find(robot => robot.route === route);
     if (robot) {
+      finale.before(robotCompetitionDetails($, robot.year));
       $.root().prepend('<nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="/robots/overview">← All Robots</a></nav>');
       if (!$('.div-block-39').length) $('h1').first().after(`<div class="robot-season-intro"><p class="eyebrow">${robot.year} · ${robot.game}</p><p>${robot.summary}</p></div>`);
       if (route === '/robots/2023') {

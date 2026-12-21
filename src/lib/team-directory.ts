@@ -4,15 +4,23 @@ import studentLeaders from '../../config/student-executives.json';
 import mentorSource from '../content/pages/core/mentors.yml?raw';
 import { pageBody } from './page-content.mjs';
 
-export function renderTeamDirectory($: CheerioAPI) {
-  const executives = $('#student-executives .team-profile-list');
-  for (const { name, role } of studentLeaders.executives) {
-    executives.append($('<li class="team-profile"></li>').append(
-      $('<div class="team-profile-copy"></div>').append(
+export function renderStudentExecutives($: CheerioAPI) {
+  const lists = $('[data-student-executives], #student-executives .team-profile-list');
+  lists.each((_, list) => {
+    for (const { name, role, photo } of studentLeaders.executives) {
+      const card = $('<li class="team-profile team-profile--executive"></li>');
+      if (photo) {
+        card.append($('<img class="team-executive-photo" alt="" width="720" height="900" loading="lazy" decoding="async">').attr('src', photo));
+      }
+      $(list).append(card.append($('<div class="team-profile-copy"></div>').append(
         $('<h3></h3>').text(name), $('<p class="team-profile-role"></p>').text(role),
-      ),
-    ));
-  }
+      )));
+    }
+  });
+}
+
+export function renderTeamDirectory($: CheerioAPI) {
+  renderStudentExecutives($);
   const legacy = load(pageBody(parse(mentorSource)), null, false);
   const list = $('#mentors .team-profile-list');
   legacy('.div-block-26').each((_, profile) => {

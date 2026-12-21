@@ -4,7 +4,6 @@ import { getCollection } from 'astro:content';
 import { presentContent } from '../lib/presentation';
 import { pageBody } from '../lib/page-content.mjs';
 import { shortTitleForRoute } from '../lib/title-format.mjs';
-import RobotViewer from '../components/RobotViewer.astro';
 import ContactForm from '../components/ContactForm.astro';
 import LegacyRedirect from '../components/LegacyRedirect.astro';
 import legacyRoutes from '../data/legacy-routes.json';
@@ -21,16 +20,9 @@ export async function getStaticPaths() {
 }
 const { page, redirect, fragment } = Astro.props;
 const html = page ? presentContent(pageBody(page), page.route) : '';
-const subsystemStart = html.indexOf('<div class="div-block-55"');
-const viewerPosition = subsystemStart < 0 ? 0 : subsystemStart;
+
 ---
 {redirect ? <LegacyRedirect route={redirect} fragment={fragment} /> : <Site title={shortTitleForRoute(page.route)} description={page.description} bodyClass={page.bodyClass}>
-  {page.route === '/robots/2026' ? <>
-    <Fragment set:html={html.slice(0, viewerPosition)} />
-    <RobotViewer />
-    <Fragment set:html={html.slice(viewerPosition)} />
-  </> : <>
-    <Fragment set:html={html} />
-    {page.route === '/contact' && <ContactForm />}
-  </>}
+  <Fragment set:html={html} />
+  {page.route === '/contact' && <ContactForm />}
 </Site>}
