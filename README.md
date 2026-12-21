@@ -90,6 +90,8 @@ The audit and plan record research from November 5, 2026. Recheck service destin
 
 Page records live in `src/content/pages/*.json`, validated by an Astro content collection. Header/footer are in `src/data/chrome.json`. Sveltia edits those same files; in Chrome/Edge, select the local repository folder to work without OAuth. The CMS exposes the preserved HTML as a text field, rather than a visual block editor.
 
+Update `currentStudents` in `src/data/team.ts` to change both the About page metric and introduction. The published count is for students, not mentors.
+
 Raw HTML/text snapshots are in `archive/2026-11-05/pages/`; original CSS is in its `styles/` folder. Downloaded assets in `public/assets/` are shared by the replica. External applications, private/unlinked content, and hosted video files are outside this public crawl.
 
 `npm run import:archive` recreates content records from snapshots and **overwrites editorial changes**. `npm run archive` downloads and imports a fresh snapshot, also overwriting records. These are intentional maintenance commands, never build steps. Update the date in all archive scripts before taking a new dated snapshot. Preserve archive evidence in Git before refreshing it.

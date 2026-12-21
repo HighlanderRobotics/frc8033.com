@@ -3,6 +3,7 @@ import { withBase, pageUrl, srcset } from './urls';
 import { linkTitle } from './page-titles';
 import { organizeCompetitionSeasons } from './competition-seasons';
 import robots from '../data/robots.json';
+import { currentStudents } from '../data/team';
 import { hiddenRobotRoutes, robotOverview } from './robot-publication.mjs';
 
 // Keep the original finale photos, without inheriting Webflow's fixed containers.
@@ -33,6 +34,7 @@ function prefixMarkup($: ReturnType<typeof load>) {
 /** Normalize imported presentation markup without changing the archived evidence or CMS source. */
 export function presentContent(html: string, route: string) {
   const $ = load(html, null, false);
+  if (route === '/about-the-team') $('[data-current-students]').text(currentStudents);
   if (route === robotOverview) {
     const hidden = hiddenRobotRoutes(robots);
     $('.robot-summary').filter((_, el) => hidden.has($(el).attr('href') ?? '')).remove();
