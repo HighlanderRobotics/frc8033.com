@@ -82,7 +82,8 @@ test('student executives and mentors share Meet the Team with working old links'
   await expect(page).toHaveURL(new URL('meet-the-team/#student-executives', baseURL!).href);
   await expect(page.getByRole('heading', {name:'Meet the Team',exact:true})).toBeVisible();
   await expect(page.locator('#student-executives .team-profile h3').first()).toBeVisible();
-  await expect(page.locator('#student-executives .team-profile-bio').first()).toBeVisible();
+  await expect(page.locator('.team-directory-nav')).toHaveCount(0);
+  await expect(page.locator('#student-executives .team-profile h3')).toHaveCount(3);
   await expect(page.locator('#mentors .team-profile h3').first()).toBeVisible();
   await page.goto('./mentors/');
   await expect(page).toHaveURL(new URL('meet-the-team/#mentors', baseURL!).href);

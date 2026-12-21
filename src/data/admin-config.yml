@@ -80,6 +80,17 @@ collections:
             fields:
               - {label: Next season, name: season, widget: string}
               - {label: Opening month and year, name: opens, widget: string}
+      - name: student_executives
+        label: Student executive roster
+        file: config/student-executives.json
+        fields:
+          - label: Executives
+            name: executives
+            widget: list
+            summary: '{{fields.name}} — {{fields.role}}'
+            fields:
+              - {label: Name, name: name, widget: string}
+              - {label: Role, name: role, widget: string}
       - name: blue_banners
         label: Featured blue banners
         file: config/blue-banners.json

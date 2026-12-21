@@ -8,7 +8,6 @@ sections:
       <section class="about-hero">
         <div class="about-inner">
           <div>
-            <p class="about-kicker">FIRST Robotics Competition</p>
             <h1>Promoting STEM in the Bay Area</h1>
             <p class="about-lead">Highlander Robotics was founded in <span data-site-value="yearEstablished"></span> to provide access to engineering through competitive robotics for high school students of Piedmont, CA and nearby Bay Area communities.</p>
           </div>
@@ -23,10 +22,8 @@ sections:
   - label: Our Team and Blue Banners
     html: |-
       <section class="about-inner about-story" aria-label="Team story and awards">
-        <aside class="about-awards" aria-labelledby="blue-banner-heading">
-          <h2 id="blue-banner-heading">Blue Banners</h2>
+        <aside class="about-awards" aria-label="Blue Banners">
           <ul class="about-banners" data-blue-banners></ul>
-          <a class="about-link" href="/robots/overview#competitions">All competition results <span aria-hidden="true">→</span></a>
         </aside>
         <div class="about-team">
           <section><h2>Our Team</h2>

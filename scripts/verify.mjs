@@ -15,6 +15,7 @@ const errors = []; let links = 0; let media = 0;
 const pages = await readPages();
 const robotData = JSON.parse(await readFile('src/data/robots.json','utf8'));
 const tbaEvents = JSON.parse(await readFile('src/data/competition-tba.json', 'utf8'));
+const studentLeaders = JSON.parse(await readFile('config/student-executives.json', 'utf8'));
 const bannerConfig = JSON.parse(await readFile('config/blue-banners.json', 'utf8'));
 const competitionHistory = parseYaml(await readFile('src/content/competitions/history.yml', 'utf8'));
 const hidden = hiddenRobotRoutes(robotData);
@@ -104,13 +105,16 @@ for (const page of visiblePages) {
     errors.push(`${page.route}: FIRST introduction belongs on Home only`);
   }
   if (page.route === '/meet-the-team') {
-    for (const [route, id] of [['/mentors','mentors'], ['/our-members','student-executives']]) {
-      const source = pages.find(entry => entry.route === route);
-      const expected = source ? load(pageBody(source))('.profile-name').length : 0;
-      if (!expected || $(`#${id} .team-profile`).length !== expected) errors.push(`Meet the Team roster is incomplete: ${id}`);
-    }
+    const mentors = pages.find(entry => entry.route === '/mentors');
+    const mentorCount = mentors ? load(pageBody(mentors))('.profile-name').length : 0;
+    if (!mentorCount || $('#mentors .team-profile').length !== mentorCount) errors.push('Meet the Team mentor roster is incomplete');
+    const executives = $('#student-executives .team-profile h3').map((_, el) => $(el).text()).get();
+    if (JSON.stringify(executives) !== JSON.stringify(studentLeaders.executives.map(entry => entry.name))) errors.push('Meet the Team has the wrong executives');
+    if ($('.team-directory-nav').length) errors.push('Meet the Team should not show jump buttons');
+
   }
   if (page.route === '/about-the-team') {
+    if ($('.about-kicker, .about-awards > :not(.about-banners)').length) errors.push('About should show only the banners, without surrounding labels');
     const banners = $('.about-banners .about-banner');
     if (banners.length !== bannerConfig.banners.length) errors.push('About page did not render all configured blue banners');
     for (const [index,banner] of bannerConfig.banners.entries()) {

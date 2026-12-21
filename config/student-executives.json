@@ -1,0 +1,7 @@
+{
+  "executives": [
+    { "name": "Sammy McClanahan", "role": "Captain" },
+    { "name": "Sam Charlson", "role": "Vice Captain of Software" },
+    { "name": "Sattvik Sapuram", "role": "Vice Captain of Mechanical" }
+  ]
+}
