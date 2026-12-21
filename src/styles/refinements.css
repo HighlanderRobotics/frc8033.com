@@ -60,10 +60,11 @@ main[data-page="/about-the-team"] .hero-heading-left { padding:40px 24px;margin:
 main[data-page="/about-the-team"] .quick-stack { width:100%;max-width:1120px;margin:0 auto;padding:0;gap:24px; }
 main[data-page="/about-the-team"] .text-cell { padding:28px;border-radius:12px; }
 main[data-page="/about-the-team"] .text-cell > :first-child { margin-top:0; }
-main[data-page="/about-the-team"] :is(.text-cell,.first-about-copy) > p { max-width:65ch;margin:0 0 16px; }
-main[data-page="/about-the-team"] :is(.text-cell,.first-about-copy) > p:last-child { margin-bottom:0; }
+main[data-page="/about-the-team"] .text-cell > p, main .first-intro .first-about-copy > p { max-width:65ch;margin:0 0 16px; }
+main[data-page="/about-the-team"] .text-cell > p:last-child, main .first-intro .first-about-copy > p:last-child { margin-bottom:0; }
 main[data-page="/about-the-team"] .text-cell > img { margin-bottom:18px; }
-main[data-page="/about-the-team"] .first-about-copy { min-width:0; }
+main .first-intro .first-about-copy { min-width:0; }
+main .first-intro .row { gap:24px; }
 main[data-page="/about-the-team"] .features-wrapper { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px; }
 main[data-page="/about-the-team"] .features-block { min-width:0;width:auto;margin:0; }
 @media(max-width:680px) {

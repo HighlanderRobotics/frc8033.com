@@ -92,6 +92,14 @@ for (const page of visiblePages) {
       $('.section-7 .text-block-3').text() !== applicationOpening)) {
     errors.push('Homepage must omit the Paddo feature and show that applications have closed');
   }
+  const firstIntro = $('main .first-intro');
+  if (page.route === '/') {
+    if (firstIntro.length !== 1 || firstIntro.find('h2').text() !== 'What is FIRST®?' ||
+        firstIntro.find('p').length !== 3 || firstIntro.find('iframe[title]').length !== 1 ||
+        !firstIntro.next().find('.homepage-sponsors').length) errors.push('Home must introduce FIRST before sponsors');
+  } else if (firstIntro.length) {
+    errors.push(`${page.route}: FIRST introduction belongs on Home only`);
+  }
   if (page.route === '/about-the-team') {
     for (const [key,value] of Object.entries(website.statistics)) {
       const matches = $(`main [data-site-value="${key}"]`).toArray();

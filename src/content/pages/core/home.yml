@@ -29,6 +29,21 @@ sections:
           <div id="w-node-c09e381e-3e91-020e-1898-c6eca9d848ba-79717581" class="div-block-10"></div>
         </div>
       </div>
+  - label: What is FIRST®?
+    html: |-
+      <section class="body-section first-intro" aria-labelledby="first-intro-heading">
+        <div class="section-child skinnier row">
+          <div class="div-block-51">
+            <div style="padding-top:56.17021276595745%" class="w-embed-youtubevideo youtube-5"><iframe src="https://www.youtube.com/embed/K_PuWjr7qcM?rel=0&amp;controls=1&amp;autoplay=0&amp;mute=0&amp;start=0" frameborder="0" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:auto" allow="autoplay; encrypted-media" allowfullscreen="" title="About FIRST (2021)"></iframe></div>
+          </div>
+          <div class="div-block-50 first-about-copy">
+            <h2 id="first-intro-heading" class="lessmarginonmobile">What is <em>FIRST</em>®?</h2>
+            <p>FIRST Robotics Competition combines the excitement of sport with the rigors of science and technology. We call it the ultimate Sport for the Mind. High-school student participants call it “the hardest fun you’ll ever have.”</p>
+            <p>Under strict rules, limited time, and resources, teams of students are challenged to raise funds, design a team "brand," hone teamwork skills, and build and program industrial-size robots to play a difficult field game against like-minded competitors. It’s as close to real-world engineering as a student can get.</p>
+            <p>Volunteer professional mentors lend their time and talents to guide each team. Each season ends with an exciting FIRST Championship.</p>
+          </div>
+        </div>
+      </section>
   - label: Our Sponsors
     html: |-
       <div>
