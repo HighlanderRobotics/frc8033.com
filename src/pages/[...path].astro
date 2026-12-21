@@ -9,21 +9,21 @@ import ContactForm from '../components/ContactForm.astro';
 import LegacyRedirect from '../components/LegacyRedirect.astro';
 import legacyRoutes from '../data/legacy-routes.json';
 import robots from '../data/robots.json';
-import { hiddenRobotRoutes, siteAliases } from '../lib/robot-publication.mjs';
+import { hiddenRobotRoutes, legacyFragment, siteAliases } from '../lib/robot-publication.mjs';
 export async function getStaticPaths() {
   const hidden = hiddenRobotRoutes(robots);
   const pages = await getCollection('pages', ({data}) => !hidden.has(data.route));
   return [
     ...pages.map(({data: page}) => ({ params: { path: page.route === '/' ? undefined : page.route.slice(1) }, props: { page } })),
-    ...[...siteAliases(robots, legacyRoutes)].map(([path, route]) => ({ params: { path: path.slice(1) }, props: { redirect: route } })),
+    ...[...siteAliases(robots, legacyRoutes)].map(([path, route]) => ({ params: { path: path.slice(1) }, props: { redirect: route, fragment: legacyFragment(path) } })),
   ];
 }
-const { page, redirect } = Astro.props;
+const { page, redirect, fragment } = Astro.props;
 const html = page ? presentContent(pageBody(page), page.route) : '';
 const subsystemStart = html.indexOf('<div class="div-block-55"');
 const viewerPosition = subsystemStart < 0 ? 0 : subsystemStart;
 ---
-{redirect ? <LegacyRedirect route={redirect} /> : <Site title={shortTitleForRoute(page.route)} description={page.description} bodyClass={page.bodyClass}>
+{redirect ? <LegacyRedirect route={redirect} fragment={fragment} /> : <Site title={shortTitleForRoute(page.route)} description={page.description} bodyClass={page.bodyClass}>
   {page.route === '/robots/2026' ? <>
     <Fragment set:html={html.slice(0, viewerPosition)} />
     <RobotViewer />

@@ -1,4 +1,5 @@
 export const robotOverview = '/robots/overview';
+export const legacyFragment = (route) => route === '/competitions-and-awards' ? '#competitions' : '';
 export const hiddenRobotRoutes = robots => new Set(robots.filter(robot => robot.hidden).map(robot => robot.route));
 
 export function robotAliases(robots) {

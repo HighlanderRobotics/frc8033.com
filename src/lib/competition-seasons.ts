@@ -61,7 +61,7 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
   const catalog = $('<div class="competition-seasons"></div>');
   for (const [year, group] of [...groups].sort(([a], [b]) => b - a)) {
     const row = $('<section class="competition-season"></section>').attr('data-season', String(year));
-    const heading = $('<h2 class="competition-year"></h2>').text(String(year)).attr('id', 'competition-' + year);
+    const heading = $('<h3 class="competition-year"></h3>').text(String(year)).attr('id', 'competition-' + year);
     const list = $('<ul class="competition-list"></ul>');
     const events = new Map(group.competitions.map(entry => {
       const title = entry.title.replace(/^20\d{2}\s+/, '').replace('San Fransisco', 'San Francisco');
@@ -78,7 +78,7 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
       const card = $('<li class="competition-card"></li>');
       const photo = event.image ?? event.awards.find(entry => entry.image)?.image;
       if (photo) card.append($('<div class="competition-photo"></div>').append(photo));
-      const heading = $('<h3></h3>');
+      const heading = $('<h4></h4>');
       const eventCode = tbaBySeason[String(year)]?.[eventKey(event.title)];
       if (eventCode) {
         heading.append($('<a class="competition-tba"></a>')
@@ -98,7 +98,7 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
           if (award.date && award.date.replace(/^0/, '') !== event.date.replace(/^0/, '')) item.append(displayDate($, award.date));
           awards.append(item);
         }
-        info.append($('<div class="competition-awards-panel"></div>').append($('<h4></h4>').text('Awards'), awards));
+        info.append($('<div class="competition-awards-panel"></div>').append($('<h5></h5>').text('Awards'), awards));
       }
       list.append(card.append(info));
     }
@@ -107,7 +107,7 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
 
   const title = $.root().children('.outreach-title').find('h1').first().text().trim();
   $.root().children().remove();
-  const intro = $('<section class="collection-heading competitions-heading"></section>')
-    .append($('<h1></h1>').text(title || 'Competitions and Awards'));
-  $.root().append(intro, catalog);
+  const intro = $('<div class="collection-heading competitions-heading"></div>')
+    .append($('<h2 id="competitions-heading"></h2>').text(title || 'Competitions and Awards'));
+  $.root().append($('<section id="competitions" aria-labelledby="competitions-heading"></section>').append(intro, catalog));
 }

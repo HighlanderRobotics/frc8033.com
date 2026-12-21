@@ -4,9 +4,12 @@ import { formatPageTitle } from '../lib/title-format.mjs';
 
 interface Props {
   route: string;
+  fragment?: string;
 }
 
 const destination = withBase(Astro.props.route + '/');
+const fragment = Astro.props.fragment ?? '';
+const fallback = destination + fragment;
 const canonical = new URL(destination, Astro.site);
 ---
 <!doctype html>
@@ -17,12 +20,12 @@ const canonical = new URL(destination, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="canonical" href={canonical.href} />
     <title>{formatPageTitle('Page Moved')}</title>
-    <script is:inline define:vars={{ destination }}>
-      location.replace(destination + location.search + location.hash);
+    <script is:inline define:vars={{ destination, fragment }}>
+      location.replace(destination + location.search + (location.hash || fragment));
     </script>
-    <noscript><meta http-equiv="refresh" content={`0;url=${destination}`} /></noscript>
+    <noscript><meta http-equiv="refresh" content={`0;url=${fallback}`} /></noscript>
   </head>
   <body>
-    <p>This page has moved. <a href={destination}>Continue to the new address.</a></p>
+    <p>This page has moved. <a href={fallback}>Continue to the new address.</a></p>
   </body>
 </html>

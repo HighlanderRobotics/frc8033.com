@@ -52,3 +52,25 @@ test('robot catalog links each season year and Banshee keeps the revised competi
   await expect(page.locator('main')).toContainText('Milstein Division finals');
   await expect(page.locator('main')).not.toContainText('Banshee lead us');
 });
+
+
+test('the former competitions page opens the full competition history on Robots', async ({page, baseURL}) => {
+  await page.goto('./competitions-and-awards/?ref=bookmark');
+  await expect(page).toHaveURL(new URL('robots/overview/?ref=bookmark#competitions', baseURL!).href);
+  await expect(page.getByRole('heading', {name:'Meet Our Robots',exact:true})).toBeVisible();
+  await expect(page.locator('#competitions').getByRole('heading', {name:'Competitions and Awards',exact:true})).toBeVisible();
+  await expect(page.locator('#competitions .competition-tba').first()).toHaveAttribute('href', /thebluealliance\.com\/event\//);
+});
+
+test('About shows the banner display beside the team story on wide screens', async ({page}) => {
+  await page.goto('./about-the-team/');
+  const awards = page.getByRole('complementary', {name:'Blue Banners'});
+  await expect(awards).toBeVisible();
+  await expect(awards.getByRole('link', {name:/FIRST Impact Award/})).toBeVisible();
+  const layout = await page.locator('.about-story').evaluate(story => {
+    const sidebar = story.querySelector('aside')!.getBoundingClientRect();
+    const team = story.querySelector('.about-team')!.getBoundingClientRect();
+    return {width:innerWidth, beside:sidebar.right < team.left, above:sidebar.bottom < team.top};
+  });
+  expect(layout.width > 740 ? layout.beside : layout.above).toBe(true);
+});

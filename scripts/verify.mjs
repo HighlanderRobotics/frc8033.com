@@ -8,13 +8,15 @@ import { pageBody } from '../src/lib/page-content.mjs';
 import { formatPageTitle, isPageTitle, shortTitleForRoute } from '../src/lib/title-format.mjs';
 import { parse as parseYaml } from 'yaml';
 import { createPaths } from '../src/lib/paths.mjs';
-import { hiddenRobotRoutes, siteAliases } from '../src/lib/robot-publication.mjs';
+import { hiddenRobotRoutes, legacyFragment, siteAliases } from '../src/lib/robot-publication.mjs';
 const { withBase, withoutBase } = createPaths(basePath);
 const m = JSON.parse(await readFile('archive/2026-11-05/manifest.json','utf8'));
 const errors = []; let links = 0; let media = 0;
 const pages = await readPages();
 const robotData = JSON.parse(await readFile('src/data/robots.json','utf8'));
 const tbaEvents = JSON.parse(await readFile('src/data/competition-tba.json', 'utf8'));
+const bannerConfig = JSON.parse(await readFile('config/blue-banners.json', 'utf8'));
+const competitionHistory = parseYaml(await readFile('src/content/competitions/history.yml', 'utf8'));
 const hidden = hiddenRobotRoutes(robotData);
 const visibleRobots = robotData.filter(robot => !hidden.has(robot.route));
 const legacyRoutes = JSON.parse(await readFile('src/data/legacy-routes.json','utf8'));
@@ -29,7 +31,7 @@ for (const [legacy, route] of aliases) {
   if (!routes.has(route) || aliases.has(route) || routes.has(legacy)) errors.push(`Invalid legacy route: ${legacy} → ${route}`);
   const $ = load(await readFile('dist' + legacy + '/index.html', 'utf8'));
   if ($('link[rel=canonical]').attr('href') !== new URL(withBase(route + '/'), site).href ||
-      $('meta[name=robots]').attr('content') !== 'noindex' || $('a').attr('href') !== withBase(route + '/') ||
+      $('meta[name=robots]').attr('content') !== 'noindex' || $('a').attr('href') !== withBase(route + '/') + legacyFragment(legacy) ||
       $('main[data-pagefind-body]').length) errors.push(`Invalid page redirect: ${legacy}`);
 }
 for (const page of visiblePages) {
@@ -64,8 +66,9 @@ for (const page of visiblePages) {
     if ($('.robot-summary').length !== robotRoutes.length) errors.push('Robot overview does not include every robot');
     for (const robot of robotRoutes) if (!$(`a.robot-summary[href="${withBase(robot.route+'/')}"]`).length) errors.push('Robot overview missing '+robot.route);
   }
-  if (page.route === '/competitions-and-awards') {
-    const original = load(pageBody(page));
+  if (page.route === '/robots/overview') {
+    if ($('#competitions').length !== 1 || !$('#competitions').find('.competition-season').length) errors.push('Missing competitions on Robots');
+    const original = load(pageBody(competitionHistory));
     if ($('.competition-season .competition-card, .competition-season .competition-awards > li').length !== original('section.award-block > .row').filter((_, el) => original(el).children().length || original(el).text().trim()).length) {
       errors.push('The competition archive must keep every listed event and award');
     }
@@ -101,6 +104,12 @@ for (const page of visiblePages) {
     errors.push(`${page.route}: FIRST introduction belongs on Home only`);
   }
   if (page.route === '/about-the-team') {
+    const banners = $('.about-banners .about-banner');
+    if (banners.length !== bannerConfig.banners.length) errors.push('About page did not render all configured blue banners');
+    for (const [index,banner] of bannerConfig.banners.entries()) {
+      if (banners.eq(index).attr('href') !== 'https://www.thebluealliance.com/event/' + banner.eventCode ||
+          !banners.eq(index).text().includes(banner.award)) errors.push('Incorrect blue banner: ' + banner.eventCode);
+    }
     for (const [key,value] of Object.entries(website.statistics)) {
       const matches = $(`main [data-site-value="${key}"]`).toArray();
       if (!matches.length || matches.some(el => $(el).text() !== value)) errors.push(`About page statistic does not use config: ${key}`);

@@ -11,9 +11,9 @@ test('the About metrics and introduction use the same current student count', ()
   const about = parse(aboutSource);
   const $ = load(presentContent(pageBody(about), about.route));
   const { currentStudents } = website.statistics;
-  expect($('.features-block').filter((_, el) => $(el).text().includes('Current Students')).text())
+  expect($('.about-stat').filter((_, el) => $(el).text().includes('Current students')).text())
     .toContain(currentStudents);
-  expect($('.hero-heading-left p').first().text()).toContain(`${currentStudents} students`);
+  expect($('.about-team p').first().text()).toContain(`${currentStudents} students`);
 });
 
 test('the FAQ explains district competition rather than regionals', () => {

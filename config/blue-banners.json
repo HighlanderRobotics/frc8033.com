@@ -1,0 +1,16 @@
+{
+  "banners": [
+    {
+      "year": 2026,
+      "award": "FIRST Impact Award",
+      "event": "San Francisco District",
+      "eventCode": "2026casnf"
+    },
+    {
+      "year": 2025,
+      "award": "Engineering Inspiration Award",
+      "event": "Orange County Regional",
+      "eventCode": "2025caoc"
+    }
+  ]
+}

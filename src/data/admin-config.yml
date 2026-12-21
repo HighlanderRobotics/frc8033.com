@@ -43,6 +43,13 @@ collections:
     identifier_field: title
     summary: '{{title}} — {{route}}'
     fields: *page_fields
+  - name: robot_history
+    label: Competitions and awards
+    files:
+      - name: history
+        label: Competition history on Robots
+        file: src/content/competitions/history.yml
+        fields: *page_fields
   - name: shared
     label: Shared website settings
     files:
@@ -73,6 +80,20 @@ collections:
             fields:
               - {label: Next season, name: season, widget: string}
               - {label: Opening month and year, name: opens, widget: string}
+      - name: blue_banners
+        label: Featured blue banners
+        file: config/blue-banners.json
+        fields:
+          - label: Banners
+            name: banners
+            widget: list
+            summary: '{{fields.year}} — {{fields.award}}'
+            fields:
+              - {label: Season year, name: year, widget: number, value_type: int}
+              - {label: Award, name: award, widget: string}
+              - {label: Event, name: event, widget: string}
+              - {label: The Blue Alliance event code, name: eventCode, widget: string}
+              - {label: Banner photo, name: image, widget: image, required: false}
       - name: chrome
         label: Header and footer
         file: src/data/chrome.yml
