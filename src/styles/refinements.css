@@ -74,11 +74,11 @@ main[data-page="/faq"] > .body-section { max-width:1000px;margin:auto;padding-to
 .migration-faq > .w-dropdown-list { position:static;display:block;min-width:0;width:100%;padding:4px 22px 18px;background:white;border:0; }
 .migration-faq:not([open]) > .w-dropdown-list { display:none; }
 .migration-faq .w-dropdown-link { padding:12px 0 0;margin:0;white-space:normal;color:#4e4356;font:400 16px/1.7 Heebo,Arial,sans-serif; }
-main[data-page="/meet-the-team"] { max-width:1120px;margin:auto;padding:0 24px 64px; }
+main[data-page="/meet-the-team"] { width:100%;max-width:1320px;margin:auto;padding:0 clamp(24px,4vw,56px) 64px; }
 main[data-page="/meet-the-team"] .section-24 { margin:0;padding:56px 0 24px; }
 main[data-page="/meet-the-team"] .heading-53 { position:static;height:auto;padding:0;margin:0;font-size:clamp(36px,5vw,64px);line-height:1.15; }
 main[data-page="/meet-the-team"] .section-27 { padding:12px 0 32px;background:none; }
-main[data-page="/meet-the-team"] .image-47 { display:block;width:100%;max-width:800px;height:auto;max-height:440px;object-fit:cover;margin:auto;border-radius:14px;box-shadow:none; }
+main[data-page="/meet-the-team"] .image-47 { display:block;width:100%;height:auto;max-height:none;object-fit:contain;margin:auto;border-radius:14px;box-shadow:none; }
 main .profile-name { margin:18px 0 6px;font-size:26px;line-height:1.25;color:var(--brand); }
 main .member-position { margin:0 0 16px;font-size:18px;font-weight:500;line-height:1.45; }
 main[data-page^="/robots/"] .div-block-39 { display:block;width:calc(100% - 48px);max-width:1120px;margin:0 auto 40px;padding:28px;background:#f3f0f6;border-radius:12px; }

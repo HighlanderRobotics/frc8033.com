@@ -15,6 +15,7 @@ const errors = []; let links = 0; let media = 0;
 const pages = await readPages();
 const robotData = JSON.parse(await readFile('src/data/robots.json','utf8'));
 const tbaEvents = JSON.parse(await readFile('src/data/competition-tba.json', 'utf8'));
+const mentorRoster = JSON.parse(await readFile('config/mentor-roster.json', 'utf8'));
 const studentLeaders = JSON.parse(await readFile('config/student-executives.json', 'utf8'));
 const bannerConfig = JSON.parse(await readFile('config/blue-banners.json', 'utf8'));
 const competitionHistory = parseYaml(await readFile('src/content/competitions/history.yml', 'utf8'));
@@ -113,9 +114,10 @@ for (const page of visiblePages) {
     errors.push(`${page.route}: FIRST introduction belongs on Home only`);
   }
   if (page.route === '/meet-the-team') {
-    const mentors = pages.find(entry => entry.route === '/mentors');
-    const mentorCount = mentors ? load(pageBody(mentors))('.profile-name').length : 0;
-    if (!mentorCount || $('#mentors .team-profile').length !== mentorCount) errors.push('Meet the Team mentor roster is incomplete');
+    const mentors = $('#mentors .team-profile h3').map((_,el) => $(el).text().trim()).get();
+    const expectedMentors = mentorRoster.mentors.map(entry => entry.name);
+    if (!expectedMentors.length || new Set(expectedMentors).size !== expectedMentors.length ||
+        JSON.stringify(mentors) !== JSON.stringify(expectedMentors)) errors.push('Meet the Team has the wrong mentor roster');
     const executives = $('#student-executives .team-profile h3').map((_, el) => $(el).text()).get();
     if (JSON.stringify(executives) !== JSON.stringify(studentLeaders.executives.map(entry => entry.name))) errors.push('Meet the Team has the wrong executives');
     if ($('.team-directory-nav').length) errors.push('Meet the Team should not show jump buttons');
