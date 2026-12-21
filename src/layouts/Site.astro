@@ -1,12 +1,14 @@
 ---
 import { chrome } from '../lib/chrome';
 import website from '../../config/website.json';
+import { formatPageTitle } from '../lib/title-format.mjs';
 import '../styles/global.css';
 import '../styles/refinements.css';
 import Header from '../components/Header.astro';
 import { presentFooter } from '../lib/presentation';
 import { withBase, withoutBase } from '../lib/urls';
 const { title, description, bodyClass = 'body', search = false } = Astro.props;
+const browserTitle = formatPageTitle(title);
 const canonicalPath = Astro.url.pathname.endsWith('.html')
   ? Astro.url.pathname
   : Astro.url.pathname.replace(/\/?$/, '/');
@@ -26,7 +28,7 @@ const canonicalPath = Astro.url.pathname.endsWith('.html')
         location.replace(preview.href);
       }
     </script>
-    <title>{title}</title>
+    <title>{browserTitle}</title>
     <meta name="description" content={description} />
     <link data-favicon="png" rel="icon" type="image/png" href={withBase('/favicon.png')} />
     <link data-favicon="svg" rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
@@ -41,7 +43,7 @@ const canonicalPath = Astro.url.pathname.endsWith('.html')
     </script>
     <link rel="apple-touch-icon" href={withBase('/favicon.png')} />
     <link rel="canonical" href={new URL(canonicalPath, Astro.site)} />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={browserTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     {chrome.css.map(href => <link rel="stylesheet" href={withBase(href)} />)}

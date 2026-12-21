@@ -13,7 +13,7 @@ collections:
     identifier_field: title
     summary: '{{title}} — {{route}}'
     fields: &page_fields
-      - {label: Title, name: title, widget: string}
+      - {label: Page label, name: title, widget: string, hint: 'CMS label. Browser titles are set in config/page-titles.json.'}
       - {label: Description, name: description, widget: text}
       - {label: Page URL, name: route, widget: hidden}
       - {label: Body class, name: bodyClass, widget: hidden}

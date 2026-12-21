@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../lib/urls';
+import { formatPageTitle } from '../lib/title-format.mjs';
 
 interface Props {
   route: string;
@@ -15,7 +16,7 @@ const canonical = new URL(destination, Astro.site);
     <meta name="robots" content="noindex" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="canonical" href={canonical.href} />
-    <title>Page moved | Highlander Robotics</title>
+    <title>{formatPageTitle('Page Moved')}</title>
     <script is:inline define:vars={{ destination }}>
       location.replace(destination + location.search + location.hash);
     </script>

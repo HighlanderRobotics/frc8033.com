@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../../lib/urls';
 import website from '../../../config/website.json';
+import { formatPageTitle } from '../../lib/title-format.mjs';
 ---
-<!doctype html><html lang={website.language}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex"/><title>{website.name} CMS</title><link href={withBase('/admin/config.yml')} type="text/yaml" rel="cms-config-url"/></head><body><script>import CMS from '@sveltia/cms'; CMS.init();</script></body></html>
+<!doctype html><html lang={website.language}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex"/><title>{formatPageTitle('CMS')}</title><link href={withBase('/admin/config.yml')} type="text/yaml" rel="cms-config-url"/></head><body><script>import CMS from '@sveltia/cms'; CMS.init();</script></body></html>

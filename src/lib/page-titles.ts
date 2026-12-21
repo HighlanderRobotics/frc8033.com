@@ -1,12 +1,8 @@
-import { parse } from 'yaml';
-import website from '../../config/website.json';
+import routes from '../../config/page-titles.json';
+import { formatPageTitle } from './title-format.mjs';
 
-const content = import.meta.glob('../content/pages/**/*.yml', { eager: true, query: '?raw', import: 'default' });
-export const pageTitles = Object.fromEntries(Object.values(content).map(source => {
-  const page = parse(source as string);
-  return [page.route, page.title];
-}));
-pageTitles['/search'] = `Find Robots, People & Projects | ${website.name}`;
+export const pageTitles = Object.fromEntries(Object.entries(routes).map(([route, label]) => [route, formatPageTitle(label)]));
+pageTitles['/search'] = formatPageTitle('Search');
 export const linkTitle = (href: string) => href?.startsWith('/') && !href.startsWith('//')
   ? pageTitles[href.split(/[?#]/)[0].replace(/\/$/, '') || '/']
   : undefined;

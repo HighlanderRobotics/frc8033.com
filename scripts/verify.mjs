@@ -5,6 +5,7 @@ import { readdir } from 'node:fs/promises';
 import { site, basePath, website, applicationOpening } from '../config/site.mjs';
 import { readPages } from './page-records.mjs';
 import { pageBody } from '../src/lib/page-content.mjs';
+import { formatPageTitle, isPageTitle, shortTitleForRoute } from '../src/lib/title-format.mjs';
 import { parse as parseYaml } from 'yaml';
 import { createPaths } from '../src/lib/paths.mjs';
 import { hiddenRobotRoutes, siteAliases } from '../src/lib/robot-publication.mjs';
@@ -35,7 +36,7 @@ for (const page of visiblePages) {
   const file = 'dist' + (page.route === '/' ? '/index.html' : page.route+'/index.html');
   const $ = load(await readFile(file,'utf8'));
   if (!$('main[data-pagefind-body]').length) errors.push(`${page.route}: missing search body`);
-  if ($('title').text() !== page.title || page.description.length < 60 || page.description.includes('Meet the TeamFAQ')) errors.push(`${page.route}: missing descriptive metadata`);
+  if ($('title').text() !== formatPageTitle(shortTitleForRoute(page.route)) || $('meta[property="og:title"]').attr('content') !== formatPageTitle(shortTitleForRoute(page.route)) || page.description.length < 60 || page.description.includes('Meet the TeamFAQ')) errors.push(`${page.route}: missing descriptive metadata`);
   if (!$('link[rel=icon][href$="favicon.svg"]').length) errors.push(`${page.route}: missing branded favicon`);
   if (!$('script').toArray().some(el=>$(el).text().includes('prefers-color-scheme: dark'))) errors.push(`${page.route}: missing adaptive favicon`);
   if (page.route === '/outreach/2019' && ($('#open-house img').attr('srcset') || !$('#open-house img[src$="IMG_0515.jpeg"]').length)) errors.push('Open House uses incorrectly oriented responsive images');
@@ -137,6 +138,7 @@ let urlReferences = 0;
 for (const file of output.filter(f=>f.endsWith('.html'))) {
   const html = await readFile(path.join('dist',file),'utf8');
   const $ = load(html);
+  if (!isPageTitle($('title').text())) errors.push(`${file}: expected a one- or two-word title with the site name`);
   const from = '/'+file.replaceAll('\\','/');
   for (const el of $('[href],[src],[poster],[action],[srcset]').toArray()) {
     for (const attr of ['href','src','poster','action']) {
