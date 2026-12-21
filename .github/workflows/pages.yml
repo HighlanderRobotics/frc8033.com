@@ -23,8 +23,7 @@ jobs:
     env:
       # Production is published at the domain root. Pages metadata can still
       # describe the project URL during cutover, so use the deploy target here.
-      SITE_URL: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'https://frc8033.com' || 'https://highlanderrobotics.github.io' }}
-      BASE_PATH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '/' || '/frc8033.com/' }}
+      SITE_PROFILE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'production' || 'preview' }}
       PUBLIC_CONTACT_ENDPOINT: ${{ vars.PUBLIC_CONTACT_ENDPOINT }}
       PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
     steps:

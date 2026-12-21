@@ -1,30 +1,81 @@
 backend:
   name: github
-  repo: HighlanderRobotics/frc8033.com
   branch: main
 media_folder: public/uploads
 public_folder: /uploads
 collections:
   - name: pages
-    label: Website pages
-    folder: src/content/pages
-    extension: json
-    format: json
+    label: Main pages
+    folder: src/content/pages/core
+    extension: yml
+    format: yaml
     create: false
     identifier_field: title
     summary: '{{title}} — {{route}}'
-    fields:
+    fields: &page_fields
       - {label: Title, name: title, widget: string}
       - {label: Description, name: description, widget: text}
       - {label: Page URL, name: route, widget: hidden}
       - {label: Body class, name: bodyClass, widget: hidden}
-      - {label: Page HTML, name: body, widget: text, hint: 'Preserved replica markup. Edit text and local image paths carefully; preview the build before publishing.'}
+      - label: Sections
+        name: sections
+        widget: list
+        min: 1
+        summary: '{{fields.label}}'
+        fields:
+          - {label: Section label, name: label, widget: string}
+          - {label: Section HTML, name: html, widget: text, hint: 'Edit text, links, or local image paths. Keep the layout classes and data-site-value attributes intact.'}
+  - name: robots
+    label: Robot pages
+    folder: src/content/pages/robots
+    extension: yml
+    format: yaml
+    create: false
+    identifier_field: title
+    summary: '{{title}} — {{route}}'
+    fields: *page_fields
+  - name: outreach
+    label: Outreach pages
+    folder: src/content/pages/outreach
+    extension: yml
+    format: yaml
+    create: false
+    identifier_field: title
+    summary: '{{title}} — {{route}}'
+    fields: *page_fields
   - name: shared
-    label: Shared navigation and footer
+    label: Shared website settings
     files:
+      - name: website
+        label: Website identity and statistics
+        file: config/website.json
+        fields:
+          - {label: Site name, name: name, widget: string}
+          - {label: Team number, name: teamNumber, widget: number, value_type: int}
+          - {label: Language, name: language, widget: string}
+          - {label: Repository, name: repository, widget: hidden}
+          - {label: Production origin, name: productionOrigin, widget: hidden}
+          - {label: Pages origin, name: githubPagesOrigin, widget: hidden}
+          - {label: Pages path, name: githubPagesPath, widget: hidden}
+          - {label: Public contact email, name: contactEmail, widget: string}
+          - label: Statistics
+            name: statistics
+            widget: object
+            fields:
+              - {label: Year established, name: yearEstablished, widget: string}
+              - {label: Robots built, name: robotsBuilt, widget: string}
+              - {label: Current students, name: currentStudents, widget: string}
+              - {label: Teams using Lovat, name: teamsUsingLovat, widget: string}
+          - {label: Registration fee, name: registrationFee, widget: string}
+          - label: Applications
+            name: applications
+            widget: object
+            fields:
+              - {label: Next season, name: season, widget: string}
+              - {label: Opening month and year, name: opens, widget: string}
       - name: chrome
         label: Header and footer
-        file: src/data/chrome.json
+        file: src/data/chrome.yml
         fields:
           - {label: Header HTML, name: header, widget: text}
           - {label: Footer HTML, name: footer, widget: text}

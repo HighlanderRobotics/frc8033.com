@@ -58,23 +58,12 @@ while (queue.length) {
   const text = $('body').text().replace(/\s+/g, ' ').trim();
   const forms = $('form').map((_, el) => ({ name: $(el).attr('name'), action: $(el).attr('action') || null, fields: $(el).find('input, textarea').map((_, f) => ({ name: $(f).attr('name'), type: $(f).attr('type'), required: $(f).is('[required]') })).get() })).get();
   const placeholders = $('a[href="#"]').map((_, el) => $(el).text().trim()).get();
-  const header = $('body > header').first().toString();
-  const footerEl = $('footer').first();
-  const footer = footerEl.toString();
   $('body > header, footer, script').remove();
   $('[data-w-id]').removeAttr('data-w-id');
   // Webflow runtime is replaced with small, accessible native controls.
   $('a[href]').each((_, el) => { const href = $(el).attr('href'); if (/^https?:\/\/(www\.)?frc8033\.com/.test(href)) $(el).attr('href', new URL(href).pathname); });
-  const body = $('body').html();
   manifest.pages.push({ route, title, description, filename, css, bodyClass: $('body').attr('class') || '', forms, placeholders, images: $('img').length, emptyAltImages: $('img[alt=""]').length });
   await writeFile(`${root}/pages/${filename}.txt`, text);
-  await mkdir('src/content/pages', { recursive: true });
-  const record = { route, title, description, bodyClass: $('body').attr('class') || '', body };
-  await writeFile(`src/content/pages/${filename.replace('.html', '.json')}`, JSON.stringify(record, null, 2));
-  if (route === '/') {
-    await mkdir('src/data', { recursive: true });
-    await writeFile('src/data/chrome.json', JSON.stringify({ header, footer, css }, null, 2));
-  }
   console.log('Archived', route);
 }
 // Fonts requested by the original WebFont loader, downloaded as local styles/assets.

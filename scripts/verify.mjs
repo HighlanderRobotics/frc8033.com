@@ -2,13 +2,16 @@ import { load } from 'cheerio';
 import { readFile, access, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { readdir } from 'node:fs/promises';
-import { site, basePath } from '../config/site.mjs';
+import { site, basePath, website, applicationOpening } from '../config/site.mjs';
+import { readPages } from './page-records.mjs';
+import { pageBody } from '../src/lib/page-content.mjs';
+import { parse as parseYaml } from 'yaml';
 import { createPaths } from '../src/lib/paths.mjs';
 import { hiddenRobotRoutes, siteAliases } from '../src/lib/robot-publication.mjs';
 const { withBase, withoutBase } = createPaths(basePath);
 const m = JSON.parse(await readFile('archive/2026-11-05/manifest.json','utf8'));
 const errors = []; let links = 0; let media = 0;
-const pages = await Promise.all((await readdir('src/content/pages')).filter(f => f.endsWith('.json')).map(async f => JSON.parse(await readFile('src/content/pages/'+f, 'utf8'))));
+const pages = await readPages();
 const robotData = JSON.parse(await readFile('src/data/robots.json','utf8'));
 const tbaEvents = JSON.parse(await readFile('src/data/competition-tba.json', 'utf8'));
 const hidden = hiddenRobotRoutes(robotData);
@@ -42,7 +45,7 @@ for (const page of visiblePages) {
   if (robotYears.join(',') !== visibleRobots.map(robot=>robot.year).sort((a,b)=>b-a).join(',')) errors.push(`${page.route}: robot menu missing entries or out of order`);
   if (page.route === '/contact') {
     const form = $('main form[data-contact-form]');
-    if (form.length !== 1 || form.find('[required][name]').length !== 3 || !$('main a[href="mailto:frc8033@piedmontmakers.org"]').length || $('main iframe').length) {
+    if (form.length !== 1 || form.find('[required][name]').length !== 3 || !$(`main a[href="mailto:${website.contactEmail}"]`).length || $('main iframe').length) {
       errors.push('Contact page must include the native form and direct email alternative');
     }
   }
@@ -61,7 +64,7 @@ for (const page of visiblePages) {
     for (const robot of robotRoutes) if (!$(`a.robot-summary[href="${withBase(robot.route+'/')}"]`).length) errors.push('Robot overview missing '+robot.route);
   }
   if (page.route === '/competitions-and-awards') {
-    const original = load(page.body);
+    const original = load(pageBody(page));
     if ($('.competition-season .competition-card, .competition-season .competition-awards > li').length !== original('section.award-block > .row').filter((_, el) => original(el).children().length || original(el).text().trim()).length) {
       errors.push('The competition archive must keep every listed event and award');
     }
@@ -85,8 +88,14 @@ for (const page of visiblePages) {
   }
   if (page.route === '/' && ($('main .paddo-feature, main .section-6, main .section-7 a').length ||
       $('.section-7 .heading-4').text() !== 'Applications have closed' ||
-      $('.section-7 .text-block-3').text() !== 'Applications for the 2027–28 season will open in May 2027.')) {
+      $('.section-7 .text-block-3').text() !== applicationOpening)) {
     errors.push('Homepage must omit the Paddo feature and show that applications have closed');
+  }
+  if (page.route === '/about-the-team') {
+    for (const [key,value] of Object.entries(website.statistics)) {
+      const matches = $(`main [data-site-value="${key}"]`).toArray();
+      if (!matches.length || matches.some(el => $(el).text() !== value)) errors.push(`About page statistic does not use config: ${key}`);
+    }
   }
   if ($('main').attr('data-page') !== page.route) errors.push(`${page.route}: deployment base leaked into styling route`);
   if ($('main h1').length !== 1) errors.push(`${page.route}: expected one main heading`);
@@ -146,8 +155,15 @@ for (const file of cssFiles) {
   const css = await readFile(path.join('dist',file),'utf8');
   for (const match of css.matchAll(/url\((?:"([^"]+)"|'([^']+)'|([^)]*))\)/g)) await checkUrl((match[1]||match[2]||match[3]).trim(),'/'+file.replaceAll('\\','/'),file);
 }
-const cms = await readFile('dist/admin/config.yml','utf8');
-for (const expected of [`site_url: ${new URL(basePath,site).href}`,`display_url: ${new URL(basePath,site).href}`,`public_folder: ${withBase('/uploads')}`]) if (!cms.includes(expected)) errors.push('CMS missing '+expected);
+const cms = parseYaml(await readFile('dist/admin/config.yml','utf8'));
+for (const [key,expected] of Object.entries({site_url:new URL(basePath,site).href, display_url:new URL(basePath,site).href, public_folder:withBase('/uploads')})) {
+  if (cms[key] !== expected) errors.push('CMS incorrect '+key);
+}
+if (cms.backend.repo !== website.repository) errors.push('CMS incorrect repository');
+for (const group of ['core','robots','outreach']) {
+  if (!cms.collections.some(collection => collection.folder === `src/content/pages/${group}` &&
+      collection.fields.some(field => field.name === 'sections'))) errors.push(`CMS missing page sections: ${group}`);
+}
 const sitemap = load(await readFile('dist/sitemap.xml','utf8'), {xmlMode:true});
 const sitemapPaths = new Set(sitemap('loc').map((_,el)=>{
   const url = sitemap(el).text();

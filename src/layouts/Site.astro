@@ -1,5 +1,6 @@
 ---
-import chrome from '../data/chrome.json';
+import { chrome } from '../lib/chrome';
+import website from '../../config/website.json';
 import '../styles/global.css';
 import '../styles/refinements.css';
 import Header from '../components/Header.astro';
@@ -11,7 +12,7 @@ const canonicalPath = Astro.url.pathname.endsWith('.html')
   : Astro.url.pathname.replace(/\/?$/, '/');
 ---
 <!doctype html>
-<html lang="en">
+<html lang={website.language}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

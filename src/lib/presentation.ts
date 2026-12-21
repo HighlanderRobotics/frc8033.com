@@ -3,7 +3,7 @@ import { withBase, pageUrl, srcset } from './urls';
 import { linkTitle } from './page-titles';
 import { organizeCompetitionSeasons } from './competition-seasons';
 import robots from '../data/robots.json';
-import { currentStudents } from '../data/team';
+import { website, applicationOpening } from '../../config/site.mjs';
 import { hiddenRobotRoutes, robotOverview } from './robot-publication.mjs';
 
 // Keep the original finale photos, without inheriting Webflow's fixed containers.
@@ -34,7 +34,12 @@ function prefixMarkup($: ReturnType<typeof load>) {
 /** Normalize imported presentation markup without changing the archived evidence or CMS source. */
 export function presentContent(html: string, route: string) {
   const $ = load(html, null, false);
-  if (route === '/about-the-team') $('[data-current-students]').text(currentStudents);
+  const siteValues = { ...website.statistics, registrationFee: website.registrationFee, applicationOpening };
+  $('[data-site-value]').each((_, el) => {
+    const key = $(el).attr('data-site-value') as keyof typeof siteValues;
+    if (!Object.hasOwn(siteValues, key)) throw new Error(`Unknown site value '${key}' on ${route}`);
+    $(el).text(siteValues[key]);
+  });
   if (route === robotOverview) {
     const hidden = hiddenRobotRoutes(robots);
     $('.robot-summary').filter((_, el) => hidden.has($(el).attr('href') ?? '')).remove();
@@ -125,7 +130,8 @@ export function presentFooter(html: string, route: string) {
   const $ = load(html, null, false);
   $('a[aria-current]').removeAttr('aria-current').removeClass('w--current');
   $(`a[href="${route}"]`).attr('aria-current', 'page');
-  $('.footer-brand img').attr('alt', '8033 Highlander Robotics');
+  $('.footer-brand img').attr('alt', `${website.teamNumber} ${website.name}`);
+  $('[data-site-email]').attr('href', `mailto:${website.contactEmail}`).text(website.contactEmail);
   $('.footer-social-link').each((_, el) => {
     const href = $(el).attr('href') || '';
     $(el).attr('aria-label', href.includes('youtube') ? 'YouTube' : href.includes('instagram') ? 'Instagram' : 'GitHub');

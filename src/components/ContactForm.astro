@@ -1,4 +1,5 @@
 ---
+import website from '../../config/website.json';
 const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT?.trim();
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim();
 const configured = Boolean(endpoint && siteKey);
@@ -24,7 +25,7 @@ const configured = Boolean(endpoint && siteKey);
     <noscript><p>Enable JavaScript to use this form, or email us directly.</p></noscript>
   </form>
   <div class="contact-form-alternative">
-    <p>You can also email <a href="mailto:frc8033@piedmontmakers.org">frc8033@piedmontmakers.org</a>.</p>
+    <p>You can also email <a href={`mailto:${website.contactEmail}`}>{website.contactEmail}</a>.</p>
   </div>
 </section>
 

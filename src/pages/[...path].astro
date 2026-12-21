@@ -2,6 +2,7 @@
 import Site from '../layouts/Site.astro';
 import { getCollection } from 'astro:content';
 import { presentContent } from '../lib/presentation';
+import { pageBody } from '../lib/page-content.mjs';
 import RobotViewer from '../components/RobotViewer.astro';
 import ContactForm from '../components/ContactForm.astro';
 import LegacyRedirect from '../components/LegacyRedirect.astro';
@@ -17,7 +18,7 @@ export async function getStaticPaths() {
   ];
 }
 const { page, redirect } = Astro.props;
-const html = page ? presentContent(page.body, page.route) : '';
+const html = page ? presentContent(pageBody(page), page.route) : '';
 const subsystemStart = html.indexOf('<div class="div-block-55"');
 const viewerPosition = subsystemStart < 0 ? 0 : subsystemStart;
 ---

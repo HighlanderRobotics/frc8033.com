@@ -2,7 +2,7 @@
 
 Current default deployment URL: `https://highlanderrobotics.github.io/frc8033.com/`. Local preview starts at `http://localhost:4321/frc8033.com/`. See the README's GitHub Pages URL instructions for custom-domain overrides. The examples below that use `/admin/` refer to the logical path within this project base.
 
-CMS configuration is now authored in `src/data/admin-config.yml` and emitted by `src/pages/admin/config.yml.ts`; generated metadata and upload URLs follow the deployment base. Logical content URLs remain unchanged in source, preserving CMS editing and the archived evidence.
+CMS configuration is now authored in `src/data/admin-config.yml` and emitted by `src/pages/admin/config.yml.ts`; generated metadata and upload URLs follow the deployment base. Page content is grouped by main pages, robots, and outreach under `src/content/pages/`, with named YAML sections and unchanged logical URLs. `config/website.json` supplies public statistics and site defaults.
 
 ## Architecture
 
