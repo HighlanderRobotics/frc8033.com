@@ -3,20 +3,28 @@ import sharp from 'sharp';
 import { readFile, access, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { readdir } from 'node:fs/promises';
-import { site, basePath } from '../config/site.mjs';
+import { site, basePath, website, applicationOpening } from '../config/site.mjs';
+import { readPages } from './page-records.mjs';
+import { pageBody } from '../src/lib/page-content.mjs';
+import { formatPageTitle, isPageTitle, shortTitleForRoute } from '../src/lib/title-format.mjs';
+import { parse as parseYaml } from 'yaml';
 import { createPaths } from '../src/lib/paths.mjs';
-import { hiddenRobotRoutes, siteAliases } from '../src/lib/robot-publication.mjs';
+import { hiddenRobotRoutes, legacyFragment, siteAliases } from '../src/lib/robot-publication.mjs';
 const { withBase, withoutBase } = createPaths(basePath);
 const m = JSON.parse(await readFile('archive/2026-11-05/manifest.json','utf8'));
 const errors = []; let links = 0; let media = 0;
-const pages = await Promise.all((await readdir('src/content/pages')).filter(f => f.endsWith('.json')).map(async f => JSON.parse(await readFile('src/content/pages/'+f, 'utf8'))));
+const pages = await readPages();
 const robotData = JSON.parse(await readFile('src/data/robots.json','utf8'));
 const tbaEvents = JSON.parse(await readFile('src/data/competition-tba.json', 'utf8'));
+const mentorRoster = JSON.parse(await readFile('config/mentor-roster.json', 'utf8'));
+const studentLeaders = JSON.parse(await readFile('config/student-executives.json', 'utf8'));
+const bannerConfig = JSON.parse(await readFile('config/blue-banners.json', 'utf8'));
+const competitionHistory = parseYaml(await readFile('src/content/competitions/history.yml', 'utf8'));
 const hidden = hiddenRobotRoutes(robotData);
 const visibleRobots = robotData.filter(robot => !hidden.has(robot.route));
 const legacyRoutes = JSON.parse(await readFile('src/data/legacy-routes.json','utf8'));
 const aliases = siteAliases(robotData, legacyRoutes);
-const visiblePages = pages.filter(page => !hidden.has(page.route));
+const visiblePages = pages.filter(page => !hidden.has(page.route) && !aliases.has(page.route));
 const routes = new Set([...visiblePages.map(p => p.route),'/search','/admin','/404']);
 const live = JSON.parse(await readFile('docs/url-compatibility/live-site.json', 'utf8'));
 for (const legacy of [...m.pages, ...live.pages]) {
@@ -26,14 +34,17 @@ for (const [legacy, route] of aliases) {
   if (!routes.has(route) || aliases.has(route) || routes.has(legacy)) errors.push(`Invalid legacy route: ${legacy} → ${route}`);
   const $ = load(await readFile('dist' + legacy + '/index.html', 'utf8'));
   if ($('link[rel=canonical]').attr('href') !== new URL(withBase(route + '/'), site).href ||
-      $('meta[name=robots]').attr('content') !== 'noindex' || $('a').attr('href') !== withBase(route + '/') ||
+      $('meta[name=robots]').attr('content') !== 'noindex' || $('a').attr('href') !== withBase(route + '/') + legacyFragment(legacy) ||
       $('main[data-pagefind-body]').length) errors.push(`Invalid page redirect: ${legacy}`);
 }
+let renderedCompetitionRecords = 0;
+let renderedAwards = 0;
+let overviewAwardPills = 0;
 for (const page of visiblePages) {
   const file = 'dist' + (page.route === '/' ? '/index.html' : page.route+'/index.html');
   const $ = load(await readFile(file,'utf8'));
   if (!$('main[data-pagefind-body]').length) errors.push(`${page.route}: missing search body`);
-  if ($('title').text() !== page.title || page.description.length < 60 || page.description.includes('Meet the TeamFAQ')) errors.push(`${page.route}: missing descriptive metadata`);
+  if ($('title').text() !== formatPageTitle(shortTitleForRoute(page.route)) || $('meta[property="og:title"]').attr('content') !== formatPageTitle(shortTitleForRoute(page.route)) || page.description.length < 60 || page.description.includes('Meet the TeamFAQ')) errors.push(`${page.route}: missing descriptive metadata`);
   if (!$('link[rel=icon][href$="favicon.svg"]').length) errors.push(`${page.route}: missing branded favicon`);
   if (!$('script').toArray().some(el=>$(el).text().includes('prefers-color-scheme: dark'))) errors.push(`${page.route}: missing adaptive favicon`);
   if (page.route === '/outreach/2019') {
@@ -59,14 +70,12 @@ for (const page of visiblePages) {
   if (robotYears.join(',') !== visibleRobots.map(robot=>robot.year).sort((a,b)=>b-a).join(',')) errors.push(`${page.route}: robot menu missing entries or out of order`);
   if (page.route === '/contact') {
     const form = $('main form[data-contact-form]');
-    if (form.length !== 1 || form.find('[required][name]').length !== 3 || !$('main a[href="mailto:frc8033@piedmontmakers.org"]').length || $('main iframe').length) {
+    if (form.length !== 1 || form.find('[required][name]').length !== 3 || !$(`main a[href="mailto:${website.contactEmail}"]`).length || $('main iframe').length) {
       errors.push('Contact page must include the native form and direct email alternative');
     }
   }
-  if (page.route === '/robots/2026') {
-    const model = $('[data-robot-viewer]').attr('data-model-url');
-    if (!model) errors.push('Wisp page missing interactive viewer');
-    else await checkUrl(model,page.route+'/','Wisp model');
+  if (page.route === '/robots/2026' && $('[data-robot-viewer]').length) {
+    errors.push('Wisp page must not render the retired 3D viewer');
   }
   if (page.route === '/robots/overview') {
     for (const robot of visibleRobots) {
@@ -77,23 +86,31 @@ for (const page of visiblePages) {
     if ($('.robot-summary').length !== robotRoutes.length) errors.push('Robot overview does not include every robot');
     for (const robot of robotRoutes) if (!$(`a.robot-summary[href="${withBase(robot.route+'/')}"]`).length) errors.push('Robot overview missing '+robot.route);
   }
-  if (page.route === '/competitions-and-awards') {
-    const original = load(page.body);
-    if ($('.competition-season .competition-card, .competition-season .competition-awards > li').length !== original('section.award-block > .row').filter((_, el) => original(el).children().length || original(el).text().trim()).length) {
-      errors.push('The competition archive must keep every listed event and award');
+  if (page.route === '/robots/overview') {
+    if ($('#competitions.robot-catalog').length !== 1) errors.push('Missing robot results catalog');
+    overviewAwardPills = $('.robot-summary .robot-award-pills > li').toArray().reduce((sum, el) => {
+      const count = Number($(el).attr('data-award-count'));
+      if (!Number.isInteger(count) || count < 1 || $(el).find('.robot-award-count').text() !== 'x' + count) {
+        errors.push('Invalid award count on a robot card');
+      }
+      return sum + count;
+    }, 0);
+  }
+  const seasonRobot = visibleRobots.find(robot => robot.route === page.route);
+  if (seasonRobot) {
+    const season = $('#competitions.competition-season');
+    if (season.length !== 1 || Number(season.attr('data-season')) !== seasonRobot.year) {
+      errors.push(page.route + ': missing or mismatched competition season');
     }
-    const expectedLinks = Object.values(tbaEvents).flatMap(Object.values)
+    const expectedLinks = Object.values(tbaEvents[seasonRobot.year] ?? {})
       .map(code => 'https://www.thebluealliance.com/event/' + code).sort();
-    const renderedLinks = $('.competition-card a.competition-tba').map((_,el) => $(el).attr('href')).get().sort();
-    if (JSON.stringify(expectedLinks) !== JSON.stringify(renderedLinks)) errors.push('Competition archive links do not match the verified TBA events');
-    const seen = new Set();
-    $('.competition-season').each((_, el) => {
-      const year = $(el).attr('data-season');
-      if (!year || seen.has(year)) errors.push('Competition archive must use one row per year');
-      seen.add(year);
-    });
-    if (!seen.size || $('.competition-season time').toArray().some(el =>
-      !/^[A-Z][a-z]+ 20\d{2}$/.test($(el).text()))) errors.push('Competition dates must spell out the month');
+    const renderedLinks = season.find('a.competition-tba').map((_,el) => $(el).attr('href')).get().sort();
+    if (JSON.stringify(expectedLinks) !== JSON.stringify(renderedLinks)) errors.push(page.route + ': competition links do not match the verified TBA events');
+    if (season.find('time').toArray().some(el => !/^[A-Z][a-z]+ 20\d{2}$/.test($(el).text()))) {
+      errors.push(page.route + ': competition dates must spell out the month');
+    }
+    renderedAwards += season.find('.competition-awards > li').length;
+    renderedCompetitionRecords += season.find('.competition-card, .competition-awards > li').length;
   }
   if (page.route === '/outreach/overview') {
     const outreachPages = pages.filter(p => p.route.startsWith('/outreach/') && p.route !== page.route);
@@ -102,8 +119,39 @@ for (const page of visiblePages) {
   }
   if (page.route === '/' && ($('main .paddo-feature, main .section-6, main .section-7 a').length ||
       $('.section-7 .heading-4').text() !== 'Applications have closed' ||
-      $('.section-7 .text-block-3').text() !== 'Applications for the 2027–28 season will open in May 2027.')) {
+      $('.section-7 .text-block-3').text() !== applicationOpening)) {
     errors.push('Homepage must omit the Paddo feature and show that applications have closed');
+  }
+  const firstIntro = $('main .first-intro');
+  if (page.route === '/') {
+    if (firstIntro.length !== 1 || firstIntro.find('h2').text() !== 'What is FIRST®?' ||
+        firstIntro.find('p').length !== 3 || firstIntro.find('iframe[title]').length !== 1 ||
+        !firstIntro.next().find('.homepage-sponsors').length) errors.push('Home must introduce FIRST before sponsors');
+  } else if (firstIntro.length) {
+    errors.push(`${page.route}: FIRST introduction belongs on Home only`);
+  }
+  if (page.route === '/meet-the-team') {
+    const mentors = $('#mentors .team-profile h3').map((_,el) => $(el).text().trim()).get();
+    const expectedMentors = mentorRoster.mentors.map(entry => entry.name);
+    if (!expectedMentors.length || new Set(expectedMentors).size !== expectedMentors.length ||
+        JSON.stringify(mentors) !== JSON.stringify(expectedMentors)) errors.push('Meet the Team has the wrong mentor roster');
+    const executives = $('#student-executives .team-profile h3').map((_, el) => $(el).text()).get();
+    if (JSON.stringify(executives) !== JSON.stringify(studentLeaders.executives.map(entry => entry.name))) errors.push('Meet the Team has the wrong executives');
+    if ($('.team-directory-nav').length) errors.push('Meet the Team should not show jump buttons');
+
+  }
+  if (page.route === '/about-the-team') {
+    if ($('.about-kicker, .about-awards > :not(.about-banners)').length) errors.push('About should show only the banners, without surrounding labels');
+    const banners = $('.about-banners .about-banner');
+    if (banners.length !== bannerConfig.banners.length) errors.push('About page did not render all configured blue banners');
+    for (const [index,banner] of bannerConfig.banners.entries()) {
+      if (banners.eq(index).attr('href') !== 'https://www.thebluealliance.com/event/' + banner.eventCode ||
+          !banners.eq(index).text().includes(banner.award)) errors.push('Incorrect blue banner: ' + banner.eventCode);
+    }
+    for (const [key,value] of Object.entries(website.statistics)) {
+      const matches = $(`main [data-site-value="${key}"]`).toArray();
+      if (!matches.length || matches.some(el => $(el).text() !== value)) errors.push(`About page statistic does not use config: ${key}`);
+    }
   }
   if ($('main').attr('data-page') !== page.route) errors.push(`${page.route}: deployment base leaked into styling route`);
   if ($('main h1').length !== 1) errors.push(`${page.route}: expected one main heading`);
@@ -145,6 +193,7 @@ let urlReferences = 0;
 for (const file of output.filter(f=>f.endsWith('.html'))) {
   const html = await readFile(path.join('dist',file),'utf8');
   const $ = load(html);
+  if (!isPageTitle($('title').text())) errors.push(`${file}: expected a one- or two-word title with the site name`);
   const from = '/'+file.replaceAll('\\','/');
   for (const el of $('[href],[src],[poster],[action],[srcset]').toArray()) {
     for (const attr of ['href','src','poster','action']) {
@@ -163,8 +212,15 @@ for (const file of cssFiles) {
   const css = await readFile(path.join('dist',file),'utf8');
   for (const match of css.matchAll(/url\((?:"([^"]+)"|'([^']+)'|([^)]*))\)/g)) await checkUrl((match[1]||match[2]||match[3]).trim(),'/'+file.replaceAll('\\','/'),file);
 }
-const cms = await readFile('dist/admin/config.yml','utf8');
-for (const expected of [`site_url: ${new URL(basePath,site).href}`,`display_url: ${new URL(basePath,site).href}`,`public_folder: ${withBase('/uploads')}`]) if (!cms.includes(expected)) errors.push('CMS missing '+expected);
+const cms = parseYaml(await readFile('dist/admin/config.yml','utf8'));
+for (const [key,expected] of Object.entries({site_url:new URL(basePath,site).href, display_url:new URL(basePath,site).href, public_folder:withBase('/uploads')})) {
+  if (cms[key] !== expected) errors.push('CMS incorrect '+key);
+}
+if (cms.backend.repo !== website.repository) errors.push('CMS incorrect repository');
+for (const group of ['core','robots','outreach']) {
+  if (!cms.collections.some(collection => collection.folder === `src/content/pages/${group}` &&
+      collection.fields.some(field => field.name === 'sections'))) errors.push(`CMS missing page sections: ${group}`);
+}
 const sitemap = load(await readFile('dist/sitemap.xml','utf8'), {xmlMode:true});
 const sitemapPaths = new Set(sitemap('loc').map((_,el)=>{
   const url = sitemap(el).text();
@@ -177,6 +233,13 @@ for (const [legacy, route] of aliases) {
 await access('dist/pagefind/pagefind.js');
 await access('dist/admin/index.html');
 await access('dist/sitemap.xml');
+if (overviewAwardPills !== renderedAwards) errors.push('Robot cards must show every award from the robot pages');
+if (!hidden.size) {
+  const original = load(pageBody(competitionHistory));
+  const archivedRecords = original('section.award-block > .row')
+    .filter((_, el) => original(el).children().length || original(el).text().trim()).length;
+  if (renderedCompetitionRecords !== archivedRecords) errors.push('Robot pages must preserve every archived event and award');
+}
 const report = { site, basePath, pages:pages.length, checkedInternalLinks:links, checkedAssetReferences:media, checkedUrlReferences:urlReferences, errors:[...new Set(errors)] };
 await writeFile('docs/verification.json',JSON.stringify(report,null,2));
 console.log(report);

@@ -1,7 +1,8 @@
 ---
 import Site from '../layouts/Site.astro';
 import { withBase } from '../lib/urls';
+import website from '../../config/website.json';
 ---
-<Site title="Page not found | Highlander Robotics" description="Find your way back to Highlander Robotics.">
+<Site title="Not Found" description={`Find your way back to ${website.name}.`}>
   <section class="mx-auto max-w-4xl px-6 py-20"><h1 class="mb-6 text-4xl font-bold">Page not found</h1><p>Try <a href={withBase('/search/')}>searching the site</a> or return to the <a href={withBase('/')}>homepage</a>.</p></section>
 </Site>

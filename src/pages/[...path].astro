@@ -2,32 +2,27 @@
 import Site from '../layouts/Site.astro';
 import { getCollection } from 'astro:content';
 import { presentContent } from '../lib/presentation';
-import RobotViewer from '../components/RobotViewer.astro';
+import { pageBody } from '../lib/page-content.mjs';
+import { shortTitleForRoute } from '../lib/title-format.mjs';
 import ContactForm from '../components/ContactForm.astro';
 import LegacyRedirect from '../components/LegacyRedirect.astro';
 import legacyRoutes from '../data/legacy-routes.json';
 import robots from '../data/robots.json';
-import { hiddenRobotRoutes, siteAliases } from '../lib/robot-publication.mjs';
+import { hiddenRobotRoutes, legacyFragment, siteAliases } from '../lib/robot-publication.mjs';
 export async function getStaticPaths() {
   const hidden = hiddenRobotRoutes(robots);
-  const pages = await getCollection('pages', ({data}) => !hidden.has(data.route));
+  const aliases = siteAliases(robots, legacyRoutes);
+  const pages = await getCollection('pages', ({data}) => !hidden.has(data.route) && !aliases.has(data.route));
   return [
     ...pages.map(({data: page}) => ({ params: { path: page.route === '/' ? undefined : page.route.slice(1) }, props: { page } })),
-    ...[...siteAliases(robots, legacyRoutes)].map(([path, route]) => ({ params: { path: path.slice(1) }, props: { redirect: route } })),
+    ...[...aliases].map(([path, route]) => ({ params: { path: path.slice(1) }, props: { redirect: route, fragment: legacyFragment(path) } })),
   ];
 }
-const { page, redirect } = Astro.props;
-const html = page ? presentContent(page.body, page.route) : '';
-const subsystemStart = html.indexOf('<div class="div-block-55"');
-const viewerPosition = subsystemStart < 0 ? 0 : subsystemStart;
+const { page, redirect, fragment } = Astro.props;
+const html = page ? presentContent(pageBody(page), page.route) : '';
+
 ---
-{redirect ? <LegacyRedirect route={redirect} /> : <Site title={page.title} description={page.description} bodyClass={page.bodyClass}>
-  {page.route === '/robots/2026' ? <>
-    <Fragment set:html={html.slice(0, viewerPosition)} />
-    <RobotViewer />
-    <Fragment set:html={html.slice(viewerPosition)} />
-  </> : <>
-    <Fragment set:html={html} />
-    {page.route === '/contact' && <ContactForm />}
-  </>}
+{redirect ? <LegacyRedirect route={redirect} fragment={fragment} /> : <Site title={shortTitleForRoute(page.route)} description={page.description} bodyClass={page.bodyClass}>
+  <Fragment set:html={html} />
+  {page.route === '/contact' && <ContactForm />}
 </Site>}

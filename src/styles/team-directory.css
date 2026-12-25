@@ -1,0 +1,16 @@
+.team-directory-group { margin-bottom:clamp(36px, 7vw, 72px); scroll-margin-top:8rem; }
+.team-directory-group h2 { margin:0 0 18px; font-size:clamp(1.55rem, 4vw, 2.3rem); }
+.team-profile-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,2vw,24px); list-style:none; padding:0; margin:0; }
+.team-profile { display:flex; align-items:flex-start; gap:16px; min-width:0; padding:16px; border:1px solid var(--line); border-radius:12px; background:#faf8fc; }
+.team-profile-photo { width:clamp(58px, 12vw, 102px); aspect-ratio:1; object-fit:cover; object-position:center 30%; border-radius:8px; flex-shrink:0; }
+.team-profile-copy { min-width:0; }
+.team-profile-copy h3 { margin:0 0 4px; font-size:clamp(1rem, 2.4vw, 1.3rem); line-height:1.25; }
+.team-profile-role { margin:0; color:var(--brand-dark); font-weight:600; }
+.team-profile-bio { max-width:64ch; overflow-wrap:anywhere; margin:12px 0 0; line-height:1.6; }
+#student-executives .team-profile-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media(max-width:650px) {
+  .team-profile-list, #student-executives .team-profile-list { grid-template-columns:1fr; }
+}
+
+.team-profile--executive { display:grid; gap:12px; align-content:start; }
+.team-executive-photo { display:block; width:100%; max-width:268px; height:auto; aspect-ratio:4/5; object-fit:cover; border-radius:5px; }

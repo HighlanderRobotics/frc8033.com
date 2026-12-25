@@ -1,6 +1,8 @@
-const content = import.meta.glob('../content/pages/*.json', { eager: true, import: 'default' });
-export const pageTitles = Object.fromEntries(Object.values(content).map((page: any) => [page.route, page.title]));
-pageTitles['/search'] = 'Find Robots, People & Projects | Highlander Robotics';
+import routes from '../../config/page-titles.json';
+import { formatPageTitle } from './title-format.mjs';
+
+export const pageTitles = Object.fromEntries(Object.entries(routes).map(([route, label]) => [route, formatPageTitle(label)]));
+pageTitles['/search'] = formatPageTitle('Search');
 export const linkTitle = (href: string) => href?.startsWith('/') && !href.startsWith('//')
   ? pageTitles[href.split(/[?#]/)[0].replace(/\/$/, '') || '/']
   : undefined;

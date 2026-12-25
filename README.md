@@ -88,11 +88,17 @@ The audit and plan record research from November 5, 2026. Recheck service destin
 
 ## Content and archive
 
-Page records live in `src/content/pages/*.json`, validated by an Astro content collection. Header/footer are in `src/data/chrome.json`. Sveltia edits those same files; in Chrome/Edge, select the local repository folder to work without OAuth. The CMS exposes the preserved HTML as a text field, rather than a visual block editor.
+- **Site settings:** `config/website.json` holds public identity, deployment host defaults, contact display, registration fee, application season/opening, and the About statistics. Change `statistics.currentStudents`, `robotsBuilt`, or `teamsUsingLovat` there, not in the pages. Values such as `80+` are display strings. Use `data-site-value="currentStudents"` on an empty element to show a shared value in a page.
+- **Pages:** `src/content/pages/{core,robots,outreach}/` has one YAML file per page. Edit the page label, description, and named HTML sections. Edit one- or two-word browser titles in `config/page-titles.json`; the layout adds the site name to browser and sharing titles automatically. Keep layout classes, local paths, and the existing `route` unless intentionally changing the layout or URL. Historical results and robot specs belong in their season records; they are not current statistics.
+- **Blue banners and competitions:** add or reorder entries in `config/blue-banners.json` (or **Shared website settings → Featured blue banners** in the CMS). Each banner has a year, award, event name, and The Blue Alliance event code; optionally supply a local photo. The banner uses the official reverse logo from the [FIRST branding library](https://www.firstinspires.org/brand/logos-guidelines). Edit the full competition archive in `src/content/competitions/history.yml`. It renders on Robots and the former competition URL forwards there.
+- **Team directory:** Meet the Team renders names and roles from `config/student-executives.json` and mentor profiles from `core/mentors.yml`. Edit the rosters there; the old public URLs redirect to the respective sections.
+- **Shared layout:** header, footer, and imported stylesheet paths are in `src/data/chrome.yml`. Search, contact form, and 404 behavior remain separate Astro components. Public contact display settings do not change the form Worker's delivery configuration.
+- **CMS:** use the Main, Robot, or Outreach collection to edit page sections, or Shared website settings for editable config fields. In Chrome/Edge, select the local repository folder to work without OAuth.
+- **Deployment:** use `SITE_PROFILE=production` for a domain-root build or leave it unset for the GitHub Pages project preview. `SITE_URL` and `BASE_PATH` still override the defaults for temporary hosts.
 
 Raw HTML/text snapshots are in `archive/2026-11-05/pages/`; original CSS is in its `styles/` folder. Downloaded assets in `public/assets/` are shared by the replica. External applications, private/unlinked content, and hosted video files are outside this public crawl.
 
-`npm run import:archive` recreates content records from snapshots and **overwrites editorial changes**. `npm run archive` downloads and imports a fresh snapshot, also overwriting records. These are intentional maintenance commands, never build steps. Update the date in all archive scripts before taking a new dated snapshot. Preserve archive evidence in Git before refreshing it.
+`npm run import:archive` stages YAML candidates under `archive/import-preview/` and does not overwrite editable pages. `npm run archive` refreshes snapshots and assets and then stages candidate content. Review differences and copy only the sections you want. These are maintenance commands, never build steps.
 
 ## Website TODO
 

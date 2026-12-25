@@ -15,3 +15,6 @@ reports/
 .wrangler/
 .dev.vars
 .dev.vars.*
+
+# Review-only output from the legacy content importer
+/archive/import-preview/

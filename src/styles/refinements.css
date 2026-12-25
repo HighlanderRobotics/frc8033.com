@@ -56,20 +56,10 @@ main .heading.section-child { padding:32px 24px;font-size:32px;line-height:1.2; 
 main[data-page="/"] .section { min-height:360px;height:60vh;max-height:640px;padding:32px 24px; }
 main[data-page="/"] .section .div-block { width:100%;margin:0; }
 main[data-page="/"] .section h1 { width:100%;max-width:1100px;height:auto;margin:0 auto;padding:0;white-space:normal;text-align:center;font-size:clamp(36px,6vw,80px);line-height:1.15; }
-main[data-page="/about-the-team"] .hero-heading-left { padding:40px 24px;margin:0; }
-main[data-page="/about-the-team"] .quick-stack { width:100%;max-width:1120px;margin:0 auto;padding:0;gap:24px; }
-main[data-page="/about-the-team"] .text-cell { padding:28px;border-radius:12px; }
-main[data-page="/about-the-team"] .text-cell > :first-child { margin-top:0; }
-main[data-page="/about-the-team"] :is(.text-cell,.first-about-copy) > p { max-width:65ch;margin:0 0 16px; }
-main[data-page="/about-the-team"] :is(.text-cell,.first-about-copy) > p:last-child { margin-bottom:0; }
-main[data-page="/about-the-team"] .text-cell > img { margin-bottom:18px; }
-main[data-page="/about-the-team"] .first-about-copy { min-width:0; }
-main[data-page="/about-the-team"] .features-wrapper { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px; }
-main[data-page="/about-the-team"] .features-block { min-width:0;width:auto;margin:0; }
-@media(max-width:680px) {
-  main[data-page="/about-the-team"] .features-wrapper { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
-main[data-page="/about-the-team"] .row { gap:24px; }
+main .first-intro .first-about-copy > p { max-width:65ch;margin:0 0 16px; }
+main .first-intro .first-about-copy > p:last-child { margin-bottom:0; }
+main .first-intro .first-about-copy { min-width:0; }
+main .first-intro .row { gap:24px; }
 main[data-page="/faq"] > .body-section { max-width:1000px;margin:auto;padding-top:0;padding-bottom:64px; }
 .migration-faq { display:block;width:100%;max-width:100%;margin:0 0 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white; }
 .migration-faq > summary { position:relative;display:block;list-style:none;width:100%;min-height:60px;padding:18px 56px 18px 22px;color:var(--ink);font:600 17px/1.45 Heebo,Arial,sans-serif;white-space:normal;cursor:pointer; }
@@ -84,27 +74,13 @@ main[data-page="/faq"] > .body-section { max-width:1000px;margin:auto;padding-to
 .migration-faq > .w-dropdown-list { position:static;display:block;min-width:0;width:100%;padding:4px 22px 18px;background:white;border:0; }
 .migration-faq:not([open]) > .w-dropdown-list { display:none; }
 .migration-faq .w-dropdown-link { padding:12px 0 0;margin:0;white-space:normal;color:#4e4356;font:400 16px/1.7 Heebo,Arial,sans-serif; }
-main[data-page="/meet-the-team"] { max-width:1120px;margin:auto;padding:0 24px 64px; }
+main[data-page="/meet-the-team"] { width:100%;max-width:1320px;margin:auto;padding:0 clamp(24px,4vw,56px) 64px; }
 main[data-page="/meet-the-team"] .section-24 { margin:0;padding:56px 0 24px; }
 main[data-page="/meet-the-team"] .heading-53 { position:static;height:auto;padding:0;margin:0;font-size:clamp(36px,5vw,64px);line-height:1.15; }
 main[data-page="/meet-the-team"] .section-27 { padding:12px 0 32px;background:none; }
-main[data-page="/meet-the-team"] .image-47 { display:block;width:100%;max-width:800px;height:auto;max-height:440px;object-fit:cover;margin:auto;border-radius:14px;box-shadow:none; }
-main[data-page="/meet-the-team"] :is(.section-25,.section-26) { margin:24px auto 0;padding:32px;text-align:center;background:var(--brand-soft);border-radius:12px; }
-main[data-page="/meet-the-team"] .heading-54 { margin:0 0 20px;font-size:30px;line-height:1.2; }
-main[data-page="/mentors"] .section-child:has(> .grid-8),main[data-page="/mentors"] .skinnier-mobile { max-width:1040px; }
-main[data-page="/mentors"] .section-child.grid-section:not(.grid-8 .grid-section),main[data-page="/mentors"] .grid-8 { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:32px;width:100%; }
-main[data-page="/mentors"] .grid-8 .grid-section { display:block;width:100%; }
-main[data-page="/mentors"] .div-block-26 { width:100%;min-width:0;max-width:100%;padding:0;margin:0; }
-main[data-page="/mentors"] .image-17 { display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px; }
+main[data-page="/meet-the-team"] .image-47 { display:block;width:100%;height:auto;max-height:none;object-fit:contain;margin:auto;border-radius:14px;box-shadow:none; }
 main .profile-name { margin:18px 0 6px;font-size:26px;line-height:1.25;color:var(--brand); }
 main .member-position { margin:0 0 16px;font-size:18px;font-weight:500;line-height:1.45; }
-main[data-page="/our-members"] .body-section:empty { display:none; }
-main[data-page="/our-members"] .body-section { padding-top:24px; }
-main[data-page="/our-members"] .section-child.flex,main[data-page="/our-members"] .div-block-26.horizontal { display:flex;align-items:flex-start;gap:32px; }
-main[data-page="/our-members"] .image-16 { width:280px;max-width:100%;height:auto;max-height:360px;object-fit:cover;border-radius:12px;margin:0;flex-shrink:0; }
-main[data-page="/our-members"] :is(.div-block-25,.div-block-48) { width:auto;flex:1;margin:0; }
-main[data-page="/our-members"] .paragraph-4 { width:auto;max-width:100%;margin:0; }
-main[data-page="/our-members"] .profile-name { margin-top:0; }
 main[data-page^="/robots/"] .div-block-39 { display:block;width:calc(100% - 48px);max-width:1120px;margin:0 auto 40px;padding:28px;background:#f3f0f6;border-radius:12px; }
 main[data-page^="/robots/"] .div-block-39 :is(h1,h2) { margin:0 0 16px;font-size:clamp(26px,3vw,36px); }
 main[data-page^="/robots/"] :is(.paragraph-11,.paragraph-28) { width:auto;max-width:100%;margin:0;position:static;text-align:left; }
@@ -287,14 +263,8 @@ main[data-page^="/robots/"] .robot-finale-copy h2 { margin:0; }
   main .outreach-title .heading-31 { font-size:32px; }
   main .section-child.grid-section { grid-template-columns:minmax(0,1fr); }
   main .row { min-width:0; }
-  main[data-page="/mentors"] .section-child.grid-section:not(.grid-8 .grid-section),main[data-page="/mentors"] .grid-8 { grid-template-columns:minmax(0,1fr);gap:28px; }
-  main[data-page="/mentors"] .section-child.skinnier-mobile { max-width:100%; }
-  main[data-page="/mentors"] .image-17 { max-height:440px;object-position:center 30%; }
-  main[data-page="/our-members"] :is(.section-child.flex,.div-block-26.horizontal) { flex-direction:column;gap:20px; }
-  main[data-page="/our-members"] .image-16 { width:100%;max-height:440px;object-fit:contain; }
   main[data-page="/meet-the-team"] { padding:0 20px 40px; }
   main[data-page="/meet-the-team"] .section-24 { padding-top:36px; }
-  main[data-page="/meet-the-team"] :is(.section-25,.section-26) { padding:24px; }
   main[data-page^="/robots/"] .div-block-39,main[data-page^="/robots/"] .div-block-55 { width:calc(100% - 40px);padding:22px;margin-bottom:24px; }
   main[data-page^="/robots/"] .div-block-55 { flex-direction:column;gap:24px;align-items:stretch; }
   main[data-page^="/robots/"] .div-block-55 > img { width:100%;max-height:320px; }
@@ -388,7 +358,7 @@ main[data-page="/sponsors"] .sponsors.large.large-sponsor {
 .collection-heading > p:not(.eyebrow) { max-width:720px;margin:0 auto 24px;color:#51435e;font-size:19px; }
 .eyebrow { margin:0 0 10px;color:var(--brand);font-size:14px;line-height:1.5;font-weight:700;letter-spacing:.06em;text-transform:uppercase; }
 .robot-catalog { max-width:1168px;margin:0 auto;padding:0 24px 64px;display:grid;gap:28px; }
-.robot-summary { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:var(--brand-soft);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none; }
+.robot-summary { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none; }
 .robot-summary-image { position:relative;min-height:310px;overflow:hidden; }
 .robot-summary-image img { position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover; }
 .robot-summary-copy { padding:36px;display:flex;align-items:flex-start;flex-direction:column; }
@@ -509,12 +479,10 @@ main[data-page="/sponsors"] .sponsors.largest > .sponsor-logo { flex:0 0 auto;mi
 }
 
 /* One full-width result row per event, grouped by season. */
-.competitions-heading { padding-top:48px;padding-bottom:24px; }
-.competitions-heading h1 { margin-bottom:8px; }
-.competition-seasons { display:grid;gap:30px;padding:0 0 64px; }
-.competition-season { min-width:0; }
+#competitions, .robot-summary[id^="competition-"] { scroll-margin-top:8rem; }
+.competition-season { padding-block:clamp(28px,5vw,58px); }
 .competition-season-inner { width:100%;max-width:1168px;margin-inline:auto;padding-inline:24px; }
-.competition-year { margin:0 0 12px;color:var(--brand-dark);font-size:25px; }
+.competition-season-inner > h2 { margin:0 0 18px;color:var(--brand-dark); }
 .competition-list { display:grid;gap:12px;list-style:none;margin:0;padding:0; }
 .competition-card { display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:stretch;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#faf8fc; }
 .competition-photo { position:relative;min-height:230px;aspect-ratio:2 / 1;overflow:hidden; }
@@ -525,13 +493,13 @@ main[data-page="/sponsors"] .sponsors.largest > .sponsor-logo { flex:0 0 auto;mi
 .competition-tba:hover { color:var(--brand);text-decoration-color:currentColor; }
 .competition-card :is(time,.competition-date) { color:#62546e;font-size:14px; }
 .competition-awards-panel { display:grid;gap:7px;margin-top:5px;max-width:100%; }
-.competition-awards-panel h4 { margin:0;color:var(--brand);font-size:13px;letter-spacing:.05em;text-transform:uppercase; }
+.competition-awards-panel > strong { margin:0;color:var(--brand);font-size:13px;letter-spacing:.05em;text-transform:uppercase; }
 .competition-awards { display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0;max-width:100%; }
+.competition-awards.robot-award-pills { flex-flow:row wrap;margin-top:16px; }
+.robot-award-count { font-variant-numeric:tabular-nums;white-space:nowrap; }
 .competition-awards li { display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;padding:8px 12px;border-radius:8px;background:var(--brand-soft);color:var(--brand-dark);font-weight:600;font-size:15px;line-height:1.4; }
 .competition-awards :is(time,.competition-date) { font-size:13px;font-weight:400; }
 @media(max-width:767px) {
-  .competitions-heading { padding-top:32px; }
-  .competition-seasons { padding-bottom:40px;gap:24px; }
   .competition-season-inner { padding-inline:20px; }
   .competition-card { grid-template-columns:minmax(0,1fr); }
   .competition-photo { min-height:0;aspect-ratio:16 / 9; }

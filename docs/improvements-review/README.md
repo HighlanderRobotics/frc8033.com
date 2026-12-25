@@ -17,7 +17,7 @@ The homepage Paddo feature uses a responsive 16:9 privacy-enhanced YouTube playe
 - Browser checks: overview navigation, mobile menu and outreach dropdown, Paddo game disclosure, video playback, logo spacing, and representative screenshots.
 - Fixed an inherited flex rule that narrowed mobile dropdowns; the final panel spans its full 325px parent at the tested 390px viewport.
 
-The original archive remains unchanged. Archive import commands overwrite editorial page changes; they are not part of normal builds. `src/data/robots.json` holds the robot identities and reusable summaries; when adding a future robot, update that registry, its individual page, and the CMS-editable overview.
+The original archive remains unchanged. Archive import commands stage review-only YAML under `archive/import-preview/` without overwriting editorial page changes; they are not part of normal builds. `src/data/robots.json` holds the robot identities and reusable summaries; when adding a future robot, update that registry, its individual page, and the CMS-editable overview.
 
 ## Follow-up: image orientation, browser theme, and numeric local URLs
 

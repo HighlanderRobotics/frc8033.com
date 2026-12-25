@@ -52,3 +52,45 @@ test('robot catalog links each season year and Banshee keeps the revised competi
   await expect(page.locator('main')).toContainText('Milstein Division finals');
   await expect(page.locator('main')).not.toContainText('Banshee lead us');
 });
+
+
+test('the former competitions page opens the robot cards with results', async ({page, baseURL}) => {
+  await page.goto('./competitions-and-awards/?ref=bookmark');
+  await expect(page).toHaveURL(new URL('robots/overview/?ref=bookmark#competitions', baseURL!).href);
+  await expect(page.getByRole('heading', {name:'Meet Our Robots',exact:true})).toBeVisible();
+  const wisp = page.locator('#competitions a.robot-summary').filter({has:page.getByRole('heading', {name:'Wisp', exact:true})});
+  await expect(wisp.locator('.competition-awards li').filter({hasText:'FIRST Impact Award'})).toBeVisible();
+  await expect(wisp.locator('.competition-awards')).not.toContainText('San Francisco District Event');
+  await wisp.click();
+  await expect(page).toHaveURL(new URL('robots/2026/', baseURL!).href);
+  const results = page.getByRole('region', {name:'Competitions and Awards'});
+  await expect(results).toContainText('FIRST Impact Award');
+  await expect(results.getByRole('link', {name:/San Francisco/})).toHaveAttribute('href', 'https://www.thebluealliance.com/event/2026casnf');
+});
+
+test('About shows the banner display beside the team story on wide screens', async ({page}) => {
+  await page.goto('./about-the-team/');
+  const awards = page.getByRole('complementary', {name:'Blue Banners'});
+  await expect(awards).toBeVisible();
+  await expect(awards.getByRole('link', {name:/FIRST Impact Award/})).toHaveCount(2);
+  await expect(awards.getByRole('link', {name:/2024.*FIRST Impact Award/})).toBeVisible();
+  const layout = await page.locator('.about-story').evaluate(story => {
+    const sidebar = story.querySelector('aside')!.getBoundingClientRect();
+    const team = story.querySelector('.about-team')!.getBoundingClientRect();
+    return {width:innerWidth, beside:sidebar.right < team.left, above:sidebar.bottom < team.top};
+  });
+  expect(layout.width > 740 ? layout.beside : layout.above).toBe(true);
+});
+
+
+test('student executives and mentors share Meet the Team with working old links', async ({page, baseURL}) => {
+  await page.goto('./our-members/');
+  await expect(page).toHaveURL(new URL('meet-the-team/#student-executives', baseURL!).href);
+  await expect(page.getByRole('heading', {name:'Meet the Team',exact:true})).toBeVisible();
+  await expect(page.locator('#student-executives .team-profile h3').first()).toBeVisible();
+  await expect(page.locator('.team-directory-nav')).toHaveCount(0);
+  await expect(page.locator('#student-executives .team-profile h3')).toHaveCount(3);
+  await expect(page.locator('#mentors .team-profile h3').first()).toBeVisible();
+  await page.goto('./mentors/');
+  await expect(page).toHaveURL(new URL('meet-the-team/#mentors', baseURL!).href);
+});

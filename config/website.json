@@ -1,0 +1,21 @@
+{
+  "name": "Highlander Robotics",
+  "teamNumber": 8033,
+  "language": "en",
+  "repository": "HighlanderRobotics/frc8033.com",
+  "productionOrigin": "https://frc8033.com",
+  "githubPagesOrigin": "https://highlanderrobotics.github.io",
+  "githubPagesPath": "frc8033.com",
+  "contactEmail": "frc8033@piedmontmakers.org",
+  "statistics": {
+    "yearEstablished": "2019",
+    "robotsBuilt": "7",
+    "currentStudents": "80+",
+    "teamsUsingLovat": "900+"
+  },
+  "registrationFee": "$800",
+  "applications": {
+    "season": "2027–28",
+    "opens": "May 2027"
+  }
+}

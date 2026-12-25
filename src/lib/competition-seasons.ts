@@ -1,4 +1,7 @@
-import type { CheerioAPI } from 'cheerio';
+import { load, type CheerioAPI } from 'cheerio';
+import { parse } from 'yaml';
+import historySource from '../content/competitions/history.yml?raw';
+import { pageBody } from './page-content.mjs';
 import competitionTba from '../data/competition-tba.json';
 
 // Event keys are verified against Team 8033’s season histories on The Blue Alliance.
@@ -6,6 +9,7 @@ const tbaBySeason: Record<string, Record<string, string>> = competitionTba;
 
 type Entry = { title: string; date: string; image?: string };
 type Season = { awards: Entry[]; competitions: Entry[] };
+type Event = Entry & { awards: Entry[]; tbaCode?: string };
 const months = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 const seasonSuffix = /\s+(?:-\s+)?20\d{2}$/;
@@ -34,8 +38,8 @@ function displayDate($: CheerioAPI, date: string) {
     .text(months.format(new Date(Date.UTC(Number(year), Number(month) - 1, 1))));
 }
 
-/** Give the imported event list compact yearly groups without changing its source records. */
-export function organizeCompetitionSeasons($: CheerioAPI) {
+/** Join the editable archive by season and event for both robot views. */
+function readSeasons($: CheerioAPI) {
   const groups = new Map<number, Season>();
   let category: keyof Season = 'awards';
   // The archive includes a nested season section. Walk entries in document order.
@@ -58,11 +62,8 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
     groups.set(year, group);
   }
 
-  const catalog = $('<div class="competition-seasons"></div>');
-  for (const [year, group] of [...groups].sort(([a], [b]) => b - a)) {
-    const row = $('<section class="competition-season"></section>').attr('data-season', String(year));
-    const heading = $('<h2 class="competition-year"></h2>').text(String(year)).attr('id', 'competition-' + year);
-    const list = $('<ul class="competition-list"></ul>');
+  const seasons = new Map<number, Event[]>();
+  for (const [year, group] of groups) {
     const events = new Map(group.competitions.map(entry => {
       const title = entry.title.replace(/^20\d{2}\s+/, '').replace('San Fransisco', 'San Francisco');
       return [eventKey(title), { ...entry, title, awards: [] as Entry[] }] as const;
@@ -74,40 +75,69 @@ export function organizeCompetitionSeasons($: CheerioAPI) {
       if (!competition) throw new Error(`No matching competition for the ${year} award: ${entry.title}`);
       competition.awards.push({ ...entry, title: award.result });
     }
-    for (const event of events.values()) {
-      const card = $('<li class="competition-card"></li>');
-      const photo = event.image ?? event.awards.find(entry => entry.image)?.image;
-      if (photo) card.append($('<div class="competition-photo"></div>').append(photo));
-      const heading = $('<h3></h3>');
-      const eventCode = tbaBySeason[String(year)]?.[eventKey(event.title)];
-      if (eventCode) {
-        heading.append($('<a class="competition-tba"></a>')
-          .attr('href', 'https://www.thebluealliance.com/event/' + eventCode)
-          .attr('aria-label', event.title + ' on The Blue Alliance')
-          .text(event.title));
-      } else {
-        heading.text(event.title);
-      }
-      const info = $('<div class="competition-entry"></div>').append(heading);
-      if (event.date) info.append(displayDate($, event.date));
-      if (event.awards.length) {
-        const awards = $('<ul class="competition-awards" aria-label="Awards"></ul>');
-        for (const award of event.awards) {
-          const item = $('<li></li>').append($('<span></span>').text(award.title));
-          // The archive lists a few award dates differently from the event date. Preserve both.
-          if (award.date && award.date.replace(/^0/, '') !== event.date.replace(/^0/, '')) item.append(displayDate($, award.date));
-          awards.append(item);
-        }
-        info.append($('<div class="competition-awards-panel"></div>').append($('<h4></h4>').text('Awards'), awards));
-      }
-      list.append(card.append(info));
-    }
-    catalog.append(row.append($('<div class="competition-season-inner"></div>').append(heading, list)));
+    seasons.set(year, [...events.values()].map(event => ({
+      ...event,
+      tbaCode: tbaBySeason[String(year)]?.[eventKey(event.title)],
+    })));
   }
+  return seasons;
+}
 
-  const title = $.root().children('.outreach-title').find('h1').first().text().trim();
-  $.root().children().remove();
-  const intro = $('<section class="collection-heading competitions-heading"></section>')
-    .append($('<h1></h1>').text(title || 'Competitions and Awards'));
-  $.root().append(intro, catalog);
+const seasons = readSeasons(load(pageBody(parse(historySource)), null, false));
+
+export function robotAwardPills($: CheerioAPI, year: number) {
+  const awards = (seasons.get(year) ?? []).flatMap(event => event.awards);
+  if (!awards.length) return '';
+  const pills = $('<ul class="competition-awards robot-award-pills" aria-label="Awards" role="list"></ul>');
+  const counts = new Map<string, number>();
+  for (const award of awards) {
+    // Keep the division on the event page, but group the same award on the robot card.
+    const title = award.title.replace(/\s+\([^()]+ Division\)$/i, '');
+    counts.set(title, (counts.get(title) ?? 0) + 1);
+  }
+  for (const [title, count] of counts) {
+    pills.append($('<li></li>').attr('data-award-count', String(count)).append(
+      $('<span></span>').text(title),
+      $('<span class="robot-award-count"></span>').text('x' + count),
+    ));
+  }
+  return pills;
+}
+
+export function robotCompetitionDetails($: CheerioAPI, year: number) {
+  const events = seasons.get(year) ?? [];
+  const section = $('<section id="competitions" class="competition-season" aria-labelledby="competitions-heading"></section>')
+    .attr('data-season', String(year));
+  const inner = $('<div class="competition-season-inner"></div>').append('<h2 id="competitions-heading">Competitions and Awards</h2>');
+  if (!events.length) return section.append(inner.append('<p>No competition results listed.</p>'));
+  const list = $('<ul class="competition-list" role="list"></ul>');
+  for (const event of events) {
+    const card = $('<li class="competition-card"></li>');
+    const photo = event.image ?? event.awards.find(entry => entry.image)?.image;
+    if (photo) card.append($('<div class="competition-photo"></div>').append(photo));
+    const heading = $('<h3></h3>');
+    const eventCode = event.tbaCode;
+    if (eventCode) {
+      heading.append($('<a class="competition-tba"></a>')
+        .attr('href', 'https://www.thebluealliance.com/event/' + eventCode)
+        .attr('aria-label', event.title + ' on The Blue Alliance')
+        .text(event.title));
+    } else {
+      heading.text(event.title);
+    }
+    const info = $('<div class="competition-entry"></div>').append(heading);
+    if (event.date) info.append(displayDate($, event.date));
+    if (event.awards.length) {
+      const awards = $('<ul class="competition-awards" aria-label="Awards"></ul>');
+      for (const award of event.awards) {
+        const item = $('<li></li>').append($('<span></span>').text(award.title));
+        // The archive lists a few award dates differently from the event date. Preserve both.
+        if (award.date && award.date.replace(/^0/, '') !== event.date.replace(/^0/, '')) item.append(displayDate($, award.date));
+        awards.append(item);
+      }
+      info.append($('<div class="competition-awards-panel"></div>').append($('<strong></strong>').text('Awards'), awards));
+    }
+    list.append(card.append(info));
+  }
+  return section.append(inner.append(list));
 }

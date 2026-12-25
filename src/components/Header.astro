@@ -1,6 +1,7 @@
 ---
 import { load } from 'cheerio';
-import chrome from '../data/chrome.json';
+import { chrome } from '../lib/chrome';
+import website from '../../config/website.json';
 import { pageUrl as withBase, withoutBase, srcset } from '../lib/urls';
 import { linkTitle } from '../lib/page-titles';
 import robots from '../data/robots.json';
@@ -23,8 +24,8 @@ const actions = $('.list-item-2 a').toArray().map(a => ({ label: $(a).text().tri
 ---
 <header class="site-header">
   <div class="header-inner">
-    <a href={withBase('/')} class="site-logo" title={linkTitle('/')} aria-label="Highlander Robotics home" aria-current={path === '/' ? 'page' : undefined}>
-      <img src={withBase(logo.attr('src'))} srcset={srcset(logo.attr('srcset'))} sizes="170px" width="170" height="56" alt="8033 Highlander Robotics" fetchpriority="high" />
+    <a href={withBase('/')} class="site-logo" title={linkTitle('/')} aria-label={`${website.name} home`} aria-current={path === '/' ? 'page' : undefined}>
+      <img src={withBase(logo.attr('src'))} srcset={srcset(logo.attr('srcset'))} sizes="170px" width="170" height="56" alt={`${website.teamNumber} ${website.name}`} fetchpriority="high" />
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation menu">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>

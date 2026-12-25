@@ -1,6 +1,11 @@
 import { load } from 'cheerio';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { stringify } from 'yaml';
+import { readableMarkup, writePage } from './page-records.mjs';
 const root = 'archive/2026-11-05';
+// An archive is historical evidence, not a source of truth for current copy.
+const output = 'archive/import-preview';
+await mkdir(output, { recursive: true });
 const robots = JSON.parse(await readFile('src/data/robots.json', 'utf8'));
 const legacyRoutes = JSON.parse(await readFile('src/data/legacy-routes.json', 'utf8'));
 const canonicalRoutes = new Map([...Object.entries(legacyRoutes), ...robots.map(robot => [robot.legacyRoute, robot.route])]);
@@ -11,7 +16,9 @@ function rewrite(value) {
   return value;
 }
 for (const page of manifest.pages) {
-  const route = canonicalRoutes.get(page.route) ?? page.route;
+  const isCompetitionHistory = page.route === '/competitions-and-awards';
+  const separateRosterSource = ['/mentors','/our-members'].includes(page.route);
+  const route = isCompetitionHistory || separateRosterSource ? page.route : (canonicalRoutes.get(page.route) ?? page.route);
   const $ = load(rewrite(await readFile(`${root}/pages/${page.filename}`, 'utf8')));
   $('script').remove();
   $('[data-w-id]').removeAttr('data-w-id');
@@ -38,21 +45,19 @@ for (const page of manifest.pages) {
   if (page.route === '/') {
     $('.section-6').remove();
     $('.section-7 .heading-4').text('Applications have closed');
-    $('.section-7 .text-block-3').text('Applications for the 2027–28 season will open in May 2027.');
+    $('.section-7 .text-block-3').empty().attr('data-site-value', 'applicationOpening');
     $('.section-7 a').filter((_, el) => $(el).text().trim() === 'Register').remove();
   }
   // Missing decorative Webflow placeholders are not meaningful content.
   $('img[src*="placeholder.svg"]').remove();
   const header = $('body > header').first().toString();
   const footer = $('body > .footer-dark').first().toString();
-  if (page.route === '/') await writeFile('src/data/chrome.json', JSON.stringify({ header, footer, css: page.css }, null, 2));
+  if (page.route === '/') await writeFile(`${output}/chrome.yml`, stringify({ header: readableMarkup(header), footer: readableMarkup(footer), css: page.css }, { lineWidth: 0 }));
   $('body > header, body > .footer-dark').remove();
   // Retain the actual headline as an accessible first-level heading.
   $('.heading.h1').each((_, el) => $(el).replaceWith(`<h1 class="${$(el).attr('class')}">${$(el).html()}</h1>`));
-  const filename = !robots.some(robot => robot.route === route) || route === page.route ? page.filename.replace('.html', '.json')
-    : route.slice(1).replaceAll('/', '__') + '.json';
   let body = $('body').html();
   if (route === '/robots/2024') body = body.replace('2024 &nbsp;Crescendo Robot', '2024 Crescendo Robot').replace(/Banshee lead us to a finalist at SFR[^.]*\./, 'With Banshee, we reached the finals at the San Francisco Regional and the Milstein Division finals at the World Championship in Houston.');
-  await writeFile(`src/content/pages/${filename}`, JSON.stringify({ route, title: route === '/competitions-and-awards' ? 'Competitions and Awards' : page.title, description: page.description, bodyClass: page.bodyClass, body }, null, 2));
+  await writePage({ route, title: route === '/competitions-and-awards' ? 'Competitions and Awards' : page.title, description: page.description, bodyClass: page.bodyClass, body }, `${output}/pages`);
 }
-console.log(`Imported ${manifest.pages.length} pages from the preserved archive.`);
+console.log(`Imported ${manifest.pages.length} pages from the preserved archive into ${output}.`);

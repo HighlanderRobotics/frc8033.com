@@ -6,8 +6,7 @@
     "route": "/robots/2026",
     "summary": "A compact swerve robot with a spindexer, rotating turret, adjustable shooter, and tube-in-tube climber. Explore the systems that took Wisp to the NorCal District Championship.",
     "image": "/assets/5fa1886e8922d7ac-69e9994127a9ccda9d285279__ALE2342.jpg",
-    "legacyRoute": "/robots/wispp---2026",
-    "hidden": true
+    "legacyRoute": "/robots/wispp---2026"
   },
   {
     "name": "Kelpie",
