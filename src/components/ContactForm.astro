@@ -13,7 +13,8 @@ const configured = Boolean(endpoint && siteKey);
     <label for="contact-email">Email</label>
     <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required />
     <label for="contact-message">Message</label>
-    <textarea id="contact-message" name="message" rows="6" maxlength="3000" required></textarea>
+    <textarea id="contact-message" name="message" rows="6" maxlength="3000" aria-describedby="contact-privacy" required></textarea>
+    <p id="contact-privacy" class="contact-privacy">We use your name, email and message to respond to your inquiry. Cloudflare checks for spam; flagged messages may be reviewed by AI with your supplied name and email removed where possible, or by our team. Undelivered messages may be held for up to 30 days; delivered messages are kept in our team inbox. Please do not include sensitive personal information.</p>
     <div hidden aria-hidden="true">
       <label for="contact-website">Leave this field empty</label>
       <input id="contact-website" name="website" tabindex="-1" autocomplete="off" />

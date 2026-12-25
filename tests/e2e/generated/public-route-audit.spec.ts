@@ -28,8 +28,8 @@ for (const path of [...contentRoutes, '/search']) {
     await expect(page.locator('main :is(h1,h2):visible').first()).toBeVisible();
     expect(await page.locator('main img:not([alt])').count()).toBe(0);
 
-    // Keep the existing zero-violation gates. Scan every additional route and
-    // attach the complete results rather than inventing a clean legacy baseline.
+    // All additional routes now have a verified clean WCAG A/AA scan.
+    // Keep the detailed attachments and enforce zero new or existing violations.
     if (!strictAxeRoutes.has(path)) {
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -43,6 +43,7 @@ for (const path of [...contentRoutes, '/search']) {
           description: results.violations.map(v => v.id + ': ' + v.nodes.length).join('; '),
         });
       }
+      expect(results.violations, 'automated WCAG violations on ' + path).toEqual([]);
     }
 
     // Review artifacts for the pages affected by image/layout work. There is no
