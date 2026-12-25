@@ -9,6 +9,8 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   output: 'static',
+  // Opt-in programmatic prefetch; never prefetch every visible link.
+  prefetch: true,
   devToolbar: { enabled: false },
   // Local dev/preview only; static hosting retains its own cache policy.
   server: { headers: { 'Cache-Control': 'no-store, max-age=0', Pragma: 'no-cache', Expires: '0' } },
