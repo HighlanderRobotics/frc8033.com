@@ -10,5 +10,7 @@ export default defineConfig({
   build: { format: 'directory' },
   output: 'static',
   devToolbar: { enabled: false },
+  // Local dev/preview only; static hosting retains its own cache policy.
+  server: { headers: { 'Cache-Control': 'no-store, max-age=0', Pragma: 'no-cache', Expires: '0' } },
   vite: { plugins: [tailwindcss()] },
 });
