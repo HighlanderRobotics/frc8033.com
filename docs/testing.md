@@ -28,7 +28,7 @@ missing after an install that skipped lifecycle scripts, run `npm run prepare`.
 | Save while `test:watch:full` runs | Production build, validation, and the full Chromium browser suite | Prints results and queues edits made during the run |
 | `git commit` | `npm run test:unit` through Husky | A failing check blocks the commit |
 | `git push` | `npm run test:ci` through Husky | A failing check blocks the push |
-| Push to GitHub, or a PR targeting main | Production validation plus desktop/mobile Chromium checks | A failure blocks that workflow's deployment |
+| Push to GitHub, or a PR (including stacked PRs) | Production-root and project-prefix validation plus desktop/mobile Chromium checks | A failure blocks that workflow's deployment |
 | Weekly schedule or manual extended run | All browser engines, both deployment prefixes, visual comparisons, and mutation testing | Publishes results separately from the deployment gate |
 | Relevant main push or manual AI run, when enabled | AI proposes new tests; separate jobs validate and open a PR | Human review is required before merging |
 
@@ -92,10 +92,22 @@ production build is required for Pagefind. Browser test artifacts are written to
 | `scripts/verify.mjs` | Built HTML, navigation/content requirements, metadata, internal links, assets/CSS URLs, deployment prefixes, CMS configuration, sitemap, and search artifacts |
 | `tests/e2e/navigation.spec.ts` | Mobile/desktop menus, changing menus, Escape/focus behavior, directory links, and the keyboard skip link |
 | `tests/e2e/content.spec.ts` | FAQ keyboard access, built search results, horizontal overflow, and native contact-form behavior using mocked submissions |
-| `tests/e2e/accessibility.spec.ts` | axe scans of the homepage, FAQ, robot overview, and search page |
+| `tests/e2e/accessibility.spec.ts` | Strict zero-violation axe gates on the homepage, FAQ, robot overview, and search page |
+| `tests/e2e/generated/public-route-audit.spec.ts` | Canonical route smoke checks, image alt attribute presence, expanded axe findings, and review screenshots/geometry |
 | `tests/e2e/viewer.spec.ts` | On-demand loading of the real model, camera/rotation/reset controls, and a retry after download failure |
 | `tests/e2e/generated/` | Additional reviewed regression tests, including sponsor-logo visibility across viewport sizes |
 | `tests/e2e/visual.spec.ts` | Desktop/mobile FAQ viewport comparisons with reviewed Windows image baselines |
+
+Each normal CI run validates both deployment profiles in separate jobs. The
+`build` gate succeeds only if both pass, and only the root-profile job may
+upload a deployment artifact on main. Browser reports and screenshots are
+separate artifacts per profile. The expanded accessibility audit reports legacy
+findings in attachments and test annotations; the existing four zero-violation
+gates remain mandatory. Review findings and make clean routes strict as fixes
+land. The viewport review pages enforce horizontal containment of the document
+and above-fold images; screenshots are for human review, not automatic pixel
+baselines. The approved FAQ baseline and its comparison
+remain unchanged. Never promote unreviewed screenshots to baselines.
 
 Unit and browser counts grow as tests are added; the runner output is the current
 count. Coverage percentages apply only to the explicitly configured modules,

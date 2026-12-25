@@ -3,7 +3,6 @@ name: Build and deploy GitHub Pages
 on:
   push:
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,17 +13,27 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  validate:
+    name: Validate (${{ matrix.profile }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: root
+            base: /
+            site: https://frc8033.com
+          - profile: project
+            base: /frc8033.com/
+            site: https://highlanderrobotics.github.io
     timeout-minutes: 25
     permissions:
       contents: read
       pages: read
     env:
-      # Production is published at the domain root. Pages metadata can still
-      # describe the project URL during cutover, so use the deploy target here.
-      SITE_URL: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'https://frc8033.com' || 'https://highlanderrobotics.github.io' }}
-      BASE_PATH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '/' || '/frc8033.com/' }}
+      # Test the actual production origin and the project-prefix preview separately.
+      SITE_URL: ${{ matrix.site }}
+      BASE_PATH: ${{ matrix.base }}
       PUBLIC_CONTACT_ENDPOINT: ${{ vars.PUBLIC_CONTACT_ENDPOINT }}
       PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
     steps:
@@ -38,7 +47,7 @@ jobs:
           cache: npm
 
       - name: Configure GitHub Pages
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: matrix.profile == 'root' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
 
       - name: Install locked dependencies
@@ -57,7 +66,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results-${{ github.run_id }}
+          name: test-results-${{ github.run_id }}-${{ matrix.profile }}
           path: |
             coverage/
             playwright-report/
@@ -65,10 +74,21 @@ jobs:
           retention-days: 14
 
       - name: Upload static site
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: matrix.profile == 'root' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+
+  # Keep the established build check name while making both profiles mandatory.
+  build:
+    if: always()
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both deployment profiles
+        env:
+          RESULT: ${{ needs.validate.result }}
+        run: test "$RESULT" = success
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
