@@ -38,3 +38,18 @@ test('home hero uses compressed backgrounds and the about photo reserves space',
     return image.naturalWidth > 0 && image.naturalHeight > 0;
   })).toBe(true);
 });
+
+test('preview disables caching and the Open House portrait is still upright', async ({ page }) => {
+  const response = await page.goto('outreach/2019/');
+  expect(response?.headers()['cache-control']).toContain('no-store');
+  const photo = page.locator('#open-house img');
+  await photo.scrollIntoViewIfNeeded();
+  const image = await photo.evaluate(async (element: HTMLImageElement) => {
+    await element.decode();
+    return { url: element.currentSrc, width: element.naturalWidth, height: element.naturalHeight };
+  });
+  expect(image.height).toBeGreaterThan(image.width);
+  expect(image.url).toContain('/assets/optimized/');
+  const asset = await page.request.get(image.url);
+  expect(asset.headers()['cache-control']).toContain('no-store');
+});

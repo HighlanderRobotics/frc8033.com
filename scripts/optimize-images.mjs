@@ -8,8 +8,7 @@ import { basePath, site } from '../config/site.mjs';
 
 const output = path.resolve('dist');
 const variantsDir = 'assets/optimized';
-const widths = [480, 800, 1280, 1920, 2560];
-const minimumBytes = 64 * 1024;
+const widths = [240, 480, 800, 1280, 1920, 2560];
 const variants = new Map();
 const metadata = new Map();
 
@@ -30,7 +29,7 @@ async function imageInfo(source) {
       const [info, file] = await Promise.all([sharp(source.file).metadata(), stat(source.file)]);
       const [width, height] = [5, 6, 7, 8].includes(info.orientation)
         ? [info.height, info.width] : [info.width, info.height];
-      return { width, height, bytes: file.size, animated: (info.pages ?? 1) > 1 };
+      return { width, height, bytes: file.size, format: info.format, animated: (info.pages ?? 1) > 1 };
     })());
   }
   return metadata.get(source.file);
@@ -43,10 +42,15 @@ async function optimized(source, width) {
       const info = await imageInfo(source);
       const original = await readFile(source.file);
       // Content hash keeps resized URLs cache-safe when a CMS image is replaced.
-      const hash = createHash('sha256').update(original).update('webp-v1:' + width).digest('hex').slice(0, 24);
+      // Lossless graphics and small raster marks stay crisp. Photos retain
+      // the previously measured quality setting.
+      const options = info.format === 'png' && (info.width <= 800 || info.height <= 300)
+        ? { lossless: true, effort: 2 }
+        : { quality: 86, alphaQuality: 100, effort: 4 };
+      const hash = createHash('sha256').update(original).update('webp-v2:' + width + ':' + JSON.stringify(options)).digest('hex').slice(0, 24);
       const data = await sharp(original).autoOrient()
         .resize({ width, withoutEnlargement: true })
-        .webp({ quality: 86, alphaQuality: 100, effort: 4 }).toBuffer();
+        .webp(options).toBuffer();
       if (data.length >= info.bytes) return null;
       const name = variantsDir + '/' + hash + '-' + width + '.webp';
       await writeFile(path.join(output, name), data);
@@ -63,18 +67,47 @@ function imageSizes(image) {
   return image.attr('sizes') || (Number(image.attr('width')) ? '(max-width: 767px) 90vw, ' + image.attr('width') + 'px' : '(max-width: 1168px) 100vw, 1120px');
 }
 
+async function optimizeCss(css, file) {
+  const urls = [...new Set([...css.matchAll(/url\((?:"([^"]+)"|'([^']+)'|([^)]*))\)/g)].map(match => match[0]))];
+  for (const token of urls) {
+    const raw = token.slice(4, -1).trim().replace(/^['"]|['"]$/g, '');
+    const source = localRaster(raw, file);
+    if (!source) continue;
+    const info = await imageInfo(source);
+    if (info.animated || !info.width) continue;
+    const result = await optimized(source, Math.min(info.width, 2560));
+    if (!result) continue;
+    css = css.replaceAll(token, 'url("' + basePath + result.name + '")');
+    backgroundImages++;
+  }
+  return css;
+}
+
 await mkdir(path.join(output, variantsDir), { recursive: true });
 const files = await readdir(output, { recursive: true });
+let backgroundImages = 0;
+// Preserve original stylesheet URLs for old links. Fingerprint every updated
+// stylesheet so browsers cannot keep stale image references after a release.
+const stylesheetUrls = new Map();
+for (const file of files.filter(file => /^(assets|_astro)\/.*\.css$/.test(file))) {
+  const original = await readFile(path.join(output, file), 'utf8');
+  const css = await optimizeCss(original, file);
+  if (css === original) continue;
+  const hash = createHash('sha256').update(css).digest('hex').slice(0, 16);
+  const name = file.replace(/\.css$/, '.' + hash + '.css');
+  await writeFile(path.join(output, name), css);
+  stylesheetUrls.set(basePath + file, basePath + name);
+}
 let responsiveImages = 0;
 let dimensions = 0;
-let backgroundImages = 0;
+
 for (const file of files.filter(file => file.endsWith('.html'))) {
   const filename = path.join(output, file);
   const $ = load(await readFile(filename, 'utf8'));
   if (!$('main[data-page]').length) continue;
-  // Keep the original EXIF-only fallback for the Open House photo. The existing
-  // verification intentionally rejects its incorrectly oriented Webflow srcset.
-  for (const el of $('main img, footer img').toArray()) {
+  // Generate from the original source (auto-oriented), never imported
+  // Webflow derivatives, including the Open House portrait.
+  for (const el of $('header img, main img, footer img').toArray()) {
     const img = $(el);
     const source = localRaster(img.attr('src'), file);
     if (!source || img.closest('picture').length) continue;
@@ -87,10 +120,14 @@ for (const file of files.filter(file => file.endsWith('.html'))) {
       dimensions++;
     }
     if (!img.attr('decoding')) img.attr('decoding', 'async');
-    if (info.bytes < minimumBytes || img.closest('#open-house').length) continue;
     const candidates = [...new Set(widths.map(width => Math.min(width, info.width)))];
     const results = (await Promise.all(candidates.map(width => optimized(source, width)))).filter(Boolean);
     if (!results.length) continue;
+    // Never silently cap available resolution if a larger encoded variant
+    // was not worth generating. Keep the original full-resolution candidate.
+    if (!results.some(result => result.width === info.width)) {
+      results.push({ name: source.name.split('/').map(encodeURIComponent).join('/'), width: info.width });
+    }
     img.attr('sizes', imageSizes(img));
     // Keep src unchanged for legacy URLs and browsers that do not use srcset.
     img.attr('srcset', results.map(result => basePath + result.name + ' ' + result.width + 'w').join(', '));
@@ -99,27 +136,16 @@ for (const file of files.filter(file => file.endsWith('.html'))) {
   // The first card is visible without scrolling; keep later cards lazy.
   const firstCard = $('main :is(.robot-summary,.outreach-card) img').first();
   if (firstCard.length) firstCard.attr('loading', 'eager').attr('fetchpriority', 'high');
+  for (const el of $('link[rel=stylesheet][href]').toArray()) {
+    const link = $(el);
+    const replacement = stylesheetUrls.get(link.attr('href'));
+    if (replacement) link.attr('href', replacement);
+  }
+  for (const el of $('[style]').toArray()) {
+    const node = $(el);
+    if (node.attr('style').includes('url(')) node.attr('style', await optimizeCss(node.attr('style'), file));
+  }
   await writeFile(filename, $.html());
 }
 
-// Legacy Webflow backgrounds are discovered through the shared static CSS,
-// rather than img tags. Use smaller, orientation-correct WebP copies here too.
-const stylesheets = files.filter(file => /^assets\/.*\.css$/.test(file));
-for (const file of stylesheets) {
-  const filename = path.join(output, file);
-  let css = await readFile(filename, 'utf8');
-  const urls = [...new Set([...css.matchAll(/url\((?:"([^"]+)"|'([^']+)'|([^)]*))\)/g)].map(match => match[0]))];
-  for (const token of urls) {
-    const raw = token.slice(4, -1).trim().replace(/^['"]|['"]$/g, '');
-    const source = localRaster(raw, file);
-    if (!source) continue;
-    const info = await imageInfo(source);
-    if (info.bytes < minimumBytes || info.animated || !info.width) continue;
-    const result = await optimized(source, Math.min(info.width, 2560));
-    if (!result) continue;
-    css = css.replaceAll(token, 'url("' + basePath + result.name + '")');
-    backgroundImages++;
-  }
-  await writeFile(filename, css);
-}
 console.log(`Images: ${responsiveImages} responsive, ${dimensions} intrinsic sizes, ${backgroundImages} smaller CSS backgrounds.`);

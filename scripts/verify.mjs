@@ -1,4 +1,5 @@
 import { load } from 'cheerio';
+import sharp from 'sharp';
 import { readFile, access, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { readdir } from 'node:fs/promises';
@@ -35,7 +36,23 @@ for (const page of visiblePages) {
   if ($('title').text() !== page.title || page.description.length < 60 || page.description.includes('Meet the TeamFAQ')) errors.push(`${page.route}: missing descriptive metadata`);
   if (!$('link[rel=icon][href$="favicon.svg"]').length) errors.push(`${page.route}: missing branded favicon`);
   if (!$('script').toArray().some(el=>$(el).text().includes('prefers-color-scheme: dark'))) errors.push(`${page.route}: missing adaptive favicon`);
-  if (page.route === '/outreach/2019' && ($('#open-house img').attr('srcset') || !$('#open-house img[src$="IMG_0515.jpeg"]').length)) errors.push('Open House uses incorrectly oriented responsive images');
+  if (page.route === '/outreach/2019') {
+    const photo = $('#open-house img');
+    const fallback = photo.attr('src') || '';
+    if (!fallback.endsWith('IMG_0515.jpeg')) errors.push('Open House must retain the correctly oriented source');
+    for (const candidate of (photo.attr('srcset') || '').split(/,\s*/).filter(Boolean)) {
+      const [url, descriptor] = candidate.split(/\s+/);
+      if (url === fallback) continue;
+      if (!url.startsWith(withBase('/assets/optimized/'))) {
+        errors.push('Open House must not use incorrectly oriented legacy derivatives');
+        continue;
+      }
+      const info = await sharp('dist' + withoutBase(url)).metadata();
+      if (info.width >= info.height || info.width !== Number(descriptor.slice(0, -1))) {
+        errors.push('Open House optimized portrait has incorrect orientation or dimensions');
+      }
+    }
+  }
   const seasons = $('header .nav-dropdown').filter((_, el) => $(el).find('summary').text().trim() === 'Outreach').find('a').slice(1).map((_,el)=>Number($(el).text().match(/\d{4}/)?.[0])).get();
   if (seasons.some((year,i)=>i && year > seasons[i-1])) errors.push(`${page.route}: outreach seasons out of order`);
   const robotYears = $('header .nav-dropdown').filter((_,el)=>$(el).find('summary').text().trim()==='Robots').find('a').slice(1).map((_,el)=>Number($(el).text().match(/\d{4}/)?.[0])).get();
