@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 import { withBase, pageUrl, srcset } from './urls';
 import { linkTitle } from './page-titles';
+import { sanitizeCmsMarkup } from './cms-markup';
 import { organizeCompetitionSeasons } from './competition-seasons';
 import robots from '../data/robots.json';
 import { hiddenRobotRoutes, robotOverview } from './robot-publication.mjs';
@@ -33,6 +34,7 @@ function prefixMarkup($: ReturnType<typeof load>) {
 /** Normalize imported presentation markup without changing the archived evidence or CMS source. */
 export function presentContent(html: string, route: string) {
   const $ = load(html, null, false);
+  sanitizeCmsMarkup($);
   if (route === robotOverview) {
     const hidden = hiddenRobotRoutes(robots);
     $('.robot-summary').filter((_, el) => hidden.has($(el).attr('href') ?? '')).remove();
@@ -47,10 +49,10 @@ export function presentContent(html: string, route: string) {
   // Reserve H3 for subsections within a named robot subsystem.
   $('.div-block-55 .w-richtext p').each((_, el) => {
     if ($(el).find('strong').length && $(el).text().trim() === $(el).find('strong').text().trim()) {
-      $(el).replaceWith(`<h3>${$(el).text().trim()}</h3>`);
+      $(el).replaceWith($('<h3>').text($(el).text().trim()));
     }
   });
-  $('iframe[src*="youtube.com"]').each((_, el) => {
+  $('iframe[src*="youtube.com"],iframe[src*="youtube-nocookie.com"]').each((_, el) => {
     $(el).attr('src', ($(el).attr('src') || '').replace('www.youtube.com/', 'www.youtube-nocookie.com/'))
       .attr('referrerpolicy', 'strict-origin-when-cross-origin')
       .attr('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share')
@@ -92,10 +94,19 @@ export function presentContent(html: string, route: string) {
     const robot = robots.find(robot => robot.route === route);
     if (robot) {
       $.root().prepend('<nav class="page-breadcrumb" aria-label="Breadcrumb"><a href="/robots/overview">← All Robots</a></nav>');
-      if (!$('.div-block-39').length) $('h1').first().after(`<div class="robot-season-intro"><p class="eyebrow">${robot.year} · ${robot.game}</p><p>${robot.summary}</p></div>`);
+      if (!$('.div-block-39').length) {
+        const intro = $('<div class="robot-season-intro">').append(
+          $('<p class="eyebrow">').text(String(robot.year) + ' · ' + robot.game),
+          $('<p>').text(robot.summary),
+        );
+        $('h1').first().after(intro);
+      }
       if (route === '/robots/2023') {
         const introduction = $('.div-block-39 p').first();
-        introduction.after(`<details class="robot-game-details"><summary>About the ${robot.year} game</summary><p>${introduction.html()}</p></details>`);
+        introduction.after($('<details class="robot-game-details">').append(
+          $('<summary>').text('About the ' + robot.year + ' game'),
+          $('<p>').append(introduction.contents().clone()),
+        ));
         introduction.text(robot.summary);
       }
     }
@@ -121,6 +132,7 @@ export function presentContent(html: string, route: string) {
 
 export function presentFooter(html: string, route: string) {
   const $ = load(html, null, false);
+  sanitizeCmsMarkup($);
   $('a[aria-current]').removeAttr('aria-current').removeClass('w--current');
   $(`a[href="${route}"]`).attr('aria-current', 'page');
   $('.footer-brand img').attr('alt', '8033 Highlander Robotics');

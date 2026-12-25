@@ -1,25 +1,27 @@
 ---
 import { load } from 'cheerio';
+import { sanitizeCmsMarkup } from '../lib/cms-markup';
 import chrome from '../data/chrome.json';
 import { pageUrl as withBase, withoutBase, srcset } from '../lib/urls';
 import { linkTitle } from '../lib/page-titles';
 import robots from '../data/robots.json';
 import { hiddenRobotRoutes } from '../lib/robot-publication.mjs';
 // Keep the existing CMS-managed navigation source, rendered with native controls.
-const $ = load(chrome.header);
+const $ = load(chrome.header, null, false);
+sanitizeCmsMarkup($);
 const logo = $('.navbar-brand img').first();
 const path = withoutBase(Astro.url.pathname);
 const hidden = hiddenRobotRoutes(robots);
 const groups = $('.w-dropdown').toArray().flatMap(el => {
   const label = $(el).find('.w-dropdown-toggle a').first();
   if (!label.text().trim()) return [];
-  const links = $(el).find('.w-dropdown-list a').toArray().map(a => ({ label: $(a).text().trim(), href: $(a).attr('href')!, external: $(a).attr('target') === '_blank' })).filter(link => !hidden.has(link.href));
+  const links = $(el).find('.w-dropdown-list a').toArray().map(a => ({ label: $(a).text().trim(), href: $(a).attr('href')!, external: $(a).attr('target') === '_blank' })).filter(link => link.href && !hidden.has(link.href));
   if (['Outreach', 'Robots'].includes(label.text().trim())) links.sort((a, b) => Number(b.label.match(/\d{4}/)?.[0] || 0) - Number(a.label.match(/\d{4}/)?.[0] || 0));
   const href = label.attr('href')!;
-  links.unshift({label: label.text().trim() === 'Robots' ? 'All Robots' : label.text().trim() === 'About' ? 'About the Team' : 'Outreach Overview', href, external: false});
+  if (href) links.unshift({label: label.text().trim() === 'Robots' ? 'All Robots' : label.text().trim() === 'About' ? 'About the Team' : 'Outreach Overview', href, external: false});
   return [{ label: label.text().trim(), links }];
 });
-const actions = $('.list-item-2 a').toArray().map(a => ({ label: $(a).text().trim(), href: $(a).attr('href')!, external: $(a).attr('target') === '_blank' }));
+const actions = $('.list-item-2 a').toArray().map(a => ({ label: $(a).text().trim(), href: $(a).attr('href')!, external: $(a).attr('target') === '_blank' })).filter(link => link.href);
 ---
 <header class="site-header">
   <div class="header-inner">

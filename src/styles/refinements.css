@@ -379,6 +379,7 @@ main[data-page="/sponsors"] .sponsors.largest > .sponsors { padding:0; }
 .outreach-card h2 { font-size:26px;margin:0 0 14px; }
 .outreach-card p:not(.eyebrow) { margin:0;color:#51435e; }
 main[data-page^="/outreach/"]:not([data-page="/outreach/overview"]) > .body-section:not(.outreach-title) { max-width:1168px;margin:0 auto;padding:32px 24px; }
+main[data-page^="/outreach/"] .a-bit-bigger-aand-gray { color:#666; }
 main[data-page^="/outreach/"] .award-block { border-bottom:1px solid var(--line);padding:32px;border-radius:12px;margin-bottom:24px; }
 main[data-page^="/outreach/"] .award-block .row { align-items:flex-start;gap:32px; }
 main[data-page^="/outreach/"] .award-block img { width:300px;flex-basis:300px;max-height:300px; }
@@ -461,6 +462,7 @@ main[data-page="/sponsors"] .sponsors.largest > .sponsor-logo { flex:0 0 auto;mi
 .contact-form label { font-weight:600; }
 .contact-form input,.contact-form textarea { width:100%; padding:10px 12px; background:white; border:1px solid #897b92; border-radius:6px; color:#281b32; font:inherit; }
 .contact-form textarea { resize:vertical; }
+.contact-form .contact-privacy { margin:4px 0 8px; font-size:14px; line-height:1.5; color:#544361; }
 .contact-form button { justify-self:start; margin-top:4px; }
 .contact-form button:disabled { opacity:.65; cursor:not-allowed; }
 .contact-form [data-contact-status] { margin:0; color:#544361; }

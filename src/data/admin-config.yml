@@ -18,7 +18,7 @@ collections:
       - {label: Description, name: description, widget: text}
       - {label: Page URL, name: route, widget: hidden}
       - {label: Body class, name: bodyClass, widget: hidden}
-      - {label: Page HTML, name: body, widget: text, hint: 'Preserved replica markup. Edit text and local image paths carefully; preview the build before publishing.'}
+      - {label: Page HTML, name: body, widget: text, hint: 'Use supported presentation markup, local images with meaningful alt text, and HTTPS links. Review changes on a branch before publishing.'}
   - name: shared
     label: Shared navigation and footer
     files:
