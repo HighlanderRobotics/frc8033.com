@@ -28,7 +28,7 @@ missing after an install that skipped lifecycle scripts, run `npm run prepare`.
 | Save while `test:watch:full` runs | Production build, validation, and the full Chromium browser suite | Prints results and queues edits made during the run |
 | `git commit` | `npm run test:unit` through Husky | A failing check blocks the commit |
 | `git push` | `npm run test:ci` through Husky | A failing check blocks the push |
-| Push to GitHub, or a PR (including stacked PRs) | Production-root and project-prefix validation plus desktop/mobile Chromium checks | A failure blocks that workflow's deployment |
+| Push to main, PR activity (including stacked PRs), or a manual Pages run | Production-root and project-prefix validation plus desktop/mobile Chromium checks | A failure blocks that workflow's deployment |
 | Weekly schedule or manual extended run | All browser engines, both deployment prefixes, visual comparisons, and mutation testing | Publishes results separately from the deployment gate |
 | Relevant main push or manual AI run, when enabled | AI proposes new tests; separate jobs validate and open a PR | Human review is required before merging |
 
@@ -298,11 +298,14 @@ the full suite before pushing an application change.
 
 ## GitHub Actions
 
-`pages.yml` now tests every pushed branch and PR targeting main. It installs
-Chromium, runs `npm run check` and desktop/mobile browser tests, and uploads
-failure traces, screenshots, videos, and coverage for 14 days. Only main can
-deploy, and deployment waits for the entire build job to pass. Local commits
-are checked by hooks; Actions starts after pushing.
+`pages.yml` runs on main pushes, on pull requests to any base branch (including
+stacked PRs), and by manual dispatch. PRs run when opened, updated with commits,
+reopened, or marked ready for review. Feature-branch pushes never start a
+separate Pages push workflow: an open PR receives its own synchronize event. For
+a standalone feature branch, run Pages manually if needed. Both deployment profiles install Chromium, run `npm run check` and
+desktop/mobile browser tests, and upload diagnostic artifacts for 14 days.
+Only a non-PR run on main may deploy; deployment waits for both profiles to pass.
+Local commits and pushes are still checked by hooks.
 
 `extended-tests.yml` runs Sundays at 12:00 UTC and can also be started manually.
 It checks Chromium, Firefox, and WebKit under both root and project deployment
