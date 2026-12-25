@@ -353,6 +353,30 @@ main[data-page="/sponsors"] .sponsors.largest > .sponsor-logo img,main[data-page
 main[data-page="/sponsors"] .sponsors .text-block-33 { margin:8px 0 16px; }
 main[data-page="/sponsors"] .sponsors :is(.heading-59,.heading-60) { width:100%;text-align:center;font-size:24px; }
 main[data-page="/sponsors"] .sponsors.largest > .sponsors { padding:0; }
+/* The imported large-sponsor class also caps individual logos at 140px.
+   Rows must expand when their logo tiles wrap; otherwise later rows cover them. */
+main[data-page="/sponsors"] .sponsors.large.large-sponsor {
+  width:100%;
+  max-width:1120px;
+  height:auto;
+  max-height:none;
+  flex-flow:row wrap;
+  margin:12px auto;
+  padding:12px 0;
+}
+@media (min-width:1100px) {
+  main[data-page="/sponsors"] .sponsors.large.large-sponsor > .sponsor-logo { width:180px;flex-basis:180px; }
+}
+@media (max-width:767px) {
+  main[data-page="/sponsors"] .sponsors.large.large-sponsor { gap:12px!important; }
+  main[data-page="/sponsors"] .sponsors.large.large-sponsor > .sponsor-logo {
+    width:calc(50% - 6px);
+    flex:0 1 calc(50% - 6px);
+    min-height:96px;
+    padding:12px;
+  }
+}
+
 
 
 
