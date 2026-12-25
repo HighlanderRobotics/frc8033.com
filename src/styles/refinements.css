@@ -513,3 +513,7 @@ main[data-page="/sponsors"] .sponsors.largest > .sponsor-logo { flex:0 0 auto;mi
   .competition-photo { min-height:0;aspect-ratio:16 / 9; }
   .competition-entry { padding:14px 16px; }
 }
+
+/* Intrinsic dimensions reserve image space before download without overriding
+   the authored card crops or fixed image heights. */
+:where(img[data-intrinsic-size]) { height:auto; }
