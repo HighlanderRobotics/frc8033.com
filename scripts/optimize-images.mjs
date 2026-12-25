@@ -5,12 +5,15 @@ import path from 'node:path';
 import { load } from 'cheerio';
 import sharp from 'sharp';
 import { basePath, site } from '../config/site.mjs';
+import { efficientCandidates, equivalentGeometry, posixPath } from './image-candidates.mjs';
 
 const output = path.resolve('dist');
 const variantsDir = 'assets/optimized';
 const widths = [240, 480, 800, 1280, 1920, 2560];
 const variants = new Map();
 const metadata = new Map();
+const thumbnails = new Map();
+const assetUrl = name => name.split('/').map(encodeURIComponent).join('/');
 
 function localRaster(value, from) {
   if (!value) return;
@@ -60,11 +63,41 @@ async function optimized(source, width) {
   return variants.get(key);
 }
 
+// Imported srcsets occasionally contain rotated or cropped derivatives.
+// Check decoded, auto-oriented geometry and a small RGBA image before reuse.
+function thumbnail(file) {
+  if (!thumbnails.has(file)) thumbnails.set(file, sharp(file).autoOrient()
+    .resize(32, 32, { fit: 'fill' }).ensureAlpha().raw().toBuffer());
+  return thumbnails.get(file);
+}
+
+async function existingCandidates(srcset, source, original, from) {
+  const results = [];
+  for (const entry of (srcset ?? '').split(',')) {
+    const match = entry.trim().match(/^(\S+)\s+(\d+)w$/);
+    if (!match) continue;
+    const candidate = localRaster(match[1], from);
+    if (!candidate || candidate.file === source.file) continue;
+    try {
+      const info = await imageInfo(candidate);
+      if (info.width !== Number(match[2]) || !equivalentGeometry(original, info)) continue;
+      const [a, b] = await Promise.all([thumbnail(source.file), thumbnail(candidate.file)]);
+      if (a.length !== b.length || a.reduce((sum, n, index) => sum + Math.abs(n - b[index]), 0) / a.length > 12) continue;
+      results.push({ name: assetUrl(candidate.name), width: info.width, bytes: info.bytes });
+    } catch {
+      // Missing or invalid legacy variants are replaced by generated candidates.
+    }
+  }
+  return results;
+}
+
 function imageSizes(image) {
+  if (image.attr('sizes')) return image.attr('sizes');
+  if (image.hasClass('robot-finale-photo')) return '100vw';
   if (image.closest('.robot-summary').length) return '(max-width: 767px) calc(100vw - 48px), (max-width: 1168px) 45vw, 534px';
   if (image.closest('.outreach-card').length) return '(max-width: 767px) calc(100vw - 48px), (max-width: 1168px) 46vw, 546px';
   if (image.closest('.award-block').length) return '(max-width: 767px) calc(100vw - 84px), 300px';
-  return image.attr('sizes') || (Number(image.attr('width')) ? '(max-width: 767px) 90vw, ' + image.attr('width') + 'px' : '(max-width: 1168px) 100vw, 1120px');
+  return (Number(image.attr('width')) ? '(max-width: 767px) 90vw, ' + image.attr('width') + 'px' : '(max-width: 1168px) 100vw, 1120px');
 }
 
 async function optimizeCss(css, file) {
@@ -84,7 +117,7 @@ async function optimizeCss(css, file) {
 }
 
 await mkdir(path.join(output, variantsDir), { recursive: true });
-const files = await readdir(output, { recursive: true });
+const files = (await readdir(output, { recursive: true })).map(posixPath);
 let backgroundImages = 0;
 // Preserve original stylesheet URLs for old links. Fingerprint every updated
 // stylesheet so browsers cannot keep stale image references after a release.
@@ -105,14 +138,15 @@ for (const file of files.filter(file => file.endsWith('.html'))) {
   const filename = path.join(output, file);
   const $ = load(await readFile(filename, 'utf8'));
   if (!$('main[data-page]').length) continue;
-  // Generate from the original source (auto-oriented), never imported
-  // Webflow derivatives, including the Open House portrait.
+  // Generate from the original, preserving only validated existing derivatives.
   for (const el of $('header img, main img, footer img').toArray()) {
     const img = $(el);
     const source = localRaster(img.attr('src'), file);
     if (!source || img.closest('picture').length) continue;
     const info = await imageInfo(source);
     if (!info.width || !info.height || info.animated) continue;
+    const sizes = imageSizes(img); // Before adding intrinsic dimensions.
+    const previous = await existingCandidates(img.attr('srcset'), source, info, file);
     if (!img.attr('height') && (!img.attr('width') || /^\d+$/.test(img.attr('width')))) {
       const width = Number(img.attr('width')) || info.width;
       img.attr('width', String(width)).attr('height', String(Math.round(width * info.height / info.width)));
@@ -121,14 +155,10 @@ for (const file of files.filter(file => file.endsWith('.html'))) {
     }
     if (!img.attr('decoding')) img.attr('decoding', 'async');
     const candidates = [...new Set(widths.map(width => Math.min(width, info.width)))];
-    const results = (await Promise.all(candidates.map(width => optimized(source, width)))).filter(Boolean);
+    const generated = (await Promise.all(candidates.map(width => optimized(source, width)))).filter(Boolean);
+    const results = efficientCandidates([...generated, ...previous, { name: assetUrl(source.name), width: info.width, bytes: info.bytes }]);
     if (!results.length) continue;
-    // Never silently cap available resolution if a larger encoded variant
-    // was not worth generating. Keep the original full-resolution candidate.
-    if (!results.some(result => result.width === info.width)) {
-      results.push({ name: source.name.split('/').map(encodeURIComponent).join('/'), width: info.width });
-    }
-    img.attr('sizes', imageSizes(img));
+    img.attr('sizes', sizes);
     // Keep src unchanged for legacy URLs and browsers that do not use srcset.
     img.attr('srcset', results.map(result => basePath + result.name + ' ' + result.width + 'w').join(', '));
     responsiveImages++;
