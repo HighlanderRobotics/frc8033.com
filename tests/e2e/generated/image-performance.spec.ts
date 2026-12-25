@@ -53,3 +53,35 @@ test('preview disables caching and the Open House portrait is still upright', as
   const asset = await page.request.get(image.url);
   expect(asset.headers()['cache-control']).toContain('no-store');
 });
+
+test('full-width robot photo selects the viewport-sized candidate', async ({ page }) => {
+  await page.goto('robots/2024/');
+  const photo = page.locator('.robot-finale-photo');
+  await photo.scrollIntoViewIfNeeded();
+  await expect(photo).toHaveAttribute('sizes', '100vw');
+  const selected = await photo.evaluate(async (image: HTMLImageElement) => {
+    await image.decode();
+    return { current: image.currentSrc, original: image.src };
+  });
+  expect(selected.current).not.toBe(selected.original);
+});
+
+test('high-density sponsor image does not exceed the original responsive transfer', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+  try {
+    const page = await context.newPage();
+    await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL!).origin ? route.continue() : route.abort());
+    await page.goto(baseURL!);
+    const logo = page.locator('main img[src*="Piedmont_Makers_logo"]').first();
+    await logo.scrollIntoViewIfNeeded();
+    const url = await logo.evaluate(async (image: HTMLImageElement) => {
+      await image.decode();
+      return image.currentSrc;
+    });
+    const response = await page.request.get(url);
+    expect(response.ok()).toBeTruthy();
+    expect((await response.body()).length).toBeLessThanOrEqual(31161);
+  } finally {
+    await context.close();
+  }
+});
