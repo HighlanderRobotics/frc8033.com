@@ -82,3 +82,16 @@ The six existing local text fonts now prefer lossless WOFF2 variants, with their
 This document describes proposed administrator settings. The PR does not
 change production DNS, Cloudflare headers, Pages deployment permissions or
 GitHub rulesets.
+
+Font licensing: the original and compressed Heebo and Russo One files are
+redistributed under SIL Open Font License 1.1. The complete upstream notices
+are shipped with the public font assets as [Heebo-OFL.txt](../public/assets/Heebo-OFL.txt)
+and [Russo-One-OFL.txt](../public/assets/Russo-One-OFL.txt), respectively.
+Their headers match the embedded original font copyright notices, including
+Russo's Reserved Font Name declaration. Source notices:
+[Google Fonts / Heebo](https://github.com/google/fonts/blob/main/ofl/heebo/OFL.txt)
+and [Google Fonts / Russo One](https://github.com/google/fonts/blob/main/ofl/russoone/OFL.txt).
+The WOFF2 forms preserve the original font metadata and glyph data; no
+subsetting, renaming or added WOFF-specific metadata was performed. The
+[OFL FAQ §2.2](https://openfontlicense.org/ofl-faq/) explains the requirements
+for redistributing compression-only WOFF/WOFF2 versions.

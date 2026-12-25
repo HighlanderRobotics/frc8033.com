@@ -1,8 +1,13 @@
 name: Build and deploy GitHub Pages
 
 on:
+  # Branch pushes with an open PR are validated by the PR event. Restrict
+  # push validation to production so a commit does not start both matrices.
   push:
+    branches: [main]
   pull_request:
+    # No base-branch filter: stacked PRs must pass the same checks.
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
