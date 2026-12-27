@@ -13,8 +13,13 @@ at build time. Supported common semantic/layout tags, local image and source
 URLs, root-relative links, fragments, HTTPS/mailto/tel links and exact YouTube
 embed hosts are allowed. Scripts, event attributes, embedded forms,
 arbitrary data hooks, unknown tags, unsafe URL schemes, inline SVG/MathML,
-and arbitrary inline styles are not. The legacy video wrapper's few dimension
-styles are allowed. Shared stylesheet paths must be local CSS files in
+and arbitrary inline styles are not. Active markup (such as scripts, forms,
+SVG and MathML) is removed with its payload. Unexpected tags fail the build
+rather than silently deleting editorial content; replace them with supported
+semantic HTML such as `time`, `abbr` or `mark`. Approved YouTube embeds are
+normalized to the privacy-enhanced host permitted by CSP in every content
+region, with a fixed permission policy. The legacy video wrapper's few
+dimension styles are allowed. Shared stylesheet paths must be local CSS files in
 `/assets`. New interactive features belong in reviewed Astro components.
 Do not treat this filtering as a substitute for reviewing repository changes:
 any contributor with access to the application code or assets can alter the

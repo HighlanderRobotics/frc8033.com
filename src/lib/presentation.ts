@@ -34,7 +34,7 @@ function prefixMarkup($: ReturnType<typeof load>) {
 /** Normalize imported presentation markup without changing the archived evidence or CMS source. */
 export function presentContent(html: string, route: string) {
   const $ = load(html, null, false);
-  sanitizeCmsMarkup($);
+  sanitizeCmsMarkup($, route);
   if (route === robotOverview) {
     const hidden = hiddenRobotRoutes(robots);
     $('.robot-summary').filter((_, el) => hidden.has($(el).attr('href') ?? '')).remove();
@@ -51,12 +51,6 @@ export function presentContent(html: string, route: string) {
     if ($(el).find('strong').length && $(el).text().trim() === $(el).find('strong').text().trim()) {
       $(el).replaceWith($('<h3>').text($(el).text().trim()));
     }
-  });
-  $('iframe[src*="youtube.com"],iframe[src*="youtube-nocookie.com"]').each((_, el) => {
-    $(el).attr('src', ($(el).attr('src') || '').replace('www.youtube.com/', 'www.youtube-nocookie.com/'))
-      .attr('referrerpolicy', 'strict-origin-when-cross-origin')
-      .attr('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share')
-      .attr('loading', 'lazy');
   });
   const sponsors = $('.sponsors.largest').attr('id', 'sponsors');
   if (route === '/') {
@@ -132,7 +126,7 @@ export function presentContent(html: string, route: string) {
 
 export function presentFooter(html: string, route: string) {
   const $ = load(html, null, false);
-  sanitizeCmsMarkup($);
+  sanitizeCmsMarkup($, 'shared footer');
   $('a[aria-current]').removeAttr('aria-current').removeClass('w--current');
   $(`a[href="${route}"]`).attr('aria-current', 'page');
   $('.footer-brand img').attr('alt', '8033 Highlander Robotics');

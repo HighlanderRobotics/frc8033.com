@@ -8,7 +8,7 @@ import robots from '../data/robots.json';
 import { hiddenRobotRoutes } from '../lib/robot-publication.mjs';
 // Keep the existing CMS-managed navigation source, rendered with native controls.
 const $ = load(chrome.header, null, false);
-sanitizeCmsMarkup($);
+sanitizeCmsMarkup($, "shared header");
 const logo = $('.navbar-brand img').first();
 const path = withoutBase(Astro.url.pathname);
 const hidden = hiddenRobotRoutes(robots);
