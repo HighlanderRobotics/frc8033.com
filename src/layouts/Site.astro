@@ -3,6 +3,7 @@ import chrome from '../data/chrome.json';
 import '../styles/global.css';
 import '../styles/refinements.css';
 import Header from '../components/Header.astro';
+import { isLocalStylesheet } from '../lib/cms-markup';
 import { presentFooter } from '../lib/presentation';
 import { withBase, withoutBase, pageUrl } from '../lib/urls';
 import { pageTitles } from '../lib/page-titles';
@@ -24,6 +25,9 @@ const canonicalPath = Astro.url.pathname.endsWith('.html')
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <!-- Pages serves static HTML; this baseline is effective even without edge headers.
+         Keep the separate CMS/OAuth page out of this public-page policy. -->
+    <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://challenges.cloudflare.com" />
     <script is:inline>
       // YouTube rejects numeric loopback referrers. Use the same local server's
       // hostname, preserving the port, page, query, and fragment.
@@ -51,7 +55,7 @@ const canonicalPath = Astro.url.pathname.endsWith('.html')
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    {chrome.css.map(href => <link rel="stylesheet" href={withBase(href)} />)}
+    {chrome.css.filter(isLocalStylesheet).map(href => <link rel="stylesheet" href={withBase(href)} />)}
     <link rel="stylesheet" href={withBase('/assets/site-fonts.css')} />
     {search && <link rel="stylesheet" href={withBase('/pagefind/pagefind-ui.css')} />}
   </head>

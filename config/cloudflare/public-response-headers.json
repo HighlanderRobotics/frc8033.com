@@ -1,0 +1,16 @@
+{
+  "description": "Highlander Robotics baseline response headers",
+  "expression": "(http.host in {\"frc8033.com\" \"www.frc8033.com\"} and not starts_with(http.request.uri.path, \"/admin\"))",
+  "action": "rewrite",
+  "action_parameters": {
+    "headers": {
+      "Strict-Transport-Security": { "operation": "set", "value": "max-age=86400" },
+      "X-Content-Type-Options": { "operation": "set", "value": "nosniff" },
+      "X-Frame-Options": { "operation": "set", "value": "SAMEORIGIN" },
+      "Referrer-Policy": { "operation": "set", "value": "strict-origin-when-cross-origin" },
+      "Permissions-Policy": { "operation": "set", "value": "camera=(), microphone=(), geolocation=(), payment=()" },
+      "Content-Security-Policy": { "operation": "set", "value": "object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://challenges.cloudflare.com; frame-ancestors 'self'" }
+    }
+  },
+  "enabled": true
+}

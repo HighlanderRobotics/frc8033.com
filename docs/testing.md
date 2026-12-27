@@ -101,10 +101,9 @@ production build is required for Pagefind. Browser test artifacts are written to
 Each normal CI run validates both deployment profiles in separate jobs. The
 `build` gate succeeds only if both pass, and only the root-profile job may
 upload a deployment artifact on main. Browser reports and screenshots are
-separate artifacts per profile. The expanded accessibility audit reports legacy
-findings in attachments and test annotations; the existing four zero-violation
-gates remain mandatory. Review findings and make clean routes strict as fixes
-land. The viewport review pages enforce horizontal containment of the document
+separate artifacts per profile. All published routes now enforce zero automated WCAG 2/2.1 A/AA axe
+violations on desktop and mobile. Findings are included in attachments and
+test annotations for debugging; the existing four strict gates remain. The viewport review pages enforce horizontal containment of the document
 and above-fold images; screenshots are for human review, not automatic pixel
 baselines. The approved FAQ baseline and its comparison
 remain unchanged. Never promote unreviewed screenshots to baselines.

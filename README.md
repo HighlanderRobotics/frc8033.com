@@ -59,7 +59,9 @@ npm run check
 
 The workflow in `.github/workflows/pages.yml` installs locked dependencies with Node 24, runs `npm run check` (including the production build and Pagefind indexing), and publishes the **contents of `dist/`** as the Pages artifact after a push to `main`. Pull requests run the same checks without deploying. A manual run is available from the Actions tab. Do not add another `frc8033.com` directory inside `dist/`; GitHub mounts the artifact at the repository path.
 
-## Future pushes to the `main` branch, including CMS content commits, rebuild and deploy automatically.
+## Publishing changes
+
+A push to `main`, including a CMS content commit, rebuilds and publishes the site. Use a reviewed pull request for content and code; see [security and release hardening](docs/security-hardening.md) for branch protection and the Cloudflare response-header rollout.
 
 No personal access token, repository secret, `gh-pages` branch, or manually committed build folder is needed for this deployment workflow. Organization Actions policies and environment protection rules may require an administrator to allow the listed official GitHub actions or approve the deployment.
 

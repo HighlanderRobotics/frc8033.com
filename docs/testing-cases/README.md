@@ -24,3 +24,9 @@ Current requirements:
 - The FAQ visual check waits for bundled Heebo fonts before comparing screenshots.
   The Linux Firefox job uses Xvfb and Mesa so the real WebGL viewer is exercised.
 - Screenshot updates require design review and are excluded from AI proposals.
+
+- Editable CMS content preserves ordinary semantic text (including dates and
+  abbreviations). Unknown elements fail publishing rather than silently
+  deleting content; active/foreign-namespace subtrees remain excluded.
+  Every approved video, including shared footer embeds, uses the CSP-approved
+  privacy-enhanced host and fixed iframe permissions.
