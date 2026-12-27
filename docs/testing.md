@@ -28,7 +28,7 @@ missing after an install that skipped lifecycle scripts, run `npm run prepare`.
 | Save while `test:watch:full` runs | Production build, validation, and the full Chromium browser suite | Prints results and queues edits made during the run |
 | `git commit` | `npm run test:unit` through Husky | A failing check blocks the commit |
 | `git push` | `npm run test:ci` through Husky | A failing check blocks the push |
-| Push to GitHub, or a PR targeting main | Production validation plus desktop/mobile Chromium checks | A failure blocks that workflow's deployment |
+| Push to main, PR activity (including stacked PRs), or a manual Pages run | Production-root and project-prefix validation plus desktop/mobile Chromium checks | A failure blocks that workflow's deployment |
 | Weekly schedule or manual extended run | All browser engines, both deployment prefixes, visual comparisons, and mutation testing | Publishes results separately from the deployment gate |
 | Relevant main push or manual AI run, when enabled | AI proposes new tests; separate jobs validate and open a PR | Human review is required before merging |
 
@@ -92,10 +92,22 @@ production build is required for Pagefind. Browser test artifacts are written to
 | `scripts/verify.mjs` | Built HTML, navigation/content requirements, metadata, internal links, assets/CSS URLs, deployment prefixes, CMS configuration, sitemap, and search artifacts |
 | `tests/e2e/navigation.spec.ts` | Mobile/desktop menus, changing menus, Escape/focus behavior, directory links, and the keyboard skip link |
 | `tests/e2e/content.spec.ts` | FAQ keyboard access, built search results, horizontal overflow, and native contact-form behavior using mocked submissions |
-| `tests/e2e/accessibility.spec.ts` | axe scans of the homepage, FAQ, robot overview, and search page |
+| `tests/e2e/accessibility.spec.ts` | Strict zero-violation axe gates on the homepage, FAQ, robot overview, and search page |
+| `tests/e2e/generated/public-route-audit.spec.ts` | Canonical route smoke checks, image alt attribute presence, expanded axe findings, and review screenshots/geometry |
 | `tests/e2e/viewer.spec.ts` | On-demand loading of the real model, camera/rotation/reset controls, and a retry after download failure |
 | `tests/e2e/generated/` | Additional reviewed regression tests, including sponsor-logo visibility across viewport sizes |
 | `tests/e2e/visual.spec.ts` | Desktop/mobile FAQ viewport comparisons with reviewed Windows image baselines |
+
+Each normal CI run validates both deployment profiles in separate jobs. The
+`build` gate succeeds only if both pass, and only the root-profile job may
+upload a deployment artifact on main. Browser reports and screenshots are
+separate artifacts per profile. The expanded accessibility audit reports legacy
+findings in attachments and test annotations; the existing four zero-violation
+gates remain mandatory. Review findings and make clean routes strict as fixes
+land. The viewport review pages enforce horizontal containment of the document
+and above-fold images; screenshots are for human review, not automatic pixel
+baselines. The approved FAQ baseline and its comparison
+remain unchanged. Never promote unreviewed screenshots to baselines.
 
 Unit and browser counts grow as tests are added; the runner output is the current
 count. Coverage percentages apply only to the explicitly configured modules,
@@ -287,11 +299,14 @@ the full suite before pushing an application change.
 
 ## GitHub Actions
 
-`pages.yml` now tests every pushed branch and PR targeting main. It installs
-Chromium, runs `npm run check` and desktop/mobile browser tests, and uploads
-failure traces, screenshots, videos, and coverage for 14 days. Only main can
-deploy, and deployment waits for the entire build job to pass. Local commits
-are checked by hooks; Actions starts after pushing.
+`pages.yml` runs on main pushes, on pull requests to any base branch (including
+stacked PRs), and by manual dispatch. PRs run when opened, updated with commits,
+reopened, or marked ready for review. Feature-branch pushes never start a
+separate Pages push workflow: an open PR receives its own synchronize event. For
+a standalone feature branch, run Pages manually if needed. Both deployment profiles install Chromium, run `npm run check` and
+desktop/mobile browser tests, and upload diagnostic artifacts for 14 days.
+Only a non-PR run on main may deploy; deployment waits for both profiles to pass.
+Local commits and pushes are still checked by hooks.
 
 `extended-tests.yml` runs Sundays at 12:00 UTC and can also be started manually.
 It checks Chromium, Firefox, and WebKit under both root and project deployment
