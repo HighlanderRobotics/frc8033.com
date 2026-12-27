@@ -147,7 +147,9 @@ export function validateFindings(raw, selection, knownSecrets = []) {
 // HTML comments, or executable directives. The model cannot control markers.
 function plain(value) {
   return value.replace(/[\u0000-\u001f\u007f]/g, ' ')
-    .replace(/@/g, '@\u200b').replace(/https?:/gi, match => match.slice(0, -1) + '\u200b:')
+    .replace(/@/g, '@\u200b')
+    .replace(/(?:https?|ftp|mailto):/gi, match => match.slice(0, -1) + '\u200b:')
+    .replace(/www\./gi, match => match.slice(0, -1) + '\u200b.')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/[\\`*_{}\[\]()#!|~]/g, '\\$&');
 }

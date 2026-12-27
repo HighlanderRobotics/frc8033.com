@@ -10,7 +10,7 @@
     "archive": "node scripts/archive-site.mjs && node scripts/repair-assets.mjs && node scripts/import-archive.mjs",
     "verify": "node scripts/verify.mjs",
     "import:archive": "node scripts/import-archive.mjs",
-    "check": "npm run test:coverage && node scripts/verify-model.mjs && npm run build && npm run verify",
+    "check": "npm run test:coverage && node scripts/verify-model.mjs && npm run build && npm run verify && npm run spellcheck",
     "prepare": "husky",
     "test": "vitest run",
     "test:unit": "vitest run",
@@ -24,7 +24,8 @@
     "test:dev": "node scripts/test-watch.mjs",
     "test:watch:full": "node scripts/test-watch.mjs --production",
     "test:ci": "npm run check && npm run test:e2e",
-    "test:mutation": "stryker run"
+    "test:mutation": "stryker run",
+    "spellcheck": "node scripts/spellcheck.mjs"
   },
   "dependencies": {
     "@sveltia/cms": "^0.261.0",
@@ -43,6 +44,7 @@
     "@vitest/coverage-v8": "^5.1.0",
     "cheerio": "^1.1.0",
     "chokidar": "^6.0.0",
+    "cspell-lib": "10.7.0",
     "fast-check": "^4.10.2",
     "husky": "^9.1.7",
     "meshoptimizer": "^1.3.0",

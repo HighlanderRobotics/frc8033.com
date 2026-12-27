@@ -100,13 +100,16 @@ describe('AI PR review', () => {
 
   it('escapes hostile model output and redacts known tokens in the summary', () => {
     const result = validateFindings(JSON.stringify({ findings: [{
-      ...finding, description: '@everyone <img src=x> [link](https://evil.invalid) <!-- inject --> ' + token,
+      ...finding, description: '@everyone <img src=x> [link](https://evil.invalid) <!-- inject --> www.evil.invalid user@evil.invalid ftp://evil.invalid ' + token,
     }] }), selection(), [token]);
     const summary = renderSummary({ head, base, model: 'model', selection: selection(), result });
     expect(summary).toContain('advisory');
     expect(summary).not.toContain('@everyone');
     expect(summary).not.toContain('<img');
     expect(summary).not.toContain('https://evil');
+    expect(summary).not.toContain('www.evil.invalid');
+    expect(summary).not.toContain('user@evil.invalid');
+    expect(summary).not.toContain('ftp://evil.invalid');
     expect(summary).not.toContain('<!-- inject');
     expect(summary).not.toContain(token);
   });
