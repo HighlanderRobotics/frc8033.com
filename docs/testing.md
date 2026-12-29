@@ -46,7 +46,7 @@ ordinary test and Git-hook commands do not require an OpenAI API key.
 | `npm run test:unit` | Unit tests once |
 | `npm test` | Alias for the same unit-test run |
 | `npm run test:coverage` | Unit tests with enforced coverage thresholds and an HTML report |
-| `npm run check` | Coverage, model validation, production build, and generated-site validation; no browser suite |
+| `npm run check` | Coverage, model validation, production build, generated-site validation, and published-copy spelling; no browser suite |
 | `npm run test:ci` | Coverage, model validation, production build, link/asset checks, desktop/mobile browser tests |
 | `npm run test:e2e` | Desktop/mobile Chromium browser tests against an existing production build |
 | `npm run test:e2e:ui` | Playwright's interactive browser-test debugger; build the site first |
@@ -56,6 +56,7 @@ ordinary test and Git-hook commands do not require an OpenAI API key.
 | `npm run test:mutation` | Stryker mutation testing of the path and render-loop modules |
 | `npm run build` | Build Astro and generate the Pagefind index |
 | `npm run verify` | Validate the existing `dist/` output; build first |
+| `npm run spellcheck` | Check published copy and accessible labels in `dist/`; unknown words fail the check |
 
 Start `test:dev` while editing. It starts Vitest and lets Playwright manage a
 dedicated Astro development server on port 4325. Source/content/style/test edits
@@ -134,6 +135,25 @@ npm run test:visual
 These are separate checks; a screenshot failure must be reviewed before using
 `npm run test:visual:update`. Use `npm run test:mutation` to identify logical
 changes the unit tests do not detect. Mutation reports are in `reports/mutation/`.
+
+## Published-copy spelling
+
+The normal `npm run check` gate runs the locked CSpell library on the built
+canonical pages in the sitemap (including Search), plus the friendly 404 page.
+The check covers titles, descriptions, main text, alternative text, tooltips,
+accessible labels, and shared navigation/footer once. It excludes scripts,
+styles, raw markup, code samples, URL/email addresses, unpublished pages, CMS
+administration and redirects. Both PR builds and direct main/CMS commits run
+the same gate before deployment.
+
+Use `npm run build && npm run spellcheck` for a focused local check. Reports
+identify the page, kind of copy, unknown word and occurrence count; use
+`npm run spellcheck -- --report` to inspect findings without a failing exit status.
+Correct genuine typos in the source content, not generated HTML. Add only
+verified names, brands and FRC terminology to `config/spelling.json`, with
+review when the term is ambiguous. Do not add a misspelling simply to pass.
+Spelling does not establish factual accuracy (robot identity, award claims,
+student or mentor names and photos still need human review).
 
 ## Editing, committing, and pushing
 
